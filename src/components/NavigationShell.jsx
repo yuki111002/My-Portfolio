@@ -1,0 +1,312 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import { NAV_SECTIONS, PROFILE } from '@/data/portfolioData';
+import { usePreferences } from '@/context/PreferencesContext';
+
+const THEME_OPTIONS = [
+  { id: 'light', label: 'Light theme', Icon: Sun },
+  { id: 'dark', label: 'Dark theme', Icon: Moon },
+];
+
+function UtilityControls() {
+  const {
+    theme,
+    setTheme,
+    soundEnabled,
+    toggleSound,
+    playHoverTick,
+  } = usePreferences();
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        role="group"
+        aria-label="Theme switcher"
+        className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] p-1"
+      >
+        {THEME_OPTIONS.map(({ id, label, Icon }) => {
+          const isActive = theme === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onMouseEnter={playHoverTick}
+              onClick={(event) => setTheme(id, event)}
+              aria-label={label}
+              aria-pressed={isActive}
+              title={label}
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
+                isActive
+                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        onMouseEnter={playHoverTick}
+        onClick={toggleSound}
+        aria-pressed={soundEnabled}
+        aria-label={
+          soundEnabled
+            ? 'Mute sound and haptic feedback'
+            : 'Enable sound and haptic feedback'
+        }
+        title={soundEnabled ? 'Sound & haptics on' : 'Sound & haptics muted'}
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 ${
+          soundEnabled
+            ? 'border-[var(--border-frame)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)]'
+            : 'border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {soundEnabled ? (
+          <Volume2 className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <VolumeX className="h-4 w-4" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+export default function NavigationShell({ children }) {
+  const pathname = usePathname();
+  const { playHoverTick, playClickTick } = usePreferences();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('projects');
+
+  // Track active section via IntersectionObserver on homepage
+  useEffect(() => {
+    if (pathname === '/projects') {
+      setActiveSection('projects');
+      return;
+    }
+    if (pathname === '/stack') {
+      setActiveSection('stack');
+      return;
+    }
+
+    if (
+      typeof window === 'undefined' ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      return;
+    }
+
+    const elements = NAV_SECTIONS.map((sec) =>
+      document.getElementById(sec.id)
+    ).filter(Boolean);
+
+    if (!elements.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-20% 0px -55% 0px',
+        threshold: [0.1, 0.4, 0.7],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    const handleScrollBottom = () => {
+      const reachedBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 80;
+      if (reachedBottom) {
+        setActiveSection('certifications');
+      }
+    };
+    window.addEventListener('scroll', handleScrollBottom, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScrollBottom);
+    };
+  }, [pathname]);
+
+  // Close mobile menu on Escape
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  const handleNavClick = (sectionId, event) => {
+    playClickTick();
+    setActiveSection(sectionId);
+    setMobileOpen(false);
+
+    if (pathname === '/' && typeof document !== 'undefined') {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        event?.preventDefault?.();
+        target.scrollIntoView?.({ behavior: 'smooth' });
+        try {
+          window.history.replaceState(null, '', `/#${sectionId}`);
+        } catch {
+          // Ignore history errors in restricted environments
+        }
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
+      {/* Desktop Fixed Left Sidebar */}
+      <aside
+        aria-label="Sidebar navigation"
+        className="pointer-events-auto hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:flex lg:w-60 lg:flex-col lg:justify-between border-r border-[var(--border-hairline)] bg-[var(--sidebar)] px-6 py-8"
+      >
+        <div>
+          <Link
+            href="/"
+            onMouseEnter={playHoverTick}
+            onClick={playClickTick}
+            className="inline-flex min-h-[44px] items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)] transition-opacity duration-200 hover:opacity-80"
+          >
+            {PROFILE.name}
+          </Link>
+
+          <nav
+            aria-label="Primary navigation"
+            className="pointer-events-auto relative z-30 mt-8 space-y-1"
+          >
+            {NAV_SECTIONS.map((section) => {
+              const isActive = activeSection === section.id;
+              return (
+                <Link
+                  key={section.id}
+                  href={section.href}
+                  onMouseEnter={playHoverTick}
+                  onClick={(event) => handleNavClick(section.id, event)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`group relative flex min-h-[40px] items-center rounded-md px-3 font-mono text-xs tracking-wide transition-all duration-200 active:scale-[0.98] ${
+                    isActive
+                      ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/60 hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`mr-2.5 h-3.5 w-0.5 rounded-full bg-[var(--text-primary)] transition-all duration-200 ${
+                      isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50'
+                    }`}
+                  />
+                  {section.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="border-t border-[var(--border-hairline)] pt-5">
+          <UtilityControls />
+        </div>
+      </aside>
+
+      {/* Mobile Sticky Top Header + Slide-Down Drawer */}
+      <div className="sticky top-0 z-40 lg:hidden">
+        <div className="flex h-14 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--sidebar)]/95 px-5 backdrop-blur-md">
+          <Link
+            href="/"
+            onMouseEnter={playHoverTick}
+            onClick={() => {
+              playClickTick();
+              setMobileOpen(false);
+            }}
+            className="inline-flex min-h-[44px] items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)]"
+          >
+            {PROFILE.name}
+          </Link>
+
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onMouseEnter={playHoverTick}
+            onClick={() => {
+              playClickTick();
+              setMobileOpen((prev) => !prev);
+            }}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-primary)] transition-transform duration-200 active:scale-95"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {mobileOpen && (
+          <>
+            <button
+              type="button"
+              aria-label="Dismiss navigation menu"
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 top-14 z-30 bg-black/50 backdrop-blur-[2px]"
+            />
+            <div
+              id="mobile-nav-drawer"
+              role="region"
+              aria-label="Mobile navigation menu"
+              className="mobile-drawer-enter relative z-40 border-b border-[var(--border-hairline)] bg-[var(--canvas)] px-5 py-6 shadow-2xl"
+            >
+              <nav aria-label="Mobile sections" className="space-y-1">
+                {NAV_SECTIONS.map((section) => {
+                  const isActive = activeSection === section.id;
+                  return (
+                    <Link
+                      key={section.id}
+                      href={section.href}
+                      onMouseEnter={playHoverTick}
+                      onClick={(event) => handleNavClick(section.id, event)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`flex min-h-[44px] items-center rounded-lg px-3 font-mono text-sm transition-colors duration-200 active:scale-[0.98] ${
+                        isActive
+                          ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
+                          : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/70 hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {section.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
+                <UtilityControls />
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Main Content Offset for Desktop Sidebar */}
+      <div className="lg:pl-60">{children}</div>
+    </div>
+  );
+}

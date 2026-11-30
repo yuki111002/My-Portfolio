@@ -1,0 +1,55 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import StackPage from '@/app/stack/page';
+import { PreferencesProvider } from '@/context/PreferencesContext';
+import { STACK_CATEGORIES } from '@/data/portfolioData';
+import { tick001Sound } from '@/lib/tick-001';
+
+const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
+
+vi.mock('@/lib/sound-engine', () => ({
+  playSound: (...args) => playSoundMock(...args),
+  getAudioContext: vi.fn(() => ({ state: 'running', resume: vi.fn() })),
+  decodeAudioData: vi.fn().mockResolvedValue({}),
+}));
+
+describe('Dedicated /stack categorized page', () => {
+  beforeEach(() => {
+    playSoundMock.mockClear();
+    window.AudioContext = vi.fn();
+  });
+
+  it('renders back link, tech stack heading, all 5 verified categories, interactive hover pills, and no footer', () => {
+    render(
+      <PreferencesProvider>
+        <StackPage />
+      </PreferencesProvider>
+    );
+
+    expect(screen.getByRole('link', { name: /← back/i })).toHaveAttribute(
+      'href',
+      '/'
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^tech stack$/i })
+    ).toBeInTheDocument();
+
+    for (const group of STACK_CATEGORIES) {
+      expect(screen.getByText(group.category)).toBeInTheDocument();
+      for (const item of group.items) {
+        expect(screen.getByText(item)).toBeInTheDocument();
+      }
+    }
+
+    // Hovering a stack pill on /stack triggers hover tick sound
+    const pill = screen.getByText('Next.js');
+    expect(pill.className).toMatch(/hover:-translate-y/);
+    fireEvent.mouseEnter(pill);
+    expect(playSoundMock).toHaveBeenCalledWith(
+      tick001Sound.dataUri,
+      expect.objectContaining({ volume: expect.any(Number) })
+    );
+
+    expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+});

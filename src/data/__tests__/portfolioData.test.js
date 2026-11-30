@@ -1,0 +1,124 @@
+import { describe, it, expect } from 'vitest';
+import {
+  PROFILE,
+  NAV_SECTIONS,
+  PROJECTS,
+  EXPERIENCES,
+  STACK,
+  STACK_CATEGORIES,
+  BADGES_AND_CERTIFICATIONS,
+} from '@/data/portfolioData';
+
+describe('portfolioData single source of truth', () => {
+  it('exports Nathaniel Yu profile with /profile_2.jpg, real social links, and internal /projects route', () => {
+    expect(PROFILE).toBeDefined();
+    expect(PROFILE.name).toBe('Nathaniel Yu');
+    expect(PROFILE.portrait).toBe('/profile_2.jpg');
+    expect(PROFILE.links).toEqual([
+      { label: 'github', url: 'https://github.com/yuki111002' },
+      {
+        label: 'linkedin',
+        url: 'https://www.linkedin.com/in/nathaniel-yu-987b7a343/',
+      },
+    ]);
+    expect(PROFILE.allProjectsUrl).toBe('/projects');
+  });
+
+  it('exports exactly 4 NAV_SECTIONS matching portfolio sections only', () => {
+    expect(NAV_SECTIONS).toEqual([
+      { id: 'projects', label: 'Projects', href: '/#projects' },
+      { id: 'experience', label: 'Experience', href: '/#experience' },
+      { id: 'stack', label: 'Stack', href: '/#stack' },
+      { id: 'certifications', label: 'Certifications', href: '/#certifications' },
+    ]);
+  });
+
+  it('exports 4 PROJECTS with SAC Reserve as ACADEMIC PROJECT + ANDROID APP (no PERSONAL PROJECT)', () => {
+    expect(Array.isArray(PROJECTS)).toBe(true);
+    expect(PROJECTS).toHaveLength(4);
+
+    expect(PROJECTS.map((p) => p.title)).toEqual([
+      'AICS Portal',
+      'StudyBuddy',
+      'Mt. Igbobolo Resort',
+      'SAC Reserve',
+    ]);
+
+    expect(PROJECTS[0].logoUrl).toBe('/AICSl-logo.jpg');
+    expect(PROJECTS[0].badges).toEqual(['CAPSTONE', 'WEBSITE']);
+    expect(PROJECTS[0].visitUrl).toBe('https://aicsportal.dev');
+
+    expect(PROJECTS[1].logoUrl).toBe('/StudyBuddy-logo.jpg');
+    expect(PROJECTS[1].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
+    expect(PROJECTS[1].visitUrl).toBe('https://studybuddy-ph.vercel.app/');
+
+    expect(PROJECTS[2].logoUrl).toBe('/Mt.Igbobolo-logo.jpg');
+    expect(PROJECTS[2].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
+    expect(PROJECTS[2].visitUrl).toBe('https://mtigbobolo.vercel.app/');
+
+    expect(PROJECTS[3].logoUrl).toBeNull();
+    expect(PROJECTS[3].badges).toEqual(['ACADEMIC PROJECT', 'ANDROID APP']);
+    expect(PROJECTS[3].badges).not.toContain('PERSONAL PROJECT');
+
+    for (const project of PROJECTS) {
+      expect(project.description.length).toBeGreaterThan(20);
+      expect(project.description.length).toBeLessThanOrEqual(115);
+      expect(project.longDescription.length).toBeGreaterThan(20);
+      expect(project.longDescription.length).toBeLessThanOrEqual(115);
+      expect(project.techStack.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('exports updated EXPERIENCES with Programmer, IBM Philippines, Concentrix, and BS IT Dean’s Lister (2023–2027)', () => {
+    expect(Array.isArray(EXPERIENCES)).toBe(true);
+    expect(EXPERIENCES).toHaveLength(5);
+
+    expect(EXPERIENCES[0]).toEqual({
+      year: '2026',
+      title: 'Programmer',
+      organization: 'PSWDO Antique · AICS Portal',
+    });
+    expect(EXPERIENCES[1]).toEqual({
+      year: '2026',
+      title: 'IBM Philippines — Industry Visit & Seminar',
+      organization: 'Eastwood City, Quezon City',
+    });
+    expect(EXPERIENCES[2]).toEqual({
+      year: '2026',
+      title: 'Concentrix — Industry Visit & Seminar',
+      organization: 'Bonifacio Global City (BGC)',
+    });
+    expect(EXPERIENCES[3]).toEqual({
+      year: '2026',
+      title: 'AI-First Software Builder',
+      organization: 'Independent · Web & Mobile Systems',
+    });
+    expect(EXPERIENCES[4]).toEqual({
+      year: '2023–2027',
+      title: "BS in Information Technology — Dean's Lister",
+      organization: "St. Anthony's College · San Jose, Antique",
+    });
+  });
+
+  it('exports only the real IBM SkillsBuild certificate in BADGES_AND_CERTIFICATIONS and verified STACK_CATEGORIES', () => {
+    expect(Array.isArray(BADGES_AND_CERTIFICATIONS)).toBe(true);
+    expect(BADGES_AND_CERTIFICATIONS).toHaveLength(1);
+    expect(BADGES_AND_CERTIFICATIONS[0]).toEqual({
+      id: 'ibm-craft-precise-prompts',
+      title: 'Craft Precise Prompts for AI Models',
+      issuer: 'IBM SkillsBuild',
+      issuedDate: '29 NOV 2026',
+      verifyUrl: 'https://www.credly.com/go/c6wRaIdw',
+      imageUrl: '/CraftPrecisePromptsforAIModels_Badge.webp',
+    });
+
+    expect(STACK_CATEGORIES.map((c) => c.category)).toEqual([
+      'FRONTEND',
+      'BACKEND & MOBILE',
+      'DATABASES & CLOUD',
+      'AI & AGENTIC WORKFLOWS',
+      'DEVELOPER TOOLS',
+    ]);
+    expect(STACK).toHaveLength(18);
+  });
+});
