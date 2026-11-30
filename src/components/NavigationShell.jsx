@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
@@ -12,7 +13,7 @@ const THEME_OPTIONS = [
   { id: 'dark', label: 'Dark theme', Icon: Moon },
 ];
 
-function UtilityControls() {
+function UtilityControls({ isMobile = false }) {
   const {
     theme,
     setTheme,
@@ -34,12 +35,12 @@ function UtilityControls() {
             <button
               key={id}
               type="button"
-              onMouseEnter={playHoverTick}
+              onMouseEnter={isMobile ? undefined : playHoverTick}
               onClick={(event) => setTheme(id, event)}
               aria-label={label}
               aria-pressed={isActive}
               title={label}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
+              className={`inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition-all duration-200 active:scale-95 sm:h-8 sm:w-8 ${
                 isActive
                   ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -53,7 +54,7 @@ function UtilityControls() {
 
       <button
         type="button"
-        onMouseEnter={playHoverTick}
+        onMouseEnter={isMobile ? undefined : playHoverTick}
         onClick={toggleSound}
         aria-pressed={soundEnabled}
         aria-label={
@@ -62,7 +63,7 @@ function UtilityControls() {
             : 'Enable sound and haptic feedback'
         }
         title={soundEnabled ? 'Sound & haptics on' : 'Sound & haptics muted'}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 active:scale-95 ${
+        className={`inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border transition-all duration-200 active:scale-95 sm:h-10 sm:w-10 ${
           soundEnabled
             ? 'border-[var(--border-frame)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)]'
             : 'border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -83,6 +84,11 @@ export default function NavigationShell({ children }) {
   const { playHoverTick, playClickTick } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('projects');
+
+  // Close mobile menu automatically on route changes
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   // Track active section via IntersectionObserver on homepage
   useEffect(() => {
@@ -141,16 +147,24 @@ export default function NavigationShell({ children }) {
     };
   }, [pathname]);
 
-  // Close mobile menu on Escape
+  // Lock background scroll and listen for Escape while mobile drawer is open
   useEffect(() => {
     if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         setMobileOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [mobileOpen]);
 
   const handleNavClick = (sectionId, event) => {
@@ -162,6 +176,7 @@ export default function NavigationShell({ children }) {
       const target = document.getElementById(sectionId);
       if (target) {
         event?.preventDefault?.();
+        document.body.style.overflow = '';
         target.scrollIntoView?.({ behavior: 'smooth' });
         try {
           window.history.replaceState(null, '', `/#${sectionId}`);
@@ -171,6 +186,54 @@ export default function NavigationShell({ children }) {
       }
     }
   };
+
+  // Portal mobile drawer to document.body so iOS/mobile Chrome never traps fixed positioning inside the sticky header
+  const mobileDrawerPortal =
+    mobileOpen && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            id="mobile-nav-drawer"
+            role="region"
+            aria-label="Mobile navigation menu"
+            className="fixed inset-x-0 top-14 z-[70] flex h-[calc(100dvh-3.5rem)] flex-col lg:hidden"
+          >
+            <div className="mobile-drawer-enter relative z-10 max-h-full overflow-y-auto overscroll-contain border-b border-[var(--border-hairline)] bg-[var(--canvas)] px-5 py-5 shadow-2xl touch-manipulation">
+              <nav aria-label="Mobile sections" className="space-y-1">
+                {NAV_SECTIONS.map((section) => {
+                  const isActive = activeSection === section.id;
+                  return (
+                    <Link
+                      key={section.id}
+                      href={section.href}
+                      onClick={(event) => handleNavClick(section.id, event)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`flex min-h-[44px] touch-manipulation items-center rounded-lg px-3 font-mono text-sm transition-colors duration-200 active:scale-[0.98] ${
+                        isActive
+                          ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
+                          : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/70 hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {section.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-5 border-t border-[var(--border-hairline)] pt-5">
+                <UtilityControls isMobile />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Dismiss navigation menu"
+              onClick={() => setMobileOpen(false)}
+              className="flex-1 w-full touch-manipulation bg-black/50 backdrop-blur-[2px]"
+            />
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <div className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)]">
@@ -226,17 +289,16 @@ export default function NavigationShell({ children }) {
         </div>
       </aside>
 
-      {/* Mobile Sticky Top Header + Slide-Down Drawer */}
-      <div className="sticky top-0 z-40 lg:hidden">
+      {/* Mobile Sticky Top Header */}
+      <div className="sticky top-0 z-[80] lg:hidden">
         <div className="flex h-14 items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--sidebar)]/95 px-5 backdrop-blur-md">
           <Link
             href="/"
-            onMouseEnter={playHoverTick}
             onClick={() => {
               playClickTick();
               setMobileOpen(false);
             }}
-            className="inline-flex min-h-[44px] items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)]"
+            className="inline-flex min-h-[44px] touch-manipulation items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)]"
           >
             {PROFILE.name}
           </Link>
@@ -246,12 +308,11 @@ export default function NavigationShell({ children }) {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onMouseEnter={playHoverTick}
             onClick={() => {
               playClickTick();
               setMobileOpen((prev) => !prev);
             }}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-primary)] transition-transform duration-200 active:scale-95"
+            className="inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-primary)] transition-transform duration-200 active:scale-95"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -260,50 +321,9 @@ export default function NavigationShell({ children }) {
             )}
           </button>
         </div>
-
-        {mobileOpen && (
-          <>
-            <button
-              type="button"
-              aria-label="Dismiss navigation menu"
-              onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 top-14 z-30 bg-black/50 backdrop-blur-[2px]"
-            />
-            <div
-              id="mobile-nav-drawer"
-              role="region"
-              aria-label="Mobile navigation menu"
-              className="mobile-drawer-enter relative z-40 border-b border-[var(--border-hairline)] bg-[var(--canvas)] px-5 py-6 shadow-2xl"
-            >
-              <nav aria-label="Mobile sections" className="space-y-1">
-                {NAV_SECTIONS.map((section) => {
-                  const isActive = activeSection === section.id;
-                  return (
-                    <Link
-                      key={section.id}
-                      href={section.href}
-                      onMouseEnter={playHoverTick}
-                      onClick={(event) => handleNavClick(section.id, event)}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`flex min-h-[44px] items-center rounded-lg px-3 font-mono text-sm transition-colors duration-200 active:scale-[0.98] ${
-                        isActive
-                          ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/70 hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      {section.label}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
-                <UtilityControls />
-              </div>
-            </div>
-          </>
-        )}
       </div>
+
+      {mobileDrawerPortal}
 
       {/* Main Content Offset for Desktop Sidebar */}
       <div className="lg:pl-60">{children}</div>

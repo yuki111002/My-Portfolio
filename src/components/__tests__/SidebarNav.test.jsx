@@ -166,9 +166,19 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     );
   });
 
-  it('opens and closes the mobile slide-down menu drawer with Escape and omits System button', async () => {
+  it('mounts mobile drawer via portal into document.body with 100dvh, closes on Escape/link tap, and omits System button', async () => {
     const user = userEvent.setup();
-    renderWithProvider();
+    render(
+      <PreferencesProvider>
+        <NavigationShell>
+          <section id="stack">Stack Target</section>
+        </NavigationShell>
+      </PreferencesProvider>
+    );
+
+    const stackTarget = document.getElementById('stack');
+    const scrollIntoViewMock = vi.fn();
+    stackTarget.scrollIntoView = scrollIntoViewMock;
 
     const menuButton = screen.getByRole('button', {
       name: /open navigation menu/i,
@@ -176,12 +186,23 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     await user.click(menuButton);
 
     const drawer = screen.getByRole('region', { name: /mobile navigation menu/i });
+    expect(drawer.parentElement).toBe(document.body);
+    expect(drawer.className).toMatch(/100dvh/);
     expect(
       within(drawer).queryByRole('button', { name: /system theme/i })
     ).not.toBeInTheDocument();
     expect(within(drawer).getByRole('button', { name: /light theme/i })).toBeInTheDocument();
     expect(within(drawer).getByRole('button', { name: /dark theme/i })).toBeInTheDocument();
 
+    // Tapping a link closes the drawer and smoothly scrolls to the section
+    await user.click(within(drawer).getByRole('link', { name: 'Stack' }));
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
+    expect(
+      screen.queryByRole('region', { name: /mobile navigation menu/i })
+    ).not.toBeInTheDocument();
+
+    // Re-open and close with Escape
+    await user.click(screen.getByRole('button', { name: /open navigation menu/i }));
     await user.keyboard('{Escape}');
     expect(
       screen.getByRole('button', { name: /open navigation menu/i })

@@ -30,6 +30,8 @@ describe('Dedicated /stack categorized page', () => {
       'href',
       '/'
     );
+    expect(screen.getByRole('main').className).toMatch(/pt-3/);
+    expect(screen.getByRole('main').className).not.toMatch(/py-12|lg:py-24/);
     expect(
       screen.getByRole('heading', { level: 1, name: /^tech stack$/i })
     ).toBeInTheDocument();

@@ -24,7 +24,7 @@ export default function ProjectsPage() {
         className="dot-matrix-corner pointer-events-none fixed top-0 right-0 z-0 h-[360px] w-[360px] sm:h-[460px] sm:w-[460px]"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-6 py-12 sm:px-12 sm:py-20 lg:px-16 lg:py-24">
+      <main className="relative z-10 mx-auto max-w-5xl px-6 pt-3 pb-16 sm:px-12 sm:pt-8 sm:pb-20 lg:px-16 lg:pt-10 lg:pb-24">
         <header className="reveal-section">
           <Link
             href="/"
@@ -33,7 +33,7 @@ export default function ProjectsPage() {
             ← back
           </Link>
 
-          <h1 className="mt-4 font-mono text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1 className="mt-2 font-mono text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
             projects
           </h1>
 

@@ -29,7 +29,7 @@ export default function HomePage() {
         className="dot-matrix-corner pointer-events-none fixed top-0 right-0 z-0 h-[360px] w-[360px] sm:h-[460px] sm:w-[460px]"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pt-6 pb-20 sm:px-10 sm:py-20 lg:px-16 lg:py-24">
+      <main className="relative z-10 mx-auto max-w-5xl px-5 pt-4 pb-16 sm:px-10 sm:pt-10 sm:pb-20 lg:px-16 lg:pt-12 lg:pb-24">
         {/* Hero: Centered Portrait on Mobile, Asymmetric Split on Desktop */}
         <header className="reveal-section flex flex-col gap-8 md:flex-row md:items-start md:gap-11">
           <div className="relative mx-auto h-60 w-52 shrink-0 overflow-hidden rounded-sm border border-[var(--border-frame)] bg-[var(--surface)] sm:h-64 sm:w-56 md:mx-0">
