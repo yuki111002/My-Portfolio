@@ -33,7 +33,7 @@ export default function ProjectsPage() {
             ← back
           </Link>
 
-          <h1 className="mt-2 font-mono text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
+          <h1 className="mt-2 font-pixel text-3xl font-normal tracking-wide text-[var(--text-primary)] sm:text-4xl">
             projects
           </h1>
 

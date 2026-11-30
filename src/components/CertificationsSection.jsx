@@ -152,7 +152,7 @@ export default function CertificationsSection({ items = [] }) {
       <div className="pb-6">
         <h2
           id="certifications-heading"
-          className="font-mono text-xs font-medium tracking-wide text-[var(--text-primary)] sm:text-base"
+          className="font-pixel text-sm font-normal tracking-wider text-[var(--text-primary)] sm:text-lg"
         >
           03 — badges &amp; certifications
         </h2>

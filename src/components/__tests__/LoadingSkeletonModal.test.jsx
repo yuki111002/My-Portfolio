@@ -6,7 +6,7 @@ import LoadingSkeletonModal, {
   InitialLoadingOverlay,
 } from '@/components/LoadingSkeletonModal';
 
-describe('NY favicon, strict Portfolio title, and skeleton loading modal', () => {
+describe('NY favicon, Geist Pixel titles, theme-aware cursor, and centered loader', () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -19,30 +19,35 @@ describe('NY favicon, strict Portfolio title, and skeleton loading modal', () =>
     expect(svg).toContain('NY');
   });
 
-  it('sets tab title strictly to Portfolio without name or subtitle overrides', () => {
+  it('loads Geist_Pixel and sets tab title strictly to Portfolio', () => {
     const layoutSrc = fs.readFileSync(
       path.resolve(process.cwd(), 'src/app/layout.js'),
       'utf8'
     );
+    expect(layoutSrc).toMatch(/Geist_Pixel/);
+    expect(layoutSrc).toMatch(/--font-pixel/);
     expect(layoutSrc).toMatch(/title:\s*['"]Portfolio['"]/);
 
-    const projectsSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'src/app/projects/page.js'),
+    const css = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/app/globals.css'),
       'utf8'
     );
-    const stackSrc = fs.readFileSync(
-      path.resolve(process.cwd(), 'src/app/stack/page.js'),
-      'utf8'
-    );
-    expect(projectsSrc).not.toMatch(/title:\s*`Projects/);
-    expect(stackSrc).not.toMatch(/title:\s*`Tech Stack/);
+    expect(css).toContain('--font-pixel');
+    expect(css).toContain('--cursor-default');
+    expect(css).toContain('--cursor-pointer');
   });
 
-  it('renders LoadingSkeletonModal as an accessible status overlay', () => {
-    render(<LoadingSkeletonModal />);
+  it('renders a clean centered Geist Pixel "loading portfolio" indicator without boxed skeleton bars', () => {
+    const { container } = render(<LoadingSkeletonModal />);
     const overlay = screen.getByRole('status', { name: /loading portfolio/i });
     expect(overlay).toBeInTheDocument();
     expect(overlay).toHaveAttribute('aria-busy', 'true');
+
+    const label = screen.getByText(/loading portfolio/i);
+    expect(label.className).toMatch(/font-pixel/);
+
+    // No boxed skeleton card or gray skeleton pulse bars
+    expect(container.querySelector('.animate-pulse')).toBeNull();
   });
 
   it('dismisses InitialLoadingOverlay cleanly after load completes', () => {

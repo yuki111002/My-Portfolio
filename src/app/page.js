@@ -44,7 +44,7 @@ export default function HomePage() {
           </div>
 
           <div className="min-w-0 flex-1 max-w-full sm:max-w-2xl">
-            <h1 className="font-mono text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="font-pixel text-3xl font-normal tracking-wide text-[var(--text-primary)] sm:text-4xl">
               {PROFILE.name}
             </h1>
 
@@ -134,7 +134,7 @@ export default function HomePage() {
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-2">
             <h2
               id="projects-heading"
-              className="truncate font-mono text-xs font-medium tracking-wide text-[var(--text-primary)] sm:text-base"
+              className="truncate font-pixel text-sm font-normal tracking-wider text-[var(--text-primary)] sm:text-lg"
             >
               01 — projects
             </h2>
@@ -159,7 +159,7 @@ export default function HomePage() {
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-5">
             <h2
               id="milestones-heading"
-              className="truncate font-mono text-xs font-medium tracking-wide text-[var(--text-primary)] sm:text-base"
+              className="truncate font-pixel text-sm font-normal tracking-wider text-[var(--text-primary)] sm:text-lg"
             >
               02 — experience &amp; milestones
             </h2>

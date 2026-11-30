@@ -247,7 +247,7 @@ export default function NavigationShell({ children }) {
             href="/"
             onMouseEnter={playHoverTick}
             onClick={playClickTick}
-            className="inline-flex min-h-[44px] items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)] transition-opacity duration-200 hover:opacity-80"
+            className="inline-flex min-h-[44px] items-center font-pixel text-base font-normal tracking-wide text-[var(--text-primary)] transition-opacity duration-200 hover:opacity-80"
           >
             {PROFILE.name}
           </Link>
@@ -298,7 +298,7 @@ export default function NavigationShell({ children }) {
               playClickTick();
               setMobileOpen(false);
             }}
-            className="inline-flex min-h-[44px] touch-manipulation items-center font-mono text-sm font-medium tracking-tight text-[var(--text-primary)]"
+            className="inline-flex min-h-[44px] touch-manipulation items-center font-pixel text-base font-normal tracking-wide text-[var(--text-primary)]"
           >
             {PROFILE.name}
           </Link>

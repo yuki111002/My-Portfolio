@@ -1,4 +1,4 @@
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Geist_Pixel, Inter, JetBrains_Mono } from 'next/font/google';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import NavigationShell from '@/components/NavigationShell';
 import { InitialLoadingOverlay } from '@/components/LoadingSkeletonModal';
@@ -16,6 +16,12 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const geistPixel = Geist_Pixel({
+  subsets: ['latin'],
+  variable: '--font-pixel',
+  display: 'swap',
+});
+
 export const metadata = {
   title: 'Portfolio',
   description:
@@ -28,7 +34,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${jetbrainsMono.variable} ${geistPixel.variable} dark`}
       suppressHydrationWarning
     >
       <head>
