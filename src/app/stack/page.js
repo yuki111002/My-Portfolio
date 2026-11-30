@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import InteractiveStackGrid from '@/components/InteractiveStackGrid';
-import { PROFILE, STACK_CATEGORIES } from '@/data/portfolioData';
+import { STACK_CATEGORIES } from '@/data/portfolioData';
 
 export const metadata = {
-  title: `Tech Stack — ${PROFILE.name}`,
   description:
     'Verified frontend, backend, database, cloud, and AI agentic workflow tools used by Nathaniel Yu.',
 };

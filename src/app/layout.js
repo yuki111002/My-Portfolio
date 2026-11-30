@@ -1,7 +1,7 @@
 import { Inter, JetBrains_Mono } from 'next/font/google';
-import { PROFILE } from '@/data/portfolioData';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import NavigationShell from '@/components/NavigationShell';
+import { InitialLoadingOverlay } from '@/components/LoadingSkeletonModal';
 import './globals.css';
 
 const inter = Inter({
@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: `${PROFILE.name} — ${PROFILE.role}`,
+  title: 'Portfolio',
   description:
     'Minimalist personal developer portfolio highlighting full-stack web engineering, generative AI projects, milestones, technical stack, and certifications.',
 };
@@ -36,6 +36,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-screen bg-[var(--canvas)] text-[var(--text-primary)] font-sans selection:bg-[var(--btn-primary-bg)] selection:text-[var(--btn-primary-text)]">
         <PreferencesProvider>
+          <InitialLoadingOverlay />
           <NavigationShell>{children}</NavigationShell>
         </PreferencesProvider>
       </body>

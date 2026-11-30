@@ -1,10 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { BookOpen, Building2, Mountain, Smartphone } from 'lucide-react';
-import { PROFILE, PROJECTS } from '@/data/portfolioData';
+import { PROJECTS } from '@/data/portfolioData';
 
 export const metadata = {
-  title: `Projects — ${PROFILE.name}`,
   description:
     'Selected full-stack web, generative AI, and mobile software built by Nathaniel Yu.',
 };
