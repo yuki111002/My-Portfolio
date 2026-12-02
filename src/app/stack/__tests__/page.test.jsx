@@ -69,4 +69,21 @@ describe('Dedicated /stack categorized page', () => {
       expect.objectContaining({ volume: expect.any(Number) })
     );
   });
+
+  it('renders a respective SVG logo inside every categorized stack pill on /stack', () => {
+    render(
+      <PreferencesProvider>
+        <StackPage />
+      </PreferencesProvider>
+    );
+
+    for (const group of STACK_CATEGORIES) {
+      for (const item of group.items) {
+        const pill = screen.getByText(item);
+        const svg = pill.querySelector('svg[aria-hidden="true"]');
+        expect(svg, `Expected SVG logo inside /stack pill "${item}"`).toBeInTheDocument();
+        expect(svg).toHaveAttribute('data-stack-icon', item);
+      }
+    }
+  });
 });

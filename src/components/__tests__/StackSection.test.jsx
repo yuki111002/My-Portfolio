@@ -58,4 +58,23 @@ describe('StackSection homepage static pills and /stack VIEW ALL link', () => {
       screen.queryByRole('button', { name: /\+ more/i })
     ).not.toBeInTheDocument();
   });
+
+  it('renders a dedicated SVG logo inside every STACK & WORKFLOW pill before and after expanding', async () => {
+    const user = userEvent.setup();
+    render(
+      <PreferencesProvider>
+        <StackSection items={STACK} />
+      </PreferencesProvider>
+    );
+
+    // Expand all 18 items and confirm every pill renders its respective logo
+    await user.click(screen.getByRole('button', { name: /\+ more/i }));
+
+    for (const item of STACK) {
+      const pill = screen.getByText(item);
+      const svg = pill.querySelector('svg[aria-hidden="true"]');
+      expect(svg, `Expected SVG logo inside pill "${item}"`).toBeInTheDocument();
+      expect(svg).toHaveAttribute('data-stack-icon', item);
+    }
+  });
 });

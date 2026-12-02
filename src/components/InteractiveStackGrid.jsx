@@ -1,5 +1,6 @@
 'use client';
 
+import StackIcon from '@/components/StackIcon';
 import { usePreferences } from '@/context/PreferencesContext';
 
 export default function InteractiveStackGrid({ categories = [] }) {
@@ -25,8 +26,9 @@ export default function InteractiveStackGrid({ categories = [] }) {
               <li
                 key={item}
                 onMouseEnter={playHoverTick}
-                className="cursor-default rounded-lg border border-[var(--border-frame)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+                className="inline-flex cursor-default items-center gap-2 rounded-lg border border-[var(--border-frame)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
               >
+                <StackIcon name={item} className="h-3.5 w-3.5 shrink-0" />
                 {item}
               </li>
             ))}

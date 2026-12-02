@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import StackIcon from '@/components/StackIcon';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const DEFAULT_VISIBLE_COUNT = 10;
@@ -41,8 +42,9 @@ export default function StackSection({ items = [] }) {
         {visibleItems.map((item) => (
           <li
             key={item}
-            className="select-none rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+            className="inline-flex select-none items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
           >
+            <StackIcon name={item} className="h-3.5 w-3.5 shrink-0" />
             {item}
           </li>
         ))}
