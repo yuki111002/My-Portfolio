@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { BookOpen, Building2, Mountain, Smartphone } from 'lucide-react';
+import SoundLink from '@/components/SoundLink';
 import { PROJECTS } from '@/data/portfolioData';
 
 export const metadata = {
@@ -26,12 +26,12 @@ export default function ProjectsPage() {
 
       <main className="relative z-10 mx-auto max-w-5xl px-6 pt-3 pb-16 sm:px-12 sm:pt-8 sm:pb-20 lg:px-16 lg:pt-10 lg:pb-24">
         <header className="reveal-section">
-          <Link
+          <SoundLink
             href="/"
             className="inline-flex min-h-[44px] items-center font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
           >
             ← back
-          </Link>
+          </SoundLink>
 
           <h1 className="mt-2 font-pixel text-3xl font-normal tracking-wide text-[var(--text-primary)] sm:text-4xl">
             projects
@@ -100,14 +100,14 @@ export default function ProjectsPage() {
                     </p>
 
                     <div className="mt-5">
-                      <a
+                      <SoundLink
                         href={project.visitUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[42px] items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-all duration-200 hover:bg-[var(--btn-primary-hover)] active:scale-[0.98]"
                       >
                         Visit Website ↗
-                      </a>
+                      </SoundLink>
                     </div>
                   </div>
                 </div>

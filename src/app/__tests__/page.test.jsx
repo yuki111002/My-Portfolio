@@ -1,15 +1,29 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import HomePage from '@/app/page';
+import { PreferencesProvider } from '@/context/PreferencesContext';
+import { tick001Sound } from '@/lib/tick-001';
 import {
   PROJECTS,
   EXPERIENCES,
   BADGES_AND_CERTIFICATIONS,
 } from '@/data/portfolioData';
 
+const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
+
+vi.mock('@/lib/sound-engine', () => ({
+  playSound: (...args) => playSoundMock(...args),
+  getAudioContext: vi.fn(() => ({ state: 'running', resume: vi.fn() })),
+  decodeAudioData: vi.fn().mockResolvedValue({}),
+}));
+
 describe('HomePage portfolio layout, elevated dark palette, and badges & certifications', () => {
+  beforeEach(() => {
+    playSoundMock.mockClear();
+    window.AudioContext = vi.fn();
+  });
   it('uses the elevated #121215 dark canvas and layered #f4f4f6 light canvas tokens', () => {
     const css = fs.readFileSync(
       path.resolve(process.cwd(), 'src/app/globals.css'),
@@ -103,5 +117,35 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(
       screen.queryByRole('region', { name: /github contribution/i })
     ).not.toBeInTheDocument();
+  });
+
+  it('plays hover tick sound on ALL PROJECTS, GITHUB ARCHIVE, and hero social links', () => {
+    let now = 1000;
+    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+    render(
+      <PreferencesProvider>
+        <HomePage />
+      </PreferencesProvider>
+    );
+
+    const links = [
+      screen.getByRole('link', { name: /all projects/i }),
+      screen.getByRole('link', { name: /github archive/i }),
+      screen.getByRole('link', { name: /github ↗/i }),
+      screen.getByRole('link', { name: /linkedin ↗/i }),
+    ];
+
+    for (const link of links) {
+      playSoundMock.mockClear();
+      now += 100;
+      fireEvent.mouseEnter(link);
+      expect(playSoundMock).toHaveBeenCalledWith(
+        tick001Sound.dataUri,
+        expect.objectContaining({ volume: expect.any(Number) })
+      );
+    }
+
+    nowSpy.mockRestore();
   });
 });

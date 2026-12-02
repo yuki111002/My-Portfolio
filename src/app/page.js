@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import {
   ArrowUpRight,
   Code2,
@@ -11,6 +10,7 @@ import {
 import CertificationsSection from '@/components/CertificationsSection';
 import HeroAiCluster from '@/components/HeroAiCluster';
 import ProjectsDeck from '@/components/ProjectsDeck';
+import SoundLink from '@/components/SoundLink';
 import StackSection from '@/components/StackSection';
 import {
   BADGES_AND_CERTIFICATIONS,
@@ -111,14 +111,14 @@ export default function HomePage() {
                       /
                     </span>
                   )}
-                  <a
+                  <SoundLink
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-[44px] items-center px-1 text-[var(--text-primary)] transition-all duration-200 hover:text-[var(--text-muted)] active:scale-[0.98]"
                   >
                     {link.label} ↗
-                  </a>
+                  </SoundLink>
                 </span>
               ))}
             </nav>
@@ -139,12 +139,12 @@ export default function HomePage() {
               01 — projects
             </h2>
 
-            <Link
+            <SoundLink
               href={PROFILE.allProjectsUrl}
               className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
             >
               ALL PROJECTS →
-            </Link>
+            </SoundLink>
           </div>
 
           <ProjectsDeck projects={PROJECTS} />
@@ -164,7 +164,7 @@ export default function HomePage() {
               02 — experience &amp; milestones
             </h2>
 
-            <a
+            <SoundLink
               href={PROFILE.githubArchiveUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -176,7 +176,7 @@ export default function HomePage() {
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
               <span className="hidden sm:inline-flex">GITHUB ARCHIVE →</span>
-            </a>
+            </SoundLink>
           </div>
 
           <ol

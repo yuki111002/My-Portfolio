@@ -54,4 +54,19 @@ describe('Dedicated /stack categorized page', () => {
 
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
   });
+
+  it('plays hover tick sound on ← back link', () => {
+    render(
+      <PreferencesProvider>
+        <StackPage />
+      </PreferencesProvider>
+    );
+
+    const backLink = screen.getByRole('link', { name: /← back/i });
+    fireEvent.mouseEnter(backLink);
+    expect(playSoundMock).toHaveBeenCalledWith(
+      tick001Sound.dataUri,
+      expect.objectContaining({ volume: expect.any(Number) })
+    );
+  });
 });

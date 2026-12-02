@@ -1,9 +1,23 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import ProjectsPage from '@/app/projects/page';
+import { PreferencesProvider } from '@/context/PreferencesContext';
+import { tick001Sound } from '@/lib/tick-001';
 import { PROJECTS } from '@/data/portfolioData';
 
+const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
+
+vi.mock('@/lib/sound-engine', () => ({
+  playSound: (...args) => playSoundMock(...args),
+  getAudioContext: vi.fn(() => ({ state: 'running', resume: vi.fn() })),
+  decodeAudioData: vi.fn().mockResolvedValue({}),
+}));
+
 describe('Dedicated /projects showcase page', () => {
+  beforeEach(() => {
+    playSoundMock.mockClear();
+    window.AudioContext = vi.fn();
+  });
   it('renders a back link to / and the projects heading', () => {
     render(<ProjectsPage />);
 
@@ -47,5 +61,31 @@ describe('Dedicated /projects showcase page', () => {
     expect(screen.queryByText(/app store/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/google play/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /live demo|source code/i })).not.toBeInTheDocument();
+  });
+
+  it('plays hover tick sound on ← back and Visit Website links', () => {
+    let now = 1000;
+    const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => now);
+
+    render(
+      <PreferencesProvider>
+        <ProjectsPage />
+      </PreferencesProvider>
+    );
+
+    const backLink = screen.getByRole('link', { name: /← back/i });
+    const visitLinks = screen.getAllByRole('link', { name: /visit website ↗/i });
+
+    for (const link of [backLink, visitLinks[0]]) {
+      playSoundMock.mockClear();
+      now += 100;
+      fireEvent.mouseEnter(link);
+      expect(playSoundMock).toHaveBeenCalledWith(
+        tick001Sound.dataUri,
+        expect.objectContaining({ volume: expect.any(Number) })
+      );
+    }
+
+    nowSpy.mockRestore();
   });
 });
