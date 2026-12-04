@@ -277,6 +277,16 @@ body {
   will-change: transform;
 }
 
+.mobile-stack-marquee {
+  animation: metadataMarquee 24s linear infinite;
+  will-change: transform;
+}
+
+.mobile-stack-marquee-reverse {
+  animation: metadataMarquee 26s linear infinite reverse;
+  will-change: transform;
+}
+
 .marquee-edge-fade {
   mask-image: linear-gradient(
     to right,

@@ -13,6 +13,8 @@ export default function StackSection({ items = [] }) {
 
   const visibleItems = expanded ? items : items.slice(0, DEFAULT_VISIBLE_COUNT);
   const hiddenCount = items.length - visibleItems.length;
+  const midpoint = Math.ceil(items.length / 2);
+  const mobileRows = [items.slice(0, midpoint), items.slice(midpoint)];
 
   return (
     <div
@@ -34,9 +36,52 @@ export default function StackSection({ items = [] }) {
         </Link>
       </div>
 
+      {/* Strictly mobile (<sm): 2-row edge-to-edge seamless marquee showing all stack items */}
+      <div
+        data-mobile-stack-marquee="true"
+        aria-label="Technical stack and workflow"
+        className="marquee-edge-fade -mx-5 space-y-2.5 overflow-hidden sm:hidden"
+      >
+        {mobileRows.map((rowItems, rowIndex) => (
+          <div
+            key={rowIndex}
+            data-stack-marquee-row="true"
+            className="w-full overflow-hidden"
+          >
+            <div
+              className={`flex w-max items-center hover:[animation-play-state:paused] ${
+                rowIndex === 0
+                  ? 'mobile-stack-marquee'
+                  : 'mobile-stack-marquee-reverse'
+              }`}
+            >
+              {[0, 1].map((copyIndex) => (
+                <ul
+                  key={copyIndex}
+                  data-marquee-copy="true"
+                  aria-hidden={copyIndex === 1 ? 'true' : undefined}
+                  className="flex shrink-0 items-center gap-2 pr-2"
+                >
+                  {rowItems.map((item) => (
+                    <li
+                      key={`${copyIndex}-${item}`}
+                      className="inline-flex shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+                    >
+                      <StackIcon name={item} className="h-3.5 w-3.5 shrink-0" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop (sm+): untouched wrapped stack pill grid with + more toggle */}
       <ul
         id="stack-pills-list"
-        className="flex flex-wrap items-center gap-2"
+        className="hidden sm:flex sm:flex-wrap sm:items-center sm:gap-2"
         aria-label="Technical stack and workflow"
       >
         {visibleItems.map((item) => (
