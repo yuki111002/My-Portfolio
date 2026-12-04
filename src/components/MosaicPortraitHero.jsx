@@ -52,18 +52,16 @@ export function buildBackgroundMask(pixels, cols, rows) {
   const visited = new Uint8Array(cols * rows);
   const queue = [];
 
-  // Studio wall + radial spotlight halo around head/cheeks/neck are bright neutral/cream (low chroma),
-  // whereas skin/ears are warm (chroma >= 44, r - b >= 42) and hair/suit are dark (luma < 95).
+  // In profile.jpg, studio backdrop & radial yellow-cream spotlight halos have R ≈ G (|R-G| < 18, chroma < 52),
+  // whereas skin/ears are strongly warm (R-G >= 36, chroma >= 72) and hair/suit are dark (luma < 90).
   const isStudioBackdrop = (idx) => {
     const p = idx * 4;
     const r = pixels[p];
     const g = pixels[p + 1];
     const b = pixels[p + 2];
-    const maxC = Math.max(r, g, b);
-    const minC = Math.min(r, g, b);
-    const chroma = maxC - minC;
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-    return luma > 142 && chroma < 34 && r - b < 36;
+    return luma > 135 && Math.abs(r - g) < 18 && chroma < 52;
   };
 
   const enqueue = (col, row) => {
@@ -76,11 +74,11 @@ export function buildBackgroundMask(pixels, cols, rows) {
     }
   };
 
-  // Seed flood-fill from top edge and outer sides so enclosed white shirt collar stays untouched
+  // Seed flood-fill from top edge and outer sides
   for (let col = 0; col < cols; col++) {
     enqueue(col, 0);
   }
-  const sideLimit = Math.floor(rows * 0.9);
+  const sideLimit = Math.floor(rows * 0.92);
   for (let row = 0; row < sideLimit; row++) {
     enqueue(0, row);
     enqueue(cols - 1, row);
@@ -92,45 +90,28 @@ export function buildBackgroundMask(pixels, cols, rows) {
     const row = Math.floor(idx / cols);
     const col = idx - row * cols;
 
-    for (let dr = -1; dr <= 1; dr++) {
-      const nr = row + dr;
-      if (nr < 0 || nr >= rows) continue;
-      for (let dc = -1; dc <= 1; dc++) {
-        if (dr === 0 && dc === 0) continue;
-        const nc = col + dc;
-        if (nc < 0 || nc >= cols) continue;
-        enqueue(nc, nr);
-      }
-    }
+    if (col > 0) enqueue(col - 1, row);
+    if (col < cols - 1) enqueue(col + 1, row);
+    if (row > 0) enqueue(col, row - 1);
+    if (row < rows - 1) enqueue(col, row + 1);
   }
 
-  // 1-cell bright-neutral fringe cleanup to remove anti-aliased edge dots along cheeks/ears
-  const fringe = [];
+  // Seal interior gaps (white shirt collar) strictly enclosed between left & right foreground on each row
   for (let row = 0; row < rows; row++) {
+    let left = -1;
+    let right = -1;
+    const rowOffset = row * cols;
     for (let col = 0; col < cols; col++) {
-      const idx = row * cols + col;
-      if (isBg[idx]) continue;
-
-      const touchesBg =
-        (col > 0 && isBg[idx - 1]) ||
-        (col < cols - 1 && isBg[idx + 1]) ||
-        (row > 0 && isBg[idx - cols]) ||
-        (row < rows - 1 && isBg[idx + cols]);
-      if (!touchesBg) continue;
-
-      const p = idx * 4;
-      const r = pixels[p];
-      const g = pixels[p + 1];
-      const b = pixels[p + 2];
-      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-      if (luma > 158 && chroma < 38 && r - b < 40) {
-        fringe.push(idx);
+      if (isBg[rowOffset + col] === 0) {
+        if (left === -1) left = col;
+        right = col;
       }
     }
-  }
-  for (let i = 0; i < fringe.length; i++) {
-    isBg[fringe[i]] = 1;
+    if (left >= 0 && right > left) {
+      for (let col = left; col <= right; col++) {
+        isBg[rowOffset + col] = 0;
+      }
+    }
   }
 
   return isBg;
@@ -236,10 +217,15 @@ function drawCanvasSignature(ctx, width, height, strokeColor) {
 }
 
 function applyPixelRift(ctx, width, height, progress, isDark) {
+  if (progress >= 0.96) {
+    ctx.clearRect(0, 0, width, height);
+    return;
+  }
+
   const cell = width < 640 ? 14 : 18;
   const cx = width * 0.5;
   const cy = height * 0.48;
-  const maxR = Math.hypot(cx, Math.max(cy, height - cy)) * 1.24;
+  const maxR = Math.hypot(cx, Math.max(cy, height - cy)) * 1.42;
 
   // Smooth ease-in-out curve for the tearing rift expansion
   const eased =
@@ -247,8 +233,10 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
       ? 2 * progress * progress
       : 1 - Math.pow(-2 * progress + 2, 2) / 2;
   const baseR = eased * maxR;
-  const edgeFade = Math.max(0, 1 - Math.max(0, (progress - 0.84) / 0.16));
-  const band = Math.min(cell * 4.5, maxR * 0.2) * edgeFade;
+  // Dampen jagged dips to 0 as progress nears completion so all 4 corners clear 100%
+  const jagAmp = Math.max(0, 1 - Math.max(0, (progress - 0.68) / 0.26));
+  const edgeFade = Math.max(0, 1 - Math.max(0, (progress - 0.72) / 0.22));
+  const band = Math.min(cell * 4.2, maxR * 0.18) * edgeFade;
 
   const palette = isDark
     ? ['#fafafa', '#d4d4d8', '#71717a', '#3f3f46']
@@ -264,10 +252,11 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
 
       const jagged =
         1 +
-        0.16 * Math.sin(angle * 3 + 0.4) +
-        0.12 * Math.cos(angle * 5 - 1.1) +
-        0.08 * Math.sin(angle * 9 + 2.0) +
-        (h - 0.5) * 0.2;
+        jagAmp *
+          (0.16 * Math.sin(angle * 3 + 0.4) +
+            0.12 * Math.cos(angle * 5 - 1.1) +
+            0.08 * Math.sin(angle * 9 + 2.0) +
+            (h - 0.5) * 0.2);
       const tearR = baseR * jagged;
 
       if (dist < tearR) {
@@ -334,7 +323,8 @@ export default function MosaicPortraitHero() {
       const runway = runwayRef.current;
       if (!runway) return;
       const rect = runway.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
+      // Finish rift at 84% of sticky travel so all 4 corners clear BEFORE #projects reaches the top
+      const travel = Math.max(1, (rect.height - window.innerHeight) * 0.84);
       const next = Math.min(1, Math.max(0, -rect.top / travel));
       const rounded = Math.round(next * 1000) / 1000;
 
@@ -571,8 +561,12 @@ export default function MosaicPortraitHero() {
   }, [reducedMotion]);
 
   const uiOpacity = Math.max(0, 1 - riftProgress * 2.6);
+  const canvasOpacity =
+    riftProgress <= 0.84
+      ? 1
+      : Math.max(0, 1 - (riftProgress - 0.84) / 0.12);
   const riftActive = riftProgress > 0.005;
-  const riftDone = riftProgress >= 0.98;
+  const riftDone = riftProgress >= 0.96;
 
   return (
     <div
@@ -582,7 +576,7 @@ export default function MosaicPortraitHero() {
       className={`relative z-20 w-full ${
         reducedMotion
           ? 'h-[calc(100dvh-3.5rem)] lg:h-[100dvh]'
-          : 'h-[180dvh]'
+          : 'h-[155dvh]'
       }`}
     >
       <header
@@ -615,6 +609,7 @@ export default function MosaicPortraitHero() {
           aria-label={PROFILE.portraitAlt || PROFILE.name}
           data-portrait-src={PROFILE.portrait}
           data-color-mode="bw"
+          style={{ opacity: canvasOpacity }}
           className="absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
         />
 

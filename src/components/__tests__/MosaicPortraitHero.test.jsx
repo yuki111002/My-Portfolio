@@ -102,14 +102,8 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(hero.textContent).not.toMatch(/junior developer/i);
   });
 
-  it('removes bright studio spotlight halos around the cheeks/neck while preserving warm skin, dark suit, and enclosed white shirt', () => {
-    // 7x6 synthetic portrait grid:
-    // outer corners = darker cream (205,205,188)
-    // spotlight halo right beside face/neck = bright off-white (245,245,238)
-    // face/skin = warm peach (215,155,120)
-    // suit = dark charcoal (34,34,40)
-    // enclosed shirt inside suit = pure white (248,248,248)
-    const cols = 7;
+  it('removes real multi-cell profile.jpg yellow-cream spotlight halos (chroma 36, r-g=3) while preserving warm skin, dark suit, and white shirt collar', () => {
+    const cols = 10;
     const rows = 6;
     const pixels = new Uint8ClampedArray(cols * rows * 4);
 
@@ -121,49 +115,56 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
       pixels[i + 3] = 255;
     };
 
+    // Real corner studio backdrop RGB from public/profile.jpg
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        setPx(c, r, 205, 205, 188);
+        setPx(c, r, 203, 202, 174);
       }
     }
 
-    // Bright spotlight halo next to cheeks/neck (must be masked as background!)
-    setPx(1, 2, 245, 245, 238);
-    setPx(5, 2, 245, 245, 238);
-    setPx(1, 3, 248, 248, 242);
-    setPx(5, 3, 248, 248, 242);
-
-    // Warm skin face (cols 2..4, rows 1..3)
+    // Multi-cell bright yellow-cream side halo RGB from public/profile.jpg (chroma=36, r-g=3)
     for (let r = 1; r <= 3; r++) {
-      for (let c = 2; c <= 4; c++) {
-        setPx(c, r, 215, 155, 120);
+      setPx(1, r, 245, 242, 209);
+      setPx(2, r, 245, 242, 209);
+      setPx(7, r, 244, 241, 208);
+      setPx(8, r, 244, 241, 208);
+    }
+
+    // Real warm skin / ear RGB from public/profile.jpg (cols 3..6, rows 1..3)
+    for (let r = 1; r <= 3; r++) {
+      for (let c = 3; c <= 6; c++) {
+        setPx(c, r, 234, 198, 162);
       }
     }
 
-    // Dark suit shoulders & lapels (rows 4..5) enclosing white shirt at (3,4) & (3,5)
+    // Real dark suit shoulders & lapels enclosing white shirt collar
     for (let r = 4; r <= 5; r++) {
-      for (let c = 1; c <= 5; c++) {
-        setPx(c, r, 34, 34, 40);
+      for (let c = 1; c <= 8; c++) {
+        setPx(c, r, 45, 39, 41);
       }
     }
-    setPx(3, 4, 248, 248, 248);
-    setPx(3, 5, 248, 248, 248);
+    setPx(4, 4, 236, 231, 211);
+    setPx(5, 4, 236, 231, 211);
+    setPx(4, 5, 236, 231, 211);
+    setPx(5, 5, 236, 231, 211);
 
     const bgMask = buildBackgroundMask(pixels, cols, rows);
 
-    // Bright spotlight halos next to cheeks/neck MUST be removed (1)
+    // Multi-cell yellow-cream spotlight halos MUST ALL be removed (1), including 2-hop inner cells
     expect(bgMask[2 * cols + 1]).toBe(1);
-    expect(bgMask[2 * cols + 5]).toBe(1);
-    expect(bgMask[3 * cols + 1]).toBe(1);
-    expect(bgMask[3 * cols + 5]).toBe(1);
+    expect(bgMask[2 * cols + 2]).toBe(1);
+    expect(bgMask[3 * cols + 2]).toBe(1);
+    expect(bgMask[2 * cols + 7]).toBe(1);
+    expect(bgMask[3 * cols + 7]).toBe(1);
+    expect(bgMask[2 * cols + 8]).toBe(1);
 
-    // Skin face, dark suit, and enclosed white shirt MUST be kept (0)
-    expect(bgMask[2 * cols + 3]).toBe(0);
+    // Skin face, dark suit, and white shirt MUST be kept (0)
+    expect(bgMask[2 * cols + 4]).toBe(0);
     expect(bgMask[4 * cols + 2]).toBe(0);
-    expect(bgMask[4 * cols + 3]).toBe(0);
+    expect(bgMask[4 * cols + 4]).toBe(0);
   });
 
-  it('opens the scroll-driven rift transition as the user scrolls down', () => {
+  it('opens the scroll-driven rift on scroll and completes cleanly before reaching #projects', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
@@ -171,6 +172,7 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     );
 
     const runway = container.querySelector('[data-rift-runway="true"]');
+    const header = screen.getByRole('banner');
     expect(runway).toBeInTheDocument();
     expect(runway).toHaveAttribute('data-rift-progress', '0');
 
@@ -178,20 +180,36 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
       configurable: true,
       value: 1000,
     });
+
+    // Mid-scroll: rift is partially open
     runway.getBoundingClientRect = () => ({
-      top: -400,
-      bottom: 1400,
-      height: 1800,
+      top: -220,
+      bottom: 1330,
+      height: 1550,
       left: 0,
       right: 1200,
       width: 1200,
     });
-
     fireEvent.scroll(window);
 
-    const progress = Number(runway.getAttribute('data-rift-progress'));
-    expect(progress).toBeGreaterThan(0.3);
-    expect(progress).toBeLessThan(0.8);
+    const midProgress = Number(runway.getAttribute('data-rift-progress'));
+    expect(midProgress).toBeGreaterThan(0.35);
+    expect(midProgress).toBeLessThan(0.75);
+
+    // At 86% of runway travel (before projects hits top of viewport): rift is 100% done & hidden
+    runway.getBoundingClientRect = () => ({
+      top: -480,
+      bottom: 1070,
+      height: 1550,
+      left: 0,
+      right: 1200,
+      width: 1200,
+    });
+    fireEvent.scroll(window);
+
+    expect(Number(runway.getAttribute('data-rift-progress'))).toBe(1);
+    expect(header.className).toMatch(/invisible/);
+    expect(header.className).toMatch(/pointer-events-none/);
   });
 
   it('respects prefers-reduced-motion and skips scroll rift / continuous animation frames', () => {
