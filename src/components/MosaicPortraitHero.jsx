@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, Moon, Sun } from 'lucide-react';
 import SignatureMark from '@/components/SignatureMark';
 import SoundLink from '@/components/SoundLink';
 import { usePreferences } from '@/context/PreferencesContext';
@@ -48,35 +47,23 @@ function buildSpeckles(width, height) {
   return speckles;
 }
 
-function buildBackgroundMask(pixels, cols, rows) {
+export function buildBackgroundMask(pixels, cols, rows) {
   const isBg = new Uint8Array(cols * rows);
   const visited = new Uint8Array(cols * rows);
   const queue = [];
 
-  // Reference light studio background from top corners of profile.jpg
-  const sampleCorner = (col, row) => {
-    const i = (row * cols + col) * 4;
-    return [pixels[i], pixels[i + 1], pixels[i + 2]];
-  };
-  const [cr1, cg1, cb1] = sampleCorner(0, 0);
-  const [cr2, cg2, cb2] = sampleCorner(cols - 1, 0);
-  const refR = (cr1 + cr2) * 0.5;
-  const refG = (cg1 + cg2) * 0.5;
-  const refB = (cb1 + cb2) * 0.5;
-
+  // Studio wall + radial spotlight halo around head/cheeks/neck are bright neutral/cream (low chroma),
+  // whereas skin/ears are warm (chroma >= 44, r - b >= 42) and hair/suit are dark (luma < 95).
   const isStudioBackdrop = (idx) => {
     const p = idx * 4;
     const r = pixels[p];
     const g = pixels[p + 1];
     const b = pixels[p + 2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const chroma = maxC - minC;
     const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-    const dist = Math.hypot(r - refR, g - refG, b - refB);
-    return (
-      luma > 152 &&
-      dist < 72 &&
-      Math.abs(r - g) < 24 &&
-      Math.abs(r - b) < 38
-    );
+    return luma > 142 && chroma < 34 && r - b < 36;
   };
 
   const enqueue = (col, row) => {
@@ -89,11 +76,11 @@ function buildBackgroundMask(pixels, cols, rows) {
     }
   };
 
-  // Seed flood-fill from top edge and upper sides so enclosed white shirt stays untouched
+  // Seed flood-fill from top edge and outer sides so enclosed white shirt collar stays untouched
   for (let col = 0; col < cols; col++) {
     enqueue(col, 0);
   }
-  const sideLimit = Math.floor(rows * 0.86);
+  const sideLimit = Math.floor(rows * 0.9);
   for (let row = 0; row < sideLimit; row++) {
     enqueue(0, row);
     enqueue(cols - 1, row);
@@ -105,10 +92,45 @@ function buildBackgroundMask(pixels, cols, rows) {
     const row = Math.floor(idx / cols);
     const col = idx - row * cols;
 
-    if (col > 0) enqueue(col - 1, row);
-    if (col < cols - 1) enqueue(col + 1, row);
-    if (row > 0) enqueue(col, row - 1);
-    if (row < rows - 1) enqueue(col, row + 1);
+    for (let dr = -1; dr <= 1; dr++) {
+      const nr = row + dr;
+      if (nr < 0 || nr >= rows) continue;
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nc = col + dc;
+        if (nc < 0 || nc >= cols) continue;
+        enqueue(nc, nr);
+      }
+    }
+  }
+
+  // 1-cell bright-neutral fringe cleanup to remove anti-aliased edge dots along cheeks/ears
+  const fringe = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const idx = row * cols + col;
+      if (isBg[idx]) continue;
+
+      const touchesBg =
+        (col > 0 && isBg[idx - 1]) ||
+        (col < cols - 1 && isBg[idx + 1]) ||
+        (row > 0 && isBg[idx - cols]) ||
+        (row < rows - 1 && isBg[idx + cols]);
+      if (!touchesBg) continue;
+
+      const p = idx * 4;
+      const r = pixels[p];
+      const g = pixels[p + 1];
+      const b = pixels[p + 2];
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (luma > 158 && chroma < 38 && r - b < 40) {
+        fringe.push(idx);
+      }
+    }
+  }
+  for (let i = 0; i < fringe.length; i++) {
+    isBg[fringe[i]] = 1;
   }
 
   return isBg;
@@ -270,8 +292,7 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
 }
 
 export default function MosaicPortraitHero() {
-  const { resolvedTheme, setTheme, playHoverTick, playClickTick } =
-    usePreferences();
+  const { resolvedTheme } = usePreferences();
   const runwayRef = useRef(null);
   const canvasRef = useRef(null);
   const themeRef = useRef(resolvedTheme);
@@ -549,20 +570,9 @@ export default function MosaicPortraitHero() {
     };
   }, [reducedMotion]);
 
-  const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
   const uiOpacity = Math.max(0, 1 - riftProgress * 2.6);
   const riftActive = riftProgress > 0.005;
   const riftDone = riftProgress >= 0.98;
-
-  const handleExploreClick = () => {
-    playClickTick();
-    const target = document.getElementById('projects');
-    if (target) {
-      target.scrollIntoView?.({
-        behavior: reducedMotion ? 'auto' : 'smooth',
-      });
-    }
-  };
 
   return (
     <div
@@ -608,45 +618,12 @@ export default function MosaicPortraitHero() {
           className="absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
         />
 
-        {/* Layer 3: Floating Top 3-column metadata bar + signature mark + theme toggle */}
+        {/* Layer 3: Clean 3-column metadata top bar */}
         <div
           style={{ opacity: uiOpacity }}
-          className="relative z-[3] flex flex-col gap-3 px-5 pt-4 transition-opacity duration-100 sm:px-10 sm:pt-6 md:flex-row md:items-center md:justify-between md:gap-6 lg:px-14 lg:pt-7"
+          className="relative z-[3] px-5 pt-4 transition-opacity duration-100 sm:px-10 sm:pt-6 lg:px-14 lg:pt-7"
         >
-          <div className="flex items-center justify-between gap-4 md:contents">
-            <div className="flex shrink-0 items-center md:order-1">
-              <SignatureMark
-                strokeWidth={3.3}
-                ariaLabel="Nathaniel Yu signature mark"
-                className="h-7 w-auto text-[var(--text-primary)] sm:h-8"
-              />
-            </div>
-
-            <button
-              type="button"
-              onMouseEnter={playHoverTick}
-              onClick={(event) => setTheme(nextTheme, event)}
-              aria-label={
-                resolvedTheme === 'dark'
-                  ? 'Switch to light theme'
-                  : 'Switch to dark theme'
-              }
-              title={
-                resolvedTheme === 'dark'
-                  ? 'Switch to light theme'
-                  : 'Switch to dark theme'
-              }
-              className="inline-flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--surface)]/85 text-[var(--text-primary)] backdrop-blur-sm transition-all duration-200 hover:border-[var(--border-hover)] active:scale-95 md:order-3"
-            >
-              {resolvedTheme === 'dark' ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          <dl className="grid min-w-0 flex-1 grid-cols-3 gap-3 sm:gap-6 md:order-2 md:max-w-xl">
+          <dl className="mx-auto grid max-w-2xl grid-cols-3 gap-3 sm:gap-8">
             {HEADER_METADATA.map((entry) => (
               <div key={entry.label} className="min-w-0">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
@@ -660,31 +637,24 @@ export default function MosaicPortraitHero() {
           </dl>
         </div>
 
-        {/* Layer 3: Bottom Split — Bio + Massive Geist Pixel Name (left) & Explore Pill CTA (right) */}
+        {/* Layer 3: Bottom Intro (Tagline + Subtext) + Social Links + Massive Geist Pixel Name */}
         <div
           style={{ opacity: uiOpacity }}
-          className="relative z-[3] flex flex-col gap-4 bg-gradient-to-t from-[var(--canvas)]/92 via-[var(--canvas)]/50 to-transparent px-5 pt-10 pb-5 transition-opacity duration-100 sm:px-10 sm:pb-7 md:flex-row md:items-end md:justify-between md:gap-8 lg:px-14 lg:pb-8"
+          className="relative z-[3] bg-gradient-to-t from-[var(--canvas)]/92 via-[var(--canvas)]/55 to-transparent px-5 pt-10 pb-5 transition-opacity duration-100 sm:px-10 sm:pb-7 lg:px-14 lg:pb-8"
         >
-          <div className="min-w-0 flex-1">
-            <p className="max-w-md text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-              Full-stack engineer building modern web applications focused on{' '}
-              <span className="font-medium text-[var(--text-primary)]">
-                generative AI
-              </span>
-              . Applying{' '}
-              <span className="font-mono text-[11px] text-[var(--text-primary)] sm:text-xs">
-                AI engineering
-              </span>{' '}
-              and{' '}
-              <span className="font-mono text-[11px] text-[var(--text-primary)] sm:text-xs">
-                prompting
-              </span>{' '}
-              to ship practical tools people use.
+          <div className="max-w-xl">
+            <p className="text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
+              IT student practicing AI-driven web development.
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
+              I orchestrate generative AI and modern web stacks to bridge the
+              gap between ideas and deployment—turning everyday bottlenecks into
+              practical tools people actually use.
             </p>
 
             <nav
               aria-label="Social links"
-              className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--text-muted)]"
+              className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--text-muted)]"
             >
               {PROFILE.links.map((link, index) => (
                 <span
@@ -710,28 +680,11 @@ export default function MosaicPortraitHero() {
                 </span>
               ))}
             </nav>
-
-            <h1 className="mt-1 font-pixel text-[clamp(2.4rem,8vw,5.75rem)] leading-[0.92] font-normal tracking-tight text-[var(--text-primary)]">
-              {PROFILE.name}
-            </h1>
           </div>
 
-          <div className="shrink-0 self-start md:self-end md:pb-2">
-            <button
-              type="button"
-              onMouseEnter={playHoverTick}
-              onClick={handleExploreClick}
-              className="group inline-flex min-h-[48px] touch-manipulation items-center gap-3 rounded-full border border-[var(--border-frame)] bg-[var(--surface-elevated)]/90 py-1.5 pr-1.5 pl-5 font-mono text-xs tracking-wider text-[var(--text-primary)] shadow-[var(--pill-shadow)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] active:scale-[0.98]"
-            >
-              <span>Explore the work</span>
-              <span
-                aria-hidden="true"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] transition-transform duration-200 group-hover:translate-y-0.5"
-              >
-                <ArrowDown className="h-4 w-4" />
-              </span>
-            </button>
-          </div>
+          <h1 className="mt-1.5 font-pixel text-[clamp(2.5rem,8.4vw,6rem)] leading-[0.92] font-normal tracking-tight text-[var(--text-primary)]">
+            {PROFILE.name}
+          </h1>
         </div>
       </header>
     </div>

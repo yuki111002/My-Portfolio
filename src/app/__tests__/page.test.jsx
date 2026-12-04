@@ -35,7 +35,7 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).not.toContain('--canvas: #080808');
   });
 
-  it('renders minimal 100dvh landing hero with 3-column metadata bar, mosaic portrait canvas, signature overlay, accurate AI bio, and Explore the work CTA', () => {
+  it('renders minimal 100dvh landing hero with 3-column metadata bar, full-bleed B&W mosaic portrait, signature behind profile, and Tagline + Subtext intro', () => {
     const { container } = render(
       <PreferencesProvider>
         <HomePage />
@@ -63,17 +63,20 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       container.querySelector('[data-rift-runway="true"]')
     ).toBeInTheDocument();
     expect(
-      container.querySelector('svg[data-signature-mark="true"]')
-    ).toBeInTheDocument();
+      container.querySelectorAll('svg[data-signature-mark="true"]')
+    ).toHaveLength(1);
 
-    expect(hero.textContent).toMatch(/full-stack/i);
-    expect(hero.textContent).toMatch(/AI engineering/i);
-    expect(hero.textContent).toMatch(/prompting/i);
+    expect(hero.textContent).toContain(
+      'IT student practicing AI-driven web development.'
+    );
+    expect(hero.textContent).toContain(
+      'I orchestrate generative AI and modern web stacks to bridge the gap between ideas and deployment—turning everyday bottlenecks into practical tools people actually use.'
+    );
     expect(hero.textContent).not.toMatch(/junior developer/i);
 
     expect(
-      within(hero).getByRole('button', { name: /explore the work/i })
-    ).toBeInTheDocument();
+      within(hero).queryByRole('button', { name: /explore the work/i })
+    ).not.toBeInTheDocument();
   });
 
   it('renders 01 — projects with logo image for AICS Portal and internal /projects link', () => {

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import MosaicPortraitHero from '@/components/MosaicPortraitHero';
+import MosaicPortraitHero, {
+  buildBackgroundMask,
+} from '@/components/MosaicPortraitHero';
 import { PreferencesProvider } from '@/context/PreferencesContext';
-import { tick001Sound } from '@/lib/tick-001';
 
 const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
 
@@ -25,7 +25,7 @@ function mockMatchMedia(matches) {
   }));
 }
 
-describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, and scroll rift', () => {
+describe('MosaicPortraitHero minimal landing composition, halo removal, and scroll rift', () => {
   beforeEach(() => {
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
@@ -39,8 +39,7 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     vi.restoreAllMocks();
   });
 
-  it('renders 3-column metadata top bar (Currently, Based in, Focus), custom signature mark, and working theme toggle', async () => {
-    const user = userEvent.setup();
+  it('renders clean 3-column metadata top bar without small top signature, top theme toggle, or Explore the work button', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
@@ -51,20 +50,23 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     expect(screen.getByText(/^based in$/i)).toBeInTheDocument();
     expect(screen.getByText(/^focus$/i)).toBeInTheDocument();
 
+    // Only the single oversized signature behind the portrait remains
     const signatures = container.querySelectorAll('svg[data-signature-mark="true"]');
-    expect(signatures.length).toBeGreaterThanOrEqual(2);
-    signatures.forEach((svg) => {
-      expect(svg).toHaveAttribute('stroke', 'currentColor');
-    });
+    expect(signatures).toHaveLength(1);
+    expect(signatures[0]).toHaveAttribute('stroke', 'currentColor');
 
-    const themeToggle = screen.getByRole('button', {
-      name: /switch to light theme|switch to dark theme/i,
-    });
-    await user.click(themeToggle);
-    expect(document.documentElement.dataset.theme).toBe('light');
+    // No top theme toggle and no Explore the work CTA in the hero
+    expect(
+      screen.queryByRole('button', {
+        name: /switch to light theme|switch to dark theme/i,
+      })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /explore the work/i })
+    ).not.toBeInTheDocument();
   });
 
-  it('renders full-bleed B&W mosaic portrait from /profile.jpg with the oversized signature positioned BEHIND the portrait canvas', () => {
+  it('renders full-bleed B&W mosaic portrait from /profile.jpg with signature behind profile and exact Tagline + Subtext intro', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
@@ -79,7 +81,6 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     expect(canvas).toHaveAttribute('data-color-mode', 'bw');
     expect(canvas.className).toMatch(/inset-0/);
 
-    // Signature layer sits behind the portrait canvas in DOM / z-index stacking
     const bgSignature = container.querySelector('[data-hero-signature="true"]');
     expect(bgSignature).toBeInTheDocument();
     expect(bgSignature).toHaveAttribute('data-layer', 'behind-portrait');
@@ -92,10 +93,74 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     expect(heading.className).toMatch(/font-pixel/);
 
     const hero = screen.getByRole('banner');
-    expect(hero.textContent).toMatch(/full-stack/i);
-    expect(hero.textContent).toMatch(/AI engineering/i);
-    expect(hero.textContent).toMatch(/prompting/i);
+    expect(hero.textContent).toContain(
+      'IT student practicing AI-driven web development.'
+    );
+    expect(hero.textContent).toContain(
+      'I orchestrate generative AI and modern web stacks to bridge the gap between ideas and deployment—turning everyday bottlenecks into practical tools people actually use.'
+    );
     expect(hero.textContent).not.toMatch(/junior developer/i);
+  });
+
+  it('removes bright studio spotlight halos around the cheeks/neck while preserving warm skin, dark suit, and enclosed white shirt', () => {
+    // 7x6 synthetic portrait grid:
+    // outer corners = darker cream (205,205,188)
+    // spotlight halo right beside face/neck = bright off-white (245,245,238)
+    // face/skin = warm peach (215,155,120)
+    // suit = dark charcoal (34,34,40)
+    // enclosed shirt inside suit = pure white (248,248,248)
+    const cols = 7;
+    const rows = 6;
+    const pixels = new Uint8ClampedArray(cols * rows * 4);
+
+    const setPx = (col, row, r, g, b) => {
+      const i = (row * cols + col) * 4;
+      pixels[i] = r;
+      pixels[i + 1] = g;
+      pixels[i + 2] = b;
+      pixels[i + 3] = 255;
+    };
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        setPx(c, r, 205, 205, 188);
+      }
+    }
+
+    // Bright spotlight halo next to cheeks/neck (must be masked as background!)
+    setPx(1, 2, 245, 245, 238);
+    setPx(5, 2, 245, 245, 238);
+    setPx(1, 3, 248, 248, 242);
+    setPx(5, 3, 248, 248, 242);
+
+    // Warm skin face (cols 2..4, rows 1..3)
+    for (let r = 1; r <= 3; r++) {
+      for (let c = 2; c <= 4; c++) {
+        setPx(c, r, 215, 155, 120);
+      }
+    }
+
+    // Dark suit shoulders & lapels (rows 4..5) enclosing white shirt at (3,4) & (3,5)
+    for (let r = 4; r <= 5; r++) {
+      for (let c = 1; c <= 5; c++) {
+        setPx(c, r, 34, 34, 40);
+      }
+    }
+    setPx(3, 4, 248, 248, 248);
+    setPx(3, 5, 248, 248, 248);
+
+    const bgMask = buildBackgroundMask(pixels, cols, rows);
+
+    // Bright spotlight halos next to cheeks/neck MUST be removed (1)
+    expect(bgMask[2 * cols + 1]).toBe(1);
+    expect(bgMask[2 * cols + 5]).toBe(1);
+    expect(bgMask[3 * cols + 1]).toBe(1);
+    expect(bgMask[3 * cols + 5]).toBe(1);
+
+    // Skin face, dark suit, and enclosed white shirt MUST be kept (0)
+    expect(bgMask[2 * cols + 3]).toBe(0);
+    expect(bgMask[4 * cols + 2]).toBe(0);
+    expect(bgMask[4 * cols + 3]).toBe(0);
   });
 
   it('opens the scroll-driven rift transition as the user scrolls down', () => {
@@ -109,7 +174,6 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     expect(runway).toBeInTheDocument();
     expect(runway).toHaveAttribute('data-rift-progress', '0');
 
-    // Simulate scrolling halfway through the rift runway
     Object.defineProperty(window, 'innerHeight', {
       configurable: true,
       value: 1000,
@@ -128,35 +192,6 @@ describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, 
     const progress = Number(runway.getAttribute('data-rift-progress'));
     expect(progress).toBeGreaterThan(0.3);
     expect(progress).toBeLessThan(0.8);
-  });
-
-  it('triggers @soundcn hover/click feedback on "Explore the work" CTA and smoothly scrolls to #projects', async () => {
-    const user = userEvent.setup();
-    const scrollIntoViewMock = vi.fn();
-
-    render(
-      <PreferencesProvider>
-        <MosaicPortraitHero />
-        <section id="projects">Projects</section>
-      </PreferencesProvider>
-    );
-
-    document.getElementById('projects').scrollIntoView = scrollIntoViewMock;
-
-    const cta = screen.getByRole('button', { name: /explore the work/i });
-    fireEvent.mouseEnter(cta);
-    expect(playSoundMock).toHaveBeenCalledWith(
-      tick001Sound.dataUri,
-      expect.objectContaining({ volume: expect.any(Number) })
-    );
-
-    playSoundMock.mockClear();
-    await user.click(cta);
-    expect(playSoundMock).toHaveBeenCalledWith(
-      tick001Sound.dataUri,
-      expect.objectContaining({ volume: expect.any(Number) })
-    );
-    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
   });
 
   it('respects prefers-reduced-motion and skips scroll rift / continuous animation frames', () => {
