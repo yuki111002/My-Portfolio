@@ -45,18 +45,22 @@ describe('portfolioData single source of truth', () => {
     ]);
 
     expect(PROJECTS[0].logoUrl).toBe('/AICSl-logo.jpg');
+    expect(PROJECTS[0].previewImage).toBe('/AICS-preview.jpg');
     expect(PROJECTS[0].badges).toEqual(['CAPSTONE', 'WEBSITE']);
     expect(PROJECTS[0].visitUrl).toBe('https://aicsportal.dev');
 
     expect(PROJECTS[1].logoUrl).toBe('/StudyBuddy-logo.jpg');
+    expect(PROJECTS[1].previewImage).toBe('/StudyBuddy-preview.png');
     expect(PROJECTS[1].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
     expect(PROJECTS[1].visitUrl).toBe('https://studybuddy-ph.vercel.app/');
 
     expect(PROJECTS[2].logoUrl).toBe('/Mt.Igbobolo-logo.jpg');
+    expect(PROJECTS[2].previewImage).toBe('/MtIgbobolo-preview.jpg');
     expect(PROJECTS[2].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
     expect(PROJECTS[2].visitUrl).toBe('https://mtigbobolo.vercel.app/');
 
     expect(PROJECTS[3].logoUrl).toBeNull();
+    expect(PROJECTS[3].previewImage).toBeNull();
     expect(PROJECTS[3].badges).toEqual(['ACADEMIC PROJECT', 'ANDROID APP']);
     expect(PROJECTS[3].badges).not.toContain('PERSONAL PROJECT');
 

@@ -9,7 +9,7 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     vi.useRealTimers();
   });
 
-  it('renders tall enlarged AICS Portal card with header logo, empty center picture slot, compact description below, blurred side cards, Visit button, and progress bar', () => {
+  it('renders tall enlarged AICS Portal card with header logo, center preview image, compact description below, blurred side cards, Visit button without footer tech text, and progress bar', () => {
     render(<ProjectsDeck projects={PROJECTS} />);
 
     const activeCard = screen.getByRole('article');
@@ -25,11 +25,13 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     const logoImg = within(activeCard).getByAltText('AICS Portal logo');
     expect(logoImg).toHaveAttribute('src', '/AICSl-logo.jpg');
 
-    // Large middle picture slot kept empty (no preview image yet), positioned between header logo and description below
+    // Center picture frame displays AICS preview screenshot between header logo and description below
     const mediaFrame = within(activeCard).getByTestId('project-card-media');
     expect(mediaFrame).toBeInTheDocument();
-    expect(mediaFrame).toHaveAttribute('data-has-preview', 'false');
-    expect(mediaFrame.querySelector('img')).toBeNull();
+    expect(mediaFrame).toHaveAttribute('data-has-preview', 'true');
+    expect(
+      within(mediaFrame).getByAltText('AICS Portal preview')
+    ).toHaveAttribute('src', '/AICS-preview.jpg');
     expect(
       logoImg.compareDocumentPosition(mediaFrame) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -40,6 +42,11 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       mediaFrame.compareDocumentPosition(description) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
+
+    // Footer tech stack label MUST NOT appear beside Visit button
+    expect(
+      within(activeCard).queryByText(/PHP · MySQL · Python OCR/i)
+    ).not.toBeInTheDocument();
 
     // Background 2 side cards are slanted AND blurred so only the middle card is readable
     const prevSideCard = screen.getByRole('button', {
@@ -68,7 +75,7 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(screen.queryByRole('link', { name: /source code/i })).not.toBeInTheDocument();
   });
 
-  it('cycles through projects showing exact badge counts for StudyBuddy and SAC Reserve', async () => {
+  it('cycles through projects showing respective previews (StudyBuddy, SAC Reserve placeholder) and no footer tech text', async () => {
     const user = userEvent.setup();
     render(<ProjectsDeck projects={PROJECTS} />);
 
@@ -77,6 +84,12 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     let activeCard = screen.getByRole('article');
     expect(within(activeCard).getByText(/StudyBuddy/)).toBeInTheDocument();
     expect(within(activeCard).getByText('PERSONAL PROJECT')).toBeInTheDocument();
+    expect(
+      within(activeCard).getByAltText('StudyBuddy preview')
+    ).toHaveAttribute('src', '/StudyBuddy-preview.png');
+    expect(
+      within(activeCard).queryByText(/Next\.js · React · Neon PostgreSQL/i)
+    ).not.toBeInTheDocument();
     expect(within(activeCard).getByRole('link', { name: /visit ↗/i })).toHaveAttribute(
       'href',
       'https://studybuddy-ph.vercel.app/'
@@ -90,6 +103,9 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(within(activeCard).getByText(/SAC Reserve/)).toBeInTheDocument();
     expect(within(activeCard).getByText('ACADEMIC PROJECT')).toBeInTheDocument();
     expect(within(activeCard).getByText('ANDROID APP')).toBeInTheDocument();
+    expect(
+      within(activeCard).getByTestId('project-card-media')
+    ).toHaveAttribute('data-has-preview', 'false');
     expect(
       within(activeCard).queryByText('PERSONAL PROJECT')
     ).not.toBeInTheDocument();

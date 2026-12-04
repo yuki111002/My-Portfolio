@@ -71,11 +71,15 @@ function ProjectCardPreview({ project }) {
         </div>
       </div>
 
-      {/* Middle Band: Large picture slot (kept empty/none for now until project screenshots are added) */}
+      {/* Middle Band: Large project preview image (or clean placeholder when none) */}
       <div
         data-testid="project-card-media"
         data-has-preview={hasPreview ? 'true' : 'false'}
-        className="relative my-4 min-h-0 flex-1 overflow-hidden rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface)]/70"
+        className={`relative my-4 min-h-0 flex-1 overflow-hidden rounded-xl border bg-[var(--surface)]/70 ${
+          hasPreview
+            ? 'border-[var(--border-hairline)]'
+            : 'border-dashed border-[var(--border-frame)]'
+        }`}
       >
         {hasPreview ? (
           <Image
@@ -83,7 +87,7 @@ function ProjectCardPreview({ project }) {
             alt={`${project.title} preview`}
             fill
             sizes="(max-width: 640px) 300px, 412px"
-            className="object-cover"
+            className="object-cover object-top"
           />
         ) : (
           <div
@@ -192,7 +196,7 @@ export default function ProjectsDeck({ projects = [] }) {
                   >
                     <ProjectCardPreview project={project} />
 
-                    <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
+                    <div className="mt-3.5 flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3.5">
                       <a
                         href={project.visitUrl}
                         target="_blank"
@@ -203,12 +207,6 @@ export default function ProjectsDeck({ projects = [] }) {
                       >
                         Visit ↗
                       </a>
-
-                      {project.techStack?.length > 0 && (
-                        <span className="hidden truncate font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)] sm:inline">
-                          {project.techStack.slice(0, 3).join(' · ')}
-                        </span>
-                      )}
                     </div>
 
                     {/* 10s Auto-scroll bottom hairline progress bar */}

@@ -3,7 +3,11 @@ const bufferCache = new Map();
 
 export function getAudioContext() {
   if (!audioContext) {
-    audioContext = new AudioContext();
+    const AudioCtx =
+      typeof window !== "undefined"
+        ? window.AudioContext || window.webkitAudioContext
+        : AudioContext;
+    audioContext = new AudioCtx();
   }
   return audioContext;
 }
@@ -29,7 +33,14 @@ export async function playSound(dataUri, options = {}) {
   const { volume = 1, playbackRate = 1, onEnd } = options;
   const ctx = getAudioContext();
   if (ctx.state === "suspended") {
-    await ctx.resume();
+    try {
+      await ctx.resume();
+    } catch {
+      return null;
+    }
+    if (ctx.state !== "running") {
+      return null;
+    }
   }
 
   const buffer = await decodeAudioData(dataUri);

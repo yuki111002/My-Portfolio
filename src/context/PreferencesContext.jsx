@@ -73,29 +73,57 @@ export function PreferencesProvider({ children }) {
     }
   }, []);
 
-  // Unlock AudioContext & preload @soundcn buffers on first user gesture
+  // Preload @soundcn buffers immediately on mount and keep retrying AudioContext unlock until running
   useEffect(() => {
     if (!hasWebAudio()) return;
+
+    const events = ['pointerdown', 'click', 'touchend', 'keydown'];
+    let detached = false;
+
+    const detach = () => {
+      if (detached) return;
+      detached = true;
+      for (const evt of events) {
+        window.removeEventListener(evt, unlock, true);
+      }
+    };
 
     const unlock = () => {
       try {
         const ctx = getAudioContext();
-        if (ctx?.state === 'suspended') {
-          ctx.resume?.().catch(() => {});
-        }
         decodeAudioData(tick001Sound.dataUri).catch(() => {});
         decodeAudioData(impactMetalMedium000Sound.dataUri).catch(() => {});
+
+        if (ctx?.state === 'running') {
+          detach();
+          return;
+        }
+        if (ctx?.state === 'suspended') {
+          const maybePromise = ctx.resume?.();
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise
+              .then(() => {
+                if (ctx.state === 'running') detach();
+              })
+              .catch(() => {});
+          }
+        }
       } catch {
         // Ignore unlock errors
       }
     };
 
-    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-    window.addEventListener('keydown', unlock, { once: true, passive: true });
+    // Preload buffers and attempt immediate resume on open (succeeds on browsers allowing autoplay)
+    unlock();
+
+    if (!detached) {
+      for (const evt of events) {
+        window.addEventListener(evt, unlock, true);
+      }
+    }
 
     return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
+      detach();
     };
   }, []);
 
@@ -143,6 +171,10 @@ export function PreferencesProvider({ children }) {
     if (!hasWebAudio()) return;
 
     try {
+      const ctx = getAudioContext();
+      if (ctx?.state === 'suspended') {
+        ctx.resume?.().catch(() => {});
+      }
       playSound(tick001Sound.dataUri, {
         volume: 0.65,
         playbackRate: 1,
