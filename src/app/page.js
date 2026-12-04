@@ -24,7 +24,7 @@ export default function HomePage() {
       {/* Full-bleed first-viewport landing hero with B&W mosaic portrait, signature behind profile, and scroll-driven pixel rift */}
       <MosaicPortraitHero />
 
-      <main className="relative z-10 mx-auto -mt-[100dvh] max-w-5xl px-5 pt-14 pb-16 sm:px-10 sm:pt-16 sm:pb-20 lg:px-16 lg:pt-20 lg:pb-24 motion-reduce:mt-0">
+      <main className="relative z-10 mx-auto -mt-[115dvh] max-w-5xl px-5 pt-14 pb-16 sm:px-10 sm:pt-16 sm:pb-20 lg:px-16 lg:pt-20 lg:pb-24 motion-reduce:mt-0">
         {/* 01 — projects */}
         <section
           id="projects"

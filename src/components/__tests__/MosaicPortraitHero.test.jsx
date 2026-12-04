@@ -100,6 +100,12 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
       'I orchestrate generative AI and modern web stacks to bridge the gap between ideas and deployment—turning everyday bottlenecks into practical tools people actually use.'
     );
     expect(hero.textContent).not.toMatch(/junior developer/i);
+
+    // Mobile intro wrapper has frosted canvas scrim for legibility over white shirt tiles, while keeping sm+ desktop open
+    const introBox = container.querySelector('[data-hero-intro="true"]');
+    expect(introBox).toBeInTheDocument();
+    expect(introBox.className).toMatch(/backdrop-blur/);
+    expect(introBox.className).toMatch(/sm:bg-transparent/);
   });
 
   it('removes real multi-cell profile.jpg yellow-cream spotlight halos (chroma 36, r-g=3) while preserving warm skin, dark suit, and white shirt collar', () => {
@@ -164,7 +170,7 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(bgMask[4 * cols + 4]).toBe(0);
   });
 
-  it('opens the scroll-driven rift on scroll and completes cleanly before reaching #projects', () => {
+  it('opens a deliberate 220dvh scroll-driven rift and completes right as #projects arrives', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
@@ -174,6 +180,7 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     const runway = container.querySelector('[data-rift-runway="true"]');
     const header = screen.getByRole('banner');
     expect(runway).toBeInTheDocument();
+    expect(runway.className).toMatch(/h-\[220dvh\]/);
     expect(runway).toHaveAttribute('data-rift-progress', '0');
 
     Object.defineProperty(window, 'innerHeight', {
@@ -181,11 +188,11 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
       value: 1000,
     });
 
-    // Mid-scroll: rift is partially open
+    // Mid-scroll (520px out of 1200px sticky travel): rift is noticeably ~50% open
     runway.getBoundingClientRect = () => ({
-      top: -220,
-      bottom: 1330,
-      height: 1550,
+      top: -520,
+      bottom: 1680,
+      height: 2200,
       left: 0,
       right: 1200,
       width: 1200,
@@ -193,14 +200,14 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     fireEvent.scroll(window);
 
     const midProgress = Number(runway.getAttribute('data-rift-progress'));
-    expect(midProgress).toBeGreaterThan(0.35);
-    expect(midProgress).toBeLessThan(0.75);
+    expect(midProgress).toBeGreaterThan(0.4);
+    expect(midProgress).toBeLessThan(0.6);
 
-    // At 86% of runway travel (before projects hits top of viewport): rift is 100% done & hidden
+    // At 1050px (87.5% of 1200px sticky travel = exact arrival of #projects): rift is 100% done & hidden
     runway.getBoundingClientRect = () => ({
-      top: -480,
-      bottom: 1070,
-      height: 1550,
+      top: -1050,
+      bottom: 1150,
+      height: 2200,
       left: 0,
       right: 1200,
       width: 1200,

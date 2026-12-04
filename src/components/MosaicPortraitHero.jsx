@@ -118,8 +118,8 @@ export function buildBackgroundMask(pixels, cols, rows) {
 }
 
 function samplePortraitTiles(img, width, height) {
-  const pitch = width < 640 ? 7 : 8.5;
-  const gap = 1.6;
+  const pitch = width < 640 ? 5.5 : 8.5;
+  const gap = width < 640 ? 1.15 : 1.6;
   const tileSize = pitch - gap;
 
   // Enlarge portrait to cover full viewport height/width on both desktop and mobile
@@ -227,20 +227,21 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
   const cy = height * 0.48;
   const maxR = Math.hypot(cx, Math.max(cy, height - cy)) * 1.42;
 
-  // Smooth ease-in-out curve for the tearing rift expansion
+  // Deliberate opening curve: noticeable center crack early, dramatic wide sweep through mid-scroll
   const eased =
     progress < 0.5
       ? 2 * progress * progress
       : 1 - Math.pow(-2 * progress + 2, 2) / 2;
   const baseR = eased * maxR;
   // Dampen jagged dips to 0 as progress nears completion so all 4 corners clear 100%
-  const jagAmp = Math.max(0, 1 - Math.max(0, (progress - 0.68) / 0.26));
-  const edgeFade = Math.max(0, 1 - Math.max(0, (progress - 0.72) / 0.22));
-  const band = Math.min(cell * 4.2, maxR * 0.18) * edgeFade;
+  const jagAmp = Math.max(0, 1 - Math.max(0, (progress - 0.72) / 0.24));
+  const edgeFade = Math.max(0, 1 - Math.max(0, (progress - 0.76) / 0.2));
+  const band = Math.min(cell * 6.5, maxR * 0.28) * edgeFade;
 
   const palette = isDark
-    ? ['#fafafa', '#d4d4d8', '#71717a', '#3f3f46']
-    : ['#111116', '#3f3f46', '#71717a', '#a1a1aa'];
+    ? ['#ffffff', '#e4e4e7', '#a1a1aa', '#52525e']
+    : ['#111116', '#27272a', '#52525e', '#a1a1aa'];
+  const rimHighlight = isDark ? '#ffffff' : '#111116';
 
   for (let gy = 0; gy < height; gy += cell) {
     for (let gx = 0; gx < width; gx += cell) {
@@ -253,21 +254,27 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
       const jagged =
         1 +
         jagAmp *
-          (0.16 * Math.sin(angle * 3 + 0.4) +
-            0.12 * Math.cos(angle * 5 - 1.1) +
-            0.08 * Math.sin(angle * 9 + 2.0) +
-            (h - 0.5) * 0.2);
+          (0.18 * Math.sin(angle * 3 + 0.4) +
+            0.13 * Math.cos(angle * 5 - 1.1) +
+            0.09 * Math.sin(angle * 9 + 2.0) +
+            (h - 0.5) * 0.22);
       const tearR = baseR * jagged;
 
       if (dist < tearR) {
         ctx.clearRect(gx, gy, cell, cell);
-      } else if (band > 2 && dist < tearR + band && h > 0.36) {
+      } else if (band > 2 && dist < tearR + band && h > 0.22) {
         const ratio = (dist - tearR) / band;
-        const drift = (1 - ratio) * cell * 0.65;
+        const drift = (1 - ratio) * cell * 0.9;
         const ux = dist > 0.01 ? dx / dist : 0;
         const uy = dist > 0.01 ? dy / dist : 0;
-        const shade = palette[Math.floor(h * palette.length) % palette.length];
-        const blockSize = Math.max(4, cell * (0.45 + (1 - ratio) * 0.5));
+        const isInnerRim = dist < tearR + cell * 1.45;
+        const shade = isInnerRim
+          ? rimHighlight
+          : palette[Math.floor(h * palette.length) % palette.length];
+        const blockSize = Math.max(
+          5,
+          cell * (isInnerRim ? 0.88 : 0.45 + (1 - ratio) * 0.5)
+        );
         ctx.fillStyle = shade;
         ctx.fillRect(
           gx + ux * drift,
@@ -323,8 +330,8 @@ export default function MosaicPortraitHero() {
       const runway = runwayRef.current;
       if (!runway) return;
       const rect = runway.getBoundingClientRect();
-      // Finish rift at 84% of sticky travel so all 4 corners clear BEFORE #projects reaches the top
-      const travel = Math.max(1, (rect.height - window.innerHeight) * 0.84);
+      // Deliberate 105dvh rift travel (87.5% of 120dvh sticky runway), finishing right as #projects arrives
+      const travel = Math.max(1, (rect.height - window.innerHeight) * 0.875);
       const next = Math.min(1, Math.max(0, -rect.top / travel));
       const rounded = Math.round(next * 1000) / 1000;
 
@@ -560,11 +567,11 @@ export default function MosaicPortraitHero() {
     };
   }, [reducedMotion]);
 
-  const uiOpacity = Math.max(0, 1 - riftProgress * 2.6);
+  const uiOpacity = Math.max(0, 1 - riftProgress * 2.2);
   const canvasOpacity =
-    riftProgress <= 0.84
+    riftProgress <= 0.86
       ? 1
-      : Math.max(0, 1 - (riftProgress - 0.84) / 0.12);
+      : Math.max(0, 1 - (riftProgress - 0.86) / 0.1);
   const riftActive = riftProgress > 0.005;
   const riftDone = riftProgress >= 0.96;
 
@@ -576,7 +583,7 @@ export default function MosaicPortraitHero() {
       className={`relative z-20 w-full ${
         reducedMotion
           ? 'h-[calc(100dvh-3.5rem)] lg:h-[100dvh]'
-          : 'h-[155dvh]'
+          : 'h-[220dvh]'
       }`}
     >
       <header
@@ -635,17 +642,22 @@ export default function MosaicPortraitHero() {
         {/* Layer 3: Bottom Intro (Tagline + Subtext) + Social Links + Massive Geist Pixel Name */}
         <div
           style={{ opacity: uiOpacity }}
-          className="relative z-[3] bg-gradient-to-t from-[var(--canvas)]/92 via-[var(--canvas)]/55 to-transparent px-5 pt-10 pb-5 transition-opacity duration-100 sm:px-10 sm:pb-7 lg:px-14 lg:pb-8"
+          className="relative z-[3] bg-gradient-to-t from-[var(--canvas)] via-[var(--canvas)]/92 to-transparent px-5 pt-16 pb-5 transition-opacity duration-100 sm:from-[var(--canvas)]/92 sm:via-[var(--canvas)]/55 sm:px-10 sm:pt-10 sm:pb-7 lg:px-14 lg:pb-8"
         >
           <div className="max-w-xl">
-            <p className="text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
-              IT student practicing AI-driven web development.
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-              I orchestrate generative AI and modern web stacks to bridge the
-              gap between ideas and deployment—turning everyday bottlenecks into
-              practical tools people actually use.
-            </p>
+            <div
+              data-hero-intro="true"
+              className="rounded-xl border border-[var(--border-hairline)]/80 bg-[var(--canvas)]/85 px-3.5 py-3 shadow-sm backdrop-blur-md sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
+            >
+              <p className="text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
+                IT student practicing AI-driven web development.
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm sm:text-[var(--text-muted)]">
+                I orchestrate generative AI and modern web stacks to bridge the
+                gap between ideas and deployment—turning everyday bottlenecks
+                into practical tools people actually use.
+              </p>
+            </div>
 
             <nav
               aria-label="Social links"
