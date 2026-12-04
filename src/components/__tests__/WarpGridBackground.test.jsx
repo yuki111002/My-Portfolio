@@ -101,7 +101,13 @@ describe('WarpGridBackground gravity-well wireframe grid', () => {
     const origGetContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = vi.fn(() => fakeCtx);
 
-    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(88);
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementationOnce((cb) => {
+        cb(16);
+        return 88;
+      })
+      .mockReturnValue(88);
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
     const removeSpy = vi.spyOn(window, 'removeEventListener');
 
@@ -112,6 +118,10 @@ describe('WarpGridBackground gravity-well wireframe grid', () => {
     );
 
     expect(rafSpy).toHaveBeenCalled();
+    // Pure wireframe grid: no radial lighting glow/halo fill and single uniform stroke pass
+    expect(fakeCtx.createRadialGradient).not.toHaveBeenCalled();
+    expect(fakeCtx.fillRect).not.toHaveBeenCalled();
+    expect(fakeCtx.stroke).toHaveBeenCalledTimes(1);
 
     fireEvent.pointerMove(window, { clientX: 300, clientY: 240 });
     fireEvent.pointerDown(window, { clientX: 300, clientY: 240 });

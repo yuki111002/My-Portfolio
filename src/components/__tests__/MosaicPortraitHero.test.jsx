@@ -181,6 +181,9 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     const header = screen.getByRole('banner');
     expect(runway).toBeInTheDocument();
     expect(runway.className).toMatch(/h-\[220dvh\]/);
+    // Outer scroll runway MUST always be pointer-events-none so it never blocks clicks on #projects below
+    expect(runway.className).toMatch(/pointer-events-none/);
+    expect(header.className).toMatch(/pointer-events-auto/);
     expect(runway).toHaveAttribute('data-rift-progress', '0');
 
     Object.defineProperty(window, 'innerHeight', {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '@/context/PreferencesContext';
 
-const WELL_STRENGTH = 46;
+const WELL_STRENGTH = 34;
 const PULSE_BAND = 72;
 
 export function computeWarpOffset(
@@ -27,7 +27,7 @@ export function computeWarpOffset(
     const norm = 1 - dist / radius;
     const falloff = norm * norm;
     const breathing = 1 + 0.14 * Math.sin(time * 2.1 - dist * 0.024);
-    const softCore = dist / (dist + 28);
+    const softCore = dist / (dist + 40);
     const pull = falloff * WELL_STRENGTH * breathing * softCore;
 
     dx -= (vx / dist) * pull;
@@ -174,40 +174,9 @@ export default function WarpGridBackground() {
 
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle gravity-well depth void directly at the focal point
-      const voidGrad = ctx.createRadialGradient(
-        pointer.x,
-        pointer.y,
-        0,
-        pointer.x,
-        pointer.y,
-        radius * 0.68
-      );
-      if (isDark) {
-        voidGrad.addColorStop(0, 'rgba(6, 6, 9, 0.38)');
-        voidGrad.addColorStop(0.55, 'rgba(250, 250, 250, 0.025)');
-        voidGrad.addColorStop(1, 'rgba(18, 18, 21, 0)');
-      } else {
-        voidGrad.addColorStop(0, 'rgba(17, 17, 22, 0.07)');
-        voidGrad.addColorStop(0.6, 'rgba(17, 17, 22, 0.02)');
-        voidGrad.addColorStop(1, 'rgba(244, 244, 246, 0)');
-      }
-      ctx.fillStyle = voidGrad;
-      ctx.fillRect(
-        pointer.x - radius,
-        pointer.y - radius,
-        radius * 2,
-        radius * 2
-      );
-
       const baseStroke = isDark
-        ? 'rgba(250, 250, 250, 0.058)'
-        : 'rgba(17, 17, 22, 0.068)';
-      const glowStroke = isDark
-        ? 'rgba(250, 250, 250, 0.21)'
-        : 'rgba(17, 17, 22, 0.2)';
-
-      const highlightSegments = [];
+        ? 'rgba(250, 250, 250, 0.08)'
+        : 'rgba(17, 17, 22, 0.085)';
 
       ctx.lineWidth = 1;
       ctx.strokeStyle = baseStroke;
@@ -215,12 +184,10 @@ export default function WarpGridBackground() {
 
       // Vertical warped wireframe lines
       for (let gx = 0; gx <= width + spacing; gx += spacing) {
-        let prevX = 0;
-        let prevY = 0;
         let hasPrev = false;
 
         for (let gy = 0; gy <= height + step; gy += step) {
-          const { dx, dy, intensity } = computeWarpOffset(
+          const { dx, dy } = computeWarpOffset(
             gx,
             gy,
             pointer.x,
@@ -237,23 +204,16 @@ export default function WarpGridBackground() {
             hasPrev = true;
           } else {
             ctx.lineTo(wx, wy);
-            if (intensity > 0.16) {
-              highlightSegments.push(prevX, prevY, wx, wy);
-            }
           }
-          prevX = wx;
-          prevY = wy;
         }
       }
 
       // Horizontal warped wireframe lines
       for (let gy = 0; gy <= height + spacing; gy += spacing) {
-        let prevX = 0;
-        let prevY = 0;
         let hasPrev = false;
 
         for (let gx = 0; gx <= width + step; gx += step) {
-          const { dx, dy, intensity } = computeWarpOffset(
+          const { dx, dy } = computeWarpOffset(
             gx,
             gy,
             pointer.x,
@@ -270,27 +230,11 @@ export default function WarpGridBackground() {
             hasPrev = true;
           } else {
             ctx.lineTo(wx, wy);
-            if (intensity > 0.16) {
-              highlightSegments.push(prevX, prevY, wx, wy);
-            }
           }
-          prevX = wx;
-          prevY = wy;
         }
       }
 
       ctx.stroke();
-
-      // Brightened warped rim + pulse wave segments
-      if (highlightSegments.length) {
-        ctx.strokeStyle = glowStroke;
-        ctx.beginPath();
-        for (let i = 0; i < highlightSegments.length; i += 4) {
-          ctx.moveTo(highlightSegments[i], highlightSegments[i + 1]);
-          ctx.lineTo(highlightSegments[i + 2], highlightSegments[i + 3]);
-        }
-        ctx.stroke();
-      }
     };
 
     const syncSize = () => {

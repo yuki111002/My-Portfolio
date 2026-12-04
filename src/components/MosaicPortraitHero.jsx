@@ -580,7 +580,7 @@ export default function MosaicPortraitHero() {
       ref={runwayRef}
       data-rift-runway="true"
       data-rift-progress={riftProgress === 0 ? '0' : String(riftProgress)}
-      className={`relative z-20 w-full ${
+      className={`pointer-events-none relative z-20 w-full ${
         reducedMotion
           ? 'h-[calc(100dvh-3.5rem)] lg:h-[100dvh]'
           : 'h-[220dvh]'
@@ -588,8 +588,12 @@ export default function MosaicPortraitHero() {
     >
       <header
         className={`sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col justify-between overflow-hidden bg-transparent lg:top-0 lg:h-[100dvh] ${
-          riftDone ? 'pointer-events-none invisible' : ''
-        } ${riftProgress > 0.12 ? 'pointer-events-none' : ''}`}
+          riftDone
+            ? 'pointer-events-none invisible'
+            : riftProgress > 0.12
+              ? 'pointer-events-none'
+              : 'pointer-events-auto'
+        }`}
       >
         {/* Layer 1 (BEHIND portrait): Oversized edge-to-edge custom signature */}
         <div
