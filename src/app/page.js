@@ -14,7 +14,7 @@ import {
 
 export default function HomePage() {
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[var(--canvas)] text-[var(--text-primary)]">
+    <div className="relative min-h-screen overflow-x-clip bg-transparent text-[var(--text-primary)]">
       {/* Subtle top-right radial dot-matrix texture */}
       <div
         aria-hidden="true"

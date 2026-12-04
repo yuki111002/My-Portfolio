@@ -235,4 +235,11 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
     expect(certsLink).toHaveAttribute('aria-current', 'location');
   });
+
+  it('mounts the global WarpGridBackground canvas across every page wrapped by NavigationShell', () => {
+    const { container } = renderWithProvider();
+    const warpGrid = container.querySelector('canvas[data-warp-grid="true"]');
+    expect(warpGrid).toBeInTheDocument();
+    expect(warpGrid).toHaveAttribute('aria-hidden', 'true');
+  });
 });

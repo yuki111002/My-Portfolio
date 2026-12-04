@@ -24,10 +24,12 @@ const PROJECT_ICONS = {
 function ProjectCardPreview({ project }) {
   const Icon = PROJECT_ICONS[project.iconType] || Building2;
   const badges = project.badges || [];
+  const hasPreview = Boolean(project.previewImage);
 
   return (
-    <div className="flex flex-1 flex-col text-left">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="flex min-h-0 flex-1 flex-col text-left">
+      {/* Top Band 1: Badges */}
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
         {badges.map((badge, idx) => (
           <span
             key={badge}
@@ -42,20 +44,22 @@ function ProjectCardPreview({ project }) {
         ))}
       </div>
 
-      <div className="mt-4 flex items-start gap-3 sm:mt-5 sm:gap-3.5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-primary)] sm:h-12 sm:w-12">
+      {/* Top Band 2: Compact logo + Title & Subtitle */}
+      <div className="mt-3.5 flex shrink-0 items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-primary)] sm:h-11 sm:w-11">
           {project.logoUrl ? (
             <Image
               src={project.logoUrl}
               alt={`${project.title} logo`}
-              width={48}
-              height={48}
+              width={44}
+              height={44}
               className="h-full w-full object-cover"
             />
           ) : (
             <Icon className="h-5 w-5" aria-hidden="true" />
           )}
         </div>
+
         <div className="min-w-0">
           <h3 className="line-clamp-2 font-mono text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
             {project.title}{' '}
@@ -67,7 +71,30 @@ function ProjectCardPreview({ project }) {
         </div>
       </div>
 
-      <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--text-muted)] sm:mt-3.5 sm:text-sm">
+      {/* Middle Band: Large picture slot (kept empty/none for now until project screenshots are added) */}
+      <div
+        data-testid="project-card-media"
+        data-has-preview={hasPreview ? 'true' : 'false'}
+        className="relative my-4 min-h-0 flex-1 overflow-hidden rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface)]/70"
+      >
+        {hasPreview ? (
+          <Image
+            src={project.previewImage}
+            alt={`${project.title} preview`}
+            fill
+            sizes="(max-width: 640px) 300px, 412px"
+            className="object-cover"
+          />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="h-full w-full bg-gradient-to-br from-[var(--surface)] via-[var(--surface-elevated)]/40 to-[var(--card)]"
+          />
+        )}
+      </div>
+
+      {/* Lower Band: Compact description space below picture */}
+      <p className="shrink-0 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
         {project.description}
       </p>
     </div>
@@ -124,9 +151,9 @@ export default function ProjectsDeck({ projects = [] }) {
       }}
       className="relative"
     >
-      {/* Fanned continuous-motion deck stage with locked vertical height */}
-      <div className="relative -mx-5 overflow-x-clip px-5 py-6 sm:mx-0 sm:px-0 sm:py-9">
-        <div className="relative mx-auto flex h-[300px] items-center justify-center sm:h-[335px]">
+      {/* Tall enlarged fanned deck stage with heavily blurred background side cards */}
+      <div className="relative -mx-5 overflow-x-clip px-5 py-6 sm:mx-0 sm:px-0 sm:py-8">
+        <div className="relative mx-auto flex h-[480px] items-center justify-center sm:h-[580px]">
           {projects.map((project, index) => {
             const offset = (index - activeIndex + total) % total;
             const isActive = offset === 0;
@@ -134,22 +161,22 @@ export default function ProjectsDeck({ projects = [] }) {
             const isPrev = offset === total - 1 && total > 1 && !isNext;
 
             let positionClass =
-              'z-0 pointer-events-none translate-x-0 rotate-0 scale-[0.82] opacity-0';
+              'z-0 pointer-events-none translate-x-0 rotate-0 scale-[0.82] opacity-0 blur-[10px]';
             if (isActive) {
               positionClass =
                 'z-20 translate-x-0 rotate-0 scale-100 opacity-100';
             } else if (isPrev) {
               positionClass =
-                'z-10 -translate-x-[26%] sm:-translate-x-[48%] -rotate-6 scale-[0.88] sm:scale-[0.94] opacity-60 sm:opacity-55 hover:opacity-90';
+                'z-10 -translate-x-[22%] sm:-translate-x-[46%] -rotate-6 scale-[0.86] sm:scale-[0.9] opacity-35 blur-[7px] saturate-50 hover:opacity-50';
             } else if (isNext) {
               positionClass =
-                'z-10 translate-x-[26%] sm:translate-x-[48%] rotate-6 scale-[0.88] sm:scale-[0.94] opacity-60 sm:opacity-55 hover:opacity-90';
+                'z-10 translate-x-[22%] sm:translate-x-[46%] rotate-6 scale-[0.86] sm:scale-[0.9] opacity-35 blur-[7px] saturate-50 hover:opacity-50';
             }
 
             return (
               <div
                 key={project.id}
-                className={`absolute inset-x-0 mx-auto w-[82%] max-w-[305px] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[440px] sm:max-w-[440px] ${positionClass}`}
+                className={`absolute inset-x-0 mx-auto w-[88%] max-w-[340px] transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[460px] sm:max-w-[460px] ${positionClass}`}
               >
                 {isActive ? (
                   <article
@@ -157,7 +184,7 @@ export default function ProjectsDeck({ projects = [] }) {
                     data-direction={direction}
                     onMouseEnter={playHoverTick}
                     style={{ boxShadow: 'var(--deck-shadow)' }}
-                    className={`card-interactive relative flex h-[275px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-2 hover:scale-[1.02] hover:border-[var(--border-hover)] sm:h-[305px] sm:p-6 ${
+                    className={`card-interactive relative flex h-[450px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
                       direction === 'prev'
                         ? 'animate-card-enter-prev'
                         : 'animate-card-enter-next'
@@ -165,7 +192,7 @@ export default function ProjectsDeck({ projects = [] }) {
                   >
                     <ProjectCardPreview project={project} />
 
-                    <div className="flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3">
+                    <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
                       <a
                         href={project.visitUrl}
                         target="_blank"
@@ -176,6 +203,12 @@ export default function ProjectsDeck({ projects = [] }) {
                       >
                         Visit ↗
                       </a>
+
+                      {project.techStack?.length > 0 && (
+                        <span className="hidden truncate font-mono text-[10px] uppercase tracking-wider text-[var(--text-subtle)] sm:inline">
+                          {project.techStack.slice(0, 3).join(' · ')}
+                        </span>
+                      )}
                     </div>
 
                     {/* 10s Auto-scroll bottom hairline progress bar */}
@@ -203,12 +236,17 @@ export default function ProjectsDeck({ projects = [] }) {
                         ? `View previous project: ${project.title}`
                         : `View next project: ${project.title}`
                     }
-                    className="flex h-[275px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-side)] p-5 text-left transition-colors duration-300 hover:border-[var(--border-hover)] active:scale-[0.98] sm:h-[305px] sm:p-6"
+                    className="flex h-[450px] w-full select-none flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-side)] p-5 text-left transition-colors duration-300 hover:border-[var(--border-hover)] active:scale-[0.98] sm:h-[540px] sm:p-6"
                   >
-                    <ProjectCardPreview project={project} />
                     <div
                       aria-hidden="true"
-                      className="flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3"
+                      className="flex min-h-0 flex-1 flex-col"
+                    >
+                      <ProjectCardPreview project={project} />
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="mt-3.5 flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3.5"
                     >
                       <span className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--surface-elevated)] px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] sm:min-h-[40px] sm:py-2">
                         Visit ↗
@@ -218,7 +256,7 @@ export default function ProjectsDeck({ projects = [] }) {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex h-[275px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-side)] p-5 sm:h-[305px] sm:p-6"
+                    className="flex h-[450px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-side)] p-5 sm:h-[540px] sm:p-6"
                   >
                     <ProjectCardPreview project={project} />
                   </div>

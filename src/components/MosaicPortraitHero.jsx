@@ -587,11 +587,9 @@ export default function MosaicPortraitHero() {
       }`}
     >
       <header
-        className={`sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col justify-between overflow-hidden lg:top-0 lg:h-[100dvh] ${
-          riftActive ? 'bg-transparent' : 'bg-[var(--canvas)]'
-        } ${riftDone ? 'pointer-events-none invisible' : ''} ${
-          riftProgress > 0.12 ? 'pointer-events-none' : ''
-        }`}
+        className={`sticky top-14 flex h-[calc(100dvh-3.5rem)] w-full flex-col justify-between overflow-hidden bg-transparent lg:top-0 lg:h-[100dvh] ${
+          riftDone ? 'pointer-events-none invisible' : ''
+        } ${riftProgress > 0.12 ? 'pointer-events-none' : ''}`}
       >
         {/* Layer 1 (BEHIND portrait): Oversized edge-to-edge custom signature */}
         <div

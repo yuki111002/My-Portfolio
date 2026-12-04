@@ -9,26 +9,51 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     vi.useRealTimers();
   });
 
-  it('renders AICS Portal with CAPSTONE + WEBSITE badges, visible mobile slanted side cards, single Visit button, and bottom progress bar', () => {
+  it('renders tall enlarged AICS Portal card with header logo, empty center picture slot, compact description below, blurred side cards, Visit button, and progress bar', () => {
     render(<ProjectsDeck projects={PROJECTS} />);
 
     const activeCard = screen.getByRole('article');
-    expect(activeCard.className).toMatch(/h-\[275px\]/);
-    expect(activeCard.className).toMatch(/sm:h-\[305px\]/);
+    expect(activeCard.className).toMatch(/h-\[450px\]/);
+    expect(activeCard.className).toMatch(/sm:h-\[540px\]/);
+    expect(activeCard.parentElement.className).toMatch(/sm:w-\[460px\]/);
+    expect(activeCard.parentElement.className).not.toMatch(/blur-\[/);
     expect(within(activeCard).getByText(/AICS Portal/)).toBeInTheDocument();
     expect(within(activeCard).getByText('CAPSTONE')).toBeInTheDocument();
     expect(within(activeCard).getByText('WEBSITE')).toBeInTheDocument();
 
+    // Small project logo stays in the header band
+    const logoImg = within(activeCard).getByAltText('AICS Portal logo');
+    expect(logoImg).toHaveAttribute('src', '/AICSl-logo.jpg');
+
+    // Large middle picture slot kept empty (no preview image yet), positioned between header logo and description below
+    const mediaFrame = within(activeCard).getByTestId('project-card-media');
+    expect(mediaFrame).toBeInTheDocument();
+    expect(mediaFrame).toHaveAttribute('data-has-preview', 'false');
+    expect(mediaFrame.querySelector('img')).toBeNull();
+    expect(
+      logoImg.compareDocumentPosition(mediaFrame) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    const description = within(activeCard).getByText(PROJECTS[0].description);
+    expect(
+      mediaFrame.compareDocumentPosition(description) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    // Background 2 side cards are slanted AND blurred so only the middle card is readable
     const prevSideCard = screen.getByRole('button', {
       name: /view previous project:/i,
     });
     const nextSideCard = screen.getByRole('button', {
       name: /view next project:/i,
     });
-    expect(prevSideCard.className).toMatch(/h-\[275px\]/);
-    expect(nextSideCard.className).toMatch(/h-\[275px\]/);
+    expect(prevSideCard.className).toMatch(/h-\[450px\]/);
+    expect(nextSideCard.className).toMatch(/h-\[450px\]/);
     expect(prevSideCard.parentElement.className).toMatch(/-rotate-6/);
     expect(nextSideCard.parentElement.className).toMatch(/rotate-6/);
+    expect(prevSideCard.parentElement.className).toMatch(/blur-\[/);
+    expect(nextSideCard.parentElement.className).toMatch(/blur-\[/);
 
     const visitLink = within(activeCard).getByRole('link', {
       name: /visit ↗/i,

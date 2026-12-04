@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { NAV_SECTIONS, PROFILE } from '@/data/portfolioData';
 import { usePreferences } from '@/context/PreferencesContext';
+import WarpGridBackground from '@/components/WarpGridBackground';
 
 const THEME_OPTIONS = [
   { id: 'light', label: 'Light theme', Icon: Sun },
@@ -325,8 +326,11 @@ export default function NavigationShell({ children }) {
 
       {mobileDrawerPortal}
 
+      {/* Global gravity-well wireframe warp grid behind every page */}
+      <WarpGridBackground />
+
       {/* Main Content Offset for Desktop Sidebar */}
-      <div className="lg:pl-60">{children}</div>
+      <div className="relative z-10 lg:pl-60">{children}</div>
     </div>
   );
 }
