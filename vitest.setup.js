@@ -16,3 +16,8 @@ vi.mock('next/image', () => ({
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
 }));
+
+// Silence jsdom's unimplemented HTMLCanvasElement.getContext stderr noise
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = () => null;
+}

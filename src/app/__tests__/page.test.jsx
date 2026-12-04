@@ -35,26 +35,41 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).not.toContain('--canvas: #080808');
   });
 
-  it('renders hero with centered mobile portrait, 4-icon AI cluster tooltips, and concise AI engineering + prompting pills', () => {
-    render(<HomePage />);
+  it('renders minimal 100dvh landing hero with 3-column metadata bar, mosaic portrait canvas, signature overlay, accurate AI bio, and Explore the work CTA', () => {
+    const { container } = render(
+      <PreferencesProvider>
+        <HomePage />
+      </PreferencesProvider>
+    );
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Nathaniel Yu' })
-    ).toBeInTheDocument();
-
-    const portrait = screen.getByAltText(/Nathaniel Yu/i);
-    expect(portrait).toHaveAttribute('src', '/profile_2.jpg');
-    expect(portrait.className).toMatch(/portrait-editorial/);
-    expect(portrait.parentElement.className).toMatch(/mx-auto/);
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Nathaniel Yu',
+    });
+    expect(heading).toBeInTheDocument();
+    expect(heading.className).toMatch(/font-pixel/);
 
     const hero = screen.getByRole('banner');
-    expect(within(hero).getByText('Gemini')).toBeInTheDocument();
-    expect(within(hero).getByText('Groq')).toBeInTheDocument();
-    expect(within(hero).getByText('AI Agents')).toBeInTheDocument();
-    expect(within(hero).getByText('Prompting')).toBeInTheDocument();
-    expect(within(hero).getByText(/IT student/i)).toBeInTheDocument();
-    expect(within(hero).getByText('AI engineering')).toBeInTheDocument();
-    expect(within(hero).getByText('prompting')).toBeInTheDocument();
+    expect(within(hero).getByText(/^currently$/i)).toBeInTheDocument();
+    expect(within(hero).getByText(/^based in$/i)).toBeInTheDocument();
+    expect(within(hero).getByText(/^focus$/i)).toBeInTheDocument();
+
+    const canvas = container.querySelector(
+      'canvas[data-portrait-src="/profile_2.jpg"]'
+    );
+    expect(canvas).toBeInTheDocument();
+    expect(
+      container.querySelector('svg[data-signature-mark="true"]')
+    ).toBeInTheDocument();
+
+    expect(hero.textContent).toMatch(/full-stack/i);
+    expect(hero.textContent).toMatch(/AI engineering/i);
+    expect(hero.textContent).toMatch(/prompting/i);
+    expect(hero.textContent).not.toMatch(/junior developer/i);
+
+    expect(
+      within(hero).getByRole('button', { name: /explore the work/i })
+    ).toBeInTheDocument();
   });
 
   it('renders 01 — projects with logo image for AICS Portal and internal /projects link', () => {

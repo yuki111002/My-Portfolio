@@ -1,14 +1,6 @@
-import Image from 'next/image';
-import {
-  ArrowUpRight,
-  Code2,
-  Github,
-  Monitor,
-  PenTool,
-  Rocket,
-} from 'lucide-react';
+import { ArrowUpRight, Github } from 'lucide-react';
 import CertificationsSection from '@/components/CertificationsSection';
-import HeroAiCluster from '@/components/HeroAiCluster';
+import MosaicPortraitHero from '@/components/MosaicPortraitHero';
 import ProjectsDeck from '@/components/ProjectsDeck';
 import SoundLink from '@/components/SoundLink';
 import StackSection from '@/components/StackSection';
@@ -29,107 +21,15 @@ export default function HomePage() {
         className="dot-matrix-corner pointer-events-none fixed top-0 right-0 z-0 h-[360px] w-[360px] sm:h-[460px] sm:w-[460px]"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pt-4 pb-16 sm:px-10 sm:pt-10 sm:pb-20 lg:px-16 lg:pt-12 lg:pb-24">
-        {/* Hero: Centered Portrait on Mobile, Asymmetric Split on Desktop */}
-        <header className="reveal-section flex flex-col gap-8 md:flex-row md:items-start md:gap-11">
-          <div className="relative mx-auto h-60 w-52 shrink-0 overflow-hidden rounded-sm border border-[var(--border-frame)] bg-[var(--surface)] sm:h-64 sm:w-56 md:mx-0">
-            <Image
-              src={PROFILE.portrait}
-              alt={PROFILE.portraitAlt || PROFILE.name}
-              fill
-              priority
-              sizes="(max-width: 640px) 208px, 224px"
-              className="portrait-editorial object-cover object-top"
-            />
-          </div>
-
-          <div className="min-w-0 flex-1 max-w-full sm:max-w-2xl">
-            <h1 className="font-pixel text-3xl font-normal tracking-wide text-[var(--text-primary)] sm:text-4xl">
-              {PROFILE.name}
-            </h1>
-
-            <div className="mt-5 space-y-4 text-[15px] leading-[2] tracking-[0.01em] text-[var(--text-muted)]">
-              <p>
-                I&apos;m a{' '}
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-frame)] bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-xs leading-5 text-[var(--text-primary)] shadow-[var(--pill-shadow)] align-middle sm:text-sm">
-                  <Code2
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <span>full-stack</span>
-                </span>{' '}
-                engineer building modern{' '}
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-frame)] bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-xs leading-5 text-[var(--text-primary)] shadow-[var(--pill-shadow)] align-middle sm:text-sm">
-                  <Monitor
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <span>web</span>
-                </span>{' '}
-                applications, focused on <HeroAiCluster />{' '}
-                <span className="whitespace-nowrap font-medium text-[var(--text-primary)]">
-                  generative AI
-                </span>
-                .
-              </p>
-
-              <p>
-                As an IT student, I&apos;m actively practicing{' '}
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-frame)] bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-xs leading-5 text-[var(--text-primary)] shadow-[var(--pill-shadow)] align-middle sm:text-sm">
-                  <Rocket
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <span>AI engineering</span>
-                </span>{' '}
-                and{' '}
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-frame)] bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-xs leading-5 text-[var(--text-primary)] shadow-[var(--pill-shadow)] align-middle sm:text-sm">
-                  <PenTool
-                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                    aria-hidden="true"
-                  />
-                  <span>prompting</span>
-                </span>{' '}
-                to build real tools people actually use.
-              </p>
-            </div>
-
-            <nav
-              aria-label="Social links"
-              className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm text-[var(--text-muted)]"
-            >
-              {PROFILE.links.map((link, index) => (
-                <span
-                  key={link.label}
-                  className="inline-flex items-center gap-2"
-                >
-                  {index > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="text-[var(--border-hover)]"
-                    >
-                      /
-                    </span>
-                  )}
-                  <SoundLink
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center px-1 text-[var(--text-primary)] transition-all duration-200 hover:text-[var(--text-muted)] active:scale-[0.98]"
-                  >
-                    {link.label} ↗
-                  </SoundLink>
-                </span>
-              ))}
-            </nav>
-          </div>
-        </header>
+      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-16 sm:px-10 sm:pb-20 lg:px-16 lg:pb-24">
+        {/* First-viewport minimal landing hero: 3-col metadata bar, interactive mosaic portrait + signature, bottom split */}
+        <MosaicPortraitHero />
 
         {/* 01 — projects */}
         <section
           id="projects"
           aria-labelledby="projects-heading"
-          className="reveal-section reveal-delay-1 mt-20 scroll-mt-20 sm:mt-24 lg:scroll-mt-10"
+          className="reveal-section reveal-delay-1 mt-16 scroll-mt-20 sm:mt-20 lg:scroll-mt-10"
         >
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-2">
             <h2

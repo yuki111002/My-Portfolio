@@ -1,40 +1,53 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import SignatureMark from '@/components/SignatureMark';
 
-export default function LoadingSkeletonModal({ fading = false }) {
+export default function LoadingSkeletonModal({
+  fading = false,
+  phase = 'expand',
+}) {
+  const isSettling = fading || phase === 'settle';
+
   return (
     <div
       role="status"
       aria-busy="true"
       aria-label="Loading portfolio"
-      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[var(--canvas)]/95 px-6 backdrop-blur-sm transition-opacity duration-300 ${
-        fading ? 'pointer-events-none opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center bg-[var(--canvas)]/96 px-6 backdrop-blur-sm transition-opacity duration-300 ${
+        isSettling ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col items-center gap-4">
-        <div className="flex items-center gap-2" aria-hidden="true">
-          <span className="loader-pixel-dot h-2 w-2 bg-[var(--text-primary)]" />
+      <div
+        data-preloader-phase={isSettling ? 'settle' : 'expand'}
+        className={`relative flex flex-col items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isSettling
+            ? '-translate-x-[34vw] -translate-y-[38vh] scale-50 opacity-0'
+            : 'translate-x-0 translate-y-0 scale-100 opacity-100'
+        }`}
+      >
+        <div className="relative flex h-20 w-40 items-center justify-center sm:h-24 sm:w-48">
           <span
-            className="loader-pixel-dot h-2 w-2 bg-[var(--text-primary)]"
-            style={{ animationDelay: '160ms' }}
+            aria-hidden="true"
+            data-preloader-dot="true"
+            className="loader-origin-dot absolute h-2.5 w-2.5 rounded-full bg-[var(--text-primary)]"
           />
-          <span
-            className="loader-pixel-dot h-2 w-2 bg-[var(--text-primary)]"
-            style={{ animationDelay: '320ms' }}
+
+          <SignatureMark
+            decorative
+            animate
+            strokeWidth={3.2}
+            className="loader-signature-expand h-full w-full text-[var(--text-primary)]"
           />
         </div>
 
-        <p className="font-pixel text-xl tracking-wider text-[var(--text-primary)] sm:text-2xl">
+        <p
+          className={`font-pixel text-lg tracking-wider text-[var(--text-primary)] transition-opacity duration-200 sm:text-xl ${
+            isSettling ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           loading portfolio
         </p>
-
-        <div
-          aria-hidden="true"
-          className="h-[2px] w-40 overflow-hidden bg-[var(--border-hairline)]"
-        >
-          <div className="loader-sweep-bar h-full w-1/3 bg-[var(--text-primary)]" />
-        </div>
       </div>
     </div>
   );
@@ -42,37 +55,37 @@ export default function LoadingSkeletonModal({ fading = false }) {
 
 export function InitialLoadingOverlay() {
   const [visible, setVisible] = useState(true);
-  const [fading, setFading] = useState(false);
+  const [phase, setPhase] = useState('expand');
 
   useEffect(() => {
-    let fadeTimer;
+    let settleTimer;
     let unmountTimer;
 
-    const dismiss = () => {
-      setFading(true);
-      unmountTimer = setTimeout(() => setVisible(false), 260);
+    const startSettle = () => {
+      setPhase('settle');
+      unmountTimer = setTimeout(() => setVisible(false), 340);
     };
 
-    const scheduleDismiss = () => {
-      clearTimeout(fadeTimer);
-      fadeTimer = setTimeout(dismiss, 180);
+    const scheduleSettle = () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(startSettle, 200);
     };
 
     if (document.readyState === 'complete') {
-      scheduleDismiss();
+      scheduleSettle();
     } else {
-      window.addEventListener('load', scheduleDismiss, { once: true });
-      fadeTimer = setTimeout(dismiss, 1500);
+      window.addEventListener('load', scheduleSettle, { once: true });
+      settleTimer = setTimeout(startSettle, 1400);
     }
 
     return () => {
-      window.removeEventListener('load', scheduleDismiss);
-      clearTimeout(fadeTimer);
+      window.removeEventListener('load', scheduleSettle);
+      clearTimeout(settleTimer);
       clearTimeout(unmountTimer);
     };
   }, []);
 
   if (!visible) return null;
 
-  return <LoadingSkeletonModal fading={fading} />;
+  return <LoadingSkeletonModal fading={phase === 'settle'} phase={phase} />;
 }

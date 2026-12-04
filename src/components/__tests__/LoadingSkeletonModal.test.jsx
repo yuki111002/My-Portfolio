@@ -37,7 +37,7 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and centered loade
     expect(css).toContain('--cursor-pointer');
   });
 
-  it('renders a clean centered Geist Pixel "loading portfolio" indicator without boxed skeleton bars', () => {
+  it('renders a clean centered Geist Pixel "loading portfolio" indicator with center dot and custom signature mark', () => {
     const { container } = render(<LoadingSkeletonModal />);
     const overlay = screen.getByRole('status', { name: /loading portfolio/i });
     expect(overlay).toBeInTheDocument();
@@ -46,17 +46,30 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and centered loade
     const label = screen.getByText(/loading portfolio/i);
     expect(label.className).toMatch(/font-pixel/);
 
+    // Minimal center dot + custom signature mark using currentColor
+    expect(container.querySelector('[data-preloader-dot="true"]')).toBeInTheDocument();
+    const signatureSvg = container.querySelector('svg[data-signature-mark="true"]');
+    expect(signatureSvg).toBeInTheDocument();
+    expect(signatureSvg).toHaveAttribute('stroke', 'currentColor');
+
     // No boxed skeleton card or gray skeleton pulse bars
     expect(container.querySelector('.animate-pulse')).toBeNull();
   });
 
-  it('dismisses InitialLoadingOverlay cleanly after load completes', () => {
+  it('transitions from dot expansion into top-left settle and dismisses InitialLoadingOverlay cleanly', () => {
     vi.useFakeTimers();
-    render(<InitialLoadingOverlay />);
+    const { container } = render(<InitialLoadingOverlay />);
 
     expect(
       screen.getByRole('status', { name: /loading portfolio/i })
     ).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(220);
+    });
+
+    const settlingMark = container.querySelector('[data-preloader-phase="settle"]');
+    expect(settlingMark).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(600);
