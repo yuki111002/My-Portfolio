@@ -50,6 +50,22 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(screen.getByText(/^based in$/i)).toBeInTheDocument();
     expect(screen.getByText(/^focus$/i)).toBeInTheDocument();
 
+    // Desktop 3-column metadata grid stays anchored at sm+
+    const desktopMeta = container.querySelector('dl');
+    expect(desktopMeta.className).toMatch(/hidden/);
+    expect(desktopMeta.className).toMatch(/sm:grid/);
+
+    // Mobile-only seamless edge-to-edge marquee shows every detail without truncation ("...")
+    const mobileMarquee = container.querySelector('[data-mobile-marquee="true"]');
+    expect(mobileMarquee).toBeInTheDocument();
+    expect(mobileMarquee.className).toMatch(/sm:hidden/);
+    const trackCopies = mobileMarquee.querySelectorAll('[data-marquee-copy="true"]');
+    expect(trackCopies).toHaveLength(2);
+    expect(trackCopies[0].textContent).toContain('AI-First Builder');
+    expect(trackCopies[0].textContent).toContain('Antique, PH');
+    expect(trackCopies[0].textContent).toContain('Full-Stack & GenAI');
+    expect(trackCopies[0].querySelector('.truncate')).toBeNull();
+
     // Only the single oversized signature behind the portrait remains
     const signatures = container.querySelectorAll('svg[data-signature-mark="true"]');
     expect(signatures).toHaveLength(1);

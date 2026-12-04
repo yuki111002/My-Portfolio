@@ -622,18 +622,56 @@ export default function MosaicPortraitHero() {
           className="absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
         />
 
-        {/* Layer 3: Clean 3-column metadata top bar */}
+        {/* Layer 3: Mobile-only seamless edge-to-edge marquee (<sm) + Desktop 3-column metadata bar (sm+) */}
         <div
           style={{ opacity: uiOpacity }}
-          className="relative z-[3] px-5 pt-4 transition-opacity duration-100 sm:px-10 sm:pt-6 lg:px-14 lg:pt-7"
+          className="relative z-[3] pt-3.5 transition-opacity duration-100 sm:px-10 sm:pt-6 lg:px-14 lg:pt-7"
         >
-          <dl className="mx-auto grid max-w-2xl grid-cols-3 gap-3 sm:gap-8">
+          {/* Strictly mobile (<sm): seamless infinite edge-to-edge ticker with full untruncated details */}
+          <div
+            data-mobile-marquee="true"
+            className="marquee-edge-fade w-full overflow-hidden sm:hidden"
+          >
+            <div className="mobile-metadata-marquee flex w-max items-center hover:[animation-play-state:paused]">
+              {[0, 1].map((copyIndex) => (
+                <div
+                  key={copyIndex}
+                  data-marquee-copy="true"
+                  aria-hidden={copyIndex === 1 ? 'true' : undefined}
+                  className="flex shrink-0 items-center gap-6 pr-6 font-mono text-[11px] whitespace-nowrap"
+                >
+                  {HEADER_METADATA.map((entry) => (
+                    <span
+                      key={`${copyIndex}-${entry.label}`}
+                      className="inline-flex items-baseline gap-1.5 whitespace-nowrap"
+                    >
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                        {entry.label}:
+                      </span>
+                      <span className="text-[var(--text-primary)]">
+                        {entry.value}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="pl-4 text-[var(--border-hover)]"
+                      >
+                        ·
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop (sm+): untouched 3-column architectural metadata grid */}
+          <dl className="hidden sm:mx-auto sm:grid sm:max-w-2xl sm:grid-cols-3 sm:gap-8">
             {HEADER_METADATA.map((entry) => (
               <div key={entry.label} className="min-w-0">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                   {entry.label}
                 </dt>
-                <dd className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-primary)] sm:text-xs">
+                <dd className="mt-0.5 truncate font-mono text-xs text-[var(--text-primary)]">
                   {entry.value}
                 </dd>
               </div>

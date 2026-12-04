@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import {
   BookOpen,
@@ -109,6 +109,8 @@ export default function ProjectsDeck({ projects = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
+  const isTouchRef = useRef(false);
   const { playHoverTick, playClickTick } = usePreferences();
 
   const total = projects.length;
@@ -122,7 +124,7 @@ export default function ProjectsDeck({ projects = [] }) {
     }, AUTO_SCROLL_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, total, activeIndex]);
+  }, [isPaused, total, activeIndex, timerKey]);
 
   if (!total) {
     return null;
@@ -139,15 +141,32 @@ export default function ProjectsDeck({ projects = [] }) {
       setDirection(index < activeIndex ? 'prev' : 'next');
     }
     setActiveIndex(index);
+    setIsPaused(false);
+    setTimerKey((prev) => prev + 1);
   };
 
   return (
     <div
       role="region"
       aria-label="Featured projects carousel"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
+      onTouchStart={() => {
+        isTouchRef.current = true;
+      }}
+      onMouseEnter={() => {
+        if (!isTouchRef.current) {
+          setIsPaused(true);
+        }
+      }}
+      onMouseLeave={() => {
+        isTouchRef.current = false;
+        setIsPaused(false);
+      }}
+      onFocus={(event) => {
+        // Pause only for keyboard navigation (:focus-visible), never trap clicks/taps on Next/Prev
+        if (event.target?.matches?.(':focus-visible')) {
+          setIsPaused(true);
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setIsPaused(false);
@@ -186,7 +205,12 @@ export default function ProjectsDeck({ projects = [] }) {
                   <article
                     aria-live="polite"
                     data-direction={direction}
-                    onMouseEnter={playHoverTick}
+                    onMouseEnter={() => {
+                      playHoverTick();
+                      if (!isTouchRef.current) {
+                        setIsPaused(true);
+                      }
+                    }}
                     style={{ boxShadow: 'var(--deck-shadow)' }}
                     className={`card-interactive relative flex h-[450px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
                       direction === 'prev'
@@ -216,7 +240,7 @@ export default function ProjectsDeck({ projects = [] }) {
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--border-hairline)]"
                     >
                       <div
-                        key={activeIndex}
+                        key={`${activeIndex}-${timerKey}`}
                         style={{
                           animationPlayState: isPaused ? 'paused' : 'running',
                         }}

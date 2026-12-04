@@ -263,6 +263,37 @@ body {
   animation: signatureDraw 1.15s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
 }
 
+@keyframes metadataMarquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mobile-metadata-marquee {
+  animation: metadataMarquee 16s linear infinite;
+  will-change: transform;
+}
+
+.marquee-edge-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
 a[href],
 button:not(:disabled),
 [role="button"] {

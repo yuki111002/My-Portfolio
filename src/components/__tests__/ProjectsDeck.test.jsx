@@ -154,4 +154,52 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       'next'
     );
   });
+
+  it('restarts and runs the 10000ms auto-scroll timer after clicking Next or Previous even while pointer remains on the button', () => {
+    vi.useFakeTimers();
+    render(<ProjectsDeck projects={PROJECTS} />);
+
+    const deckRegion = screen.getByRole('region', {
+      name: /featured projects carousel/i,
+    });
+    const nextBtn = screen.getByRole('button', { name: /^next project$/i });
+    const prevBtn = screen.getByRole('button', { name: /^previous project$/i });
+
+    // Real desktop interaction: mouse enters region -> clicks Next (giving button focus) -> mouse stays over button
+    fireEvent.mouseEnter(deckRegion);
+    fireEvent.focus(nextBtn);
+    fireEvent.click(nextBtn);
+
+    expect(
+      screen.getByRole('button', { name: /select project StudyBuddy/i })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // Progress bar must be running (not frozen paused!)
+    const progressFill = screen
+      .getByTestId('project-progress-bar')
+      .querySelector('.project-progress-fill');
+    expect(progressFill.style.animationPlayState).toBe('running');
+
+    // After 10000ms, carousel auto-advances from StudyBuddy -> Mt. Igbobolo Resort
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(
+      screen.getByRole('button', { name: /select project Mt\. Igbobolo Resort/i })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    // Same for Previous button: clicking Previous restarts the 10000ms timer cleanly
+    fireEvent.focus(prevBtn);
+    fireEvent.click(prevBtn);
+    expect(
+      screen.getByRole('button', { name: /select project StudyBuddy/i })
+    ).toHaveAttribute('aria-pressed', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(
+      screen.getByRole('button', { name: /select project Mt\. Igbobolo Resort/i })
+    ).toHaveAttribute('aria-pressed', 'true');
+  });
 });
