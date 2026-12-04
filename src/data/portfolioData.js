@@ -1,7 +1,7 @@
 export const PROFILE = {
   name: 'Nathaniel Yu',
   role: 'Full-Stack & Generative AI Engineer',
-  portrait: '/profile_2.jpg',
+  portrait: '/profile.jpg',
   portraitAlt: 'Portrait of Nathaniel Yu',
   allProjectsUrl: '/projects',
   allStackUrl: '/stack',

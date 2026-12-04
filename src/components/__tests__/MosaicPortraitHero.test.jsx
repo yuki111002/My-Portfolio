@@ -25,7 +25,7 @@ function mockMatchMedia(matches) {
   }));
 }
 
-describe('MosaicPortraitHero landing viewport composition', () => {
+describe('MosaicPortraitHero full-bleed B&W portrait, signature-behind-profile, and scroll rift', () => {
   beforeEach(() => {
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
@@ -64,16 +64,29 @@ describe('MosaicPortraitHero landing viewport composition', () => {
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 
-  it('renders mosaic portrait canvas sourced from /profile_2.jpg, oversized Geist Pixel name, and accurate AI bio without "junior developer"', () => {
+  it('renders full-bleed B&W mosaic portrait from /profile.jpg with the oversized signature positioned BEHIND the portrait canvas', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
       </PreferencesProvider>
     );
 
-    const canvas = container.querySelector('canvas[data-portrait-src="/profile_2.jpg"]');
+    const canvas = container.querySelector(
+      'canvas[data-portrait-src="/profile.jpg"]'
+    );
     expect(canvas).toBeInTheDocument();
     expect(canvas).toHaveAttribute('role', 'img');
+    expect(canvas).toHaveAttribute('data-color-mode', 'bw');
+    expect(canvas.className).toMatch(/inset-0/);
+
+    // Signature layer sits behind the portrait canvas in DOM / z-index stacking
+    const bgSignature = container.querySelector('[data-hero-signature="true"]');
+    expect(bgSignature).toBeInTheDocument();
+    expect(bgSignature).toHaveAttribute('data-layer', 'behind-portrait');
+    expect(
+      bgSignature.compareDocumentPosition(canvas) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
     const heading = screen.getByRole('heading', { level: 1, name: 'Nathaniel Yu' });
     expect(heading.className).toMatch(/font-pixel/);
@@ -83,6 +96,38 @@ describe('MosaicPortraitHero landing viewport composition', () => {
     expect(hero.textContent).toMatch(/AI engineering/i);
     expect(hero.textContent).toMatch(/prompting/i);
     expect(hero.textContent).not.toMatch(/junior developer/i);
+  });
+
+  it('opens the scroll-driven rift transition as the user scrolls down', () => {
+    const { container } = render(
+      <PreferencesProvider>
+        <MosaicPortraitHero />
+      </PreferencesProvider>
+    );
+
+    const runway = container.querySelector('[data-rift-runway="true"]');
+    expect(runway).toBeInTheDocument();
+    expect(runway).toHaveAttribute('data-rift-progress', '0');
+
+    // Simulate scrolling halfway through the rift runway
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 1000,
+    });
+    runway.getBoundingClientRect = () => ({
+      top: -400,
+      bottom: 1400,
+      height: 1800,
+      left: 0,
+      right: 1200,
+      width: 1200,
+    });
+
+    fireEvent.scroll(window);
+
+    const progress = Number(runway.getAttribute('data-rift-progress'));
+    expect(progress).toBeGreaterThan(0.3);
+    expect(progress).toBeLessThan(0.8);
   });
 
   it('triggers @soundcn hover/click feedback on "Explore the work" CTA and smoothly scrolls to #projects', async () => {
@@ -114,35 +159,30 @@ describe('MosaicPortraitHero landing viewport composition', () => {
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
   });
 
-  it('respects prefers-reduced-motion and cleans up listeners on unmount', () => {
+  it('respects prefers-reduced-motion and skips scroll rift / continuous animation frames', () => {
     mockMatchMedia(true);
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
 
-    const { container, unmount } = render(
+    const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
       </PreferencesProvider>
     );
 
-    const overlaySignature = container.querySelector(
-      '[data-hero-signature="true"]'
-    );
-    expect(overlaySignature).toHaveAttribute('data-reduced-motion', 'true');
+    const bgSignature = container.querySelector('[data-hero-signature="true"]');
+    expect(bgSignature).toHaveAttribute('data-reduced-motion', 'true');
 
     const canvas = container.querySelector(
-      'canvas[data-portrait-src="/profile_2.jpg"]'
+      'canvas[data-portrait-src="/profile.jpg"]'
     );
-    const removeSpy = vi.spyOn(canvas, 'removeEventListener');
-
     fireEvent.pointerMove(canvas, { clientX: 120, clientY: 120 });
     expect(rafSpy).not.toHaveBeenCalled();
 
-    unmount();
-    // In jsdom canvas.getContext('2d') is null unless mocked; unmount must stay clean
-    expect(removeSpy.mock.calls.length).toBeGreaterThanOrEqual(0);
+    const runway = container.querySelector('[data-rift-runway="true"]');
+    expect(runway).toHaveAttribute('data-rift-progress', '0');
   });
 
-  it('cancels active animation frames and removes pointer listeners when canvas 2d context is active', () => {
+  it('cancels active animation frames and removes pointer & scroll listeners on unmount', () => {
     mockMatchMedia(false);
     const fakeCtx = {
       clearRect: vi.fn(),
@@ -150,12 +190,23 @@ describe('MosaicPortraitHero landing viewport composition', () => {
       setTransform: vi.fn(),
       drawImage: vi.fn(),
       getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(16) })),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      scale: vi.fn(),
+      stroke: vi.fn(),
       fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      lineCap: 'round',
+      lineJoin: 'round',
+      globalCompositeOperation: 'source-over',
     };
     const origGetContext = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = vi.fn(() => fakeCtx);
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(77);
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
+    const winRemoveSpy = vi.spyOn(window, 'removeEventListener');
 
     const { container, unmount } = render(
       <PreferencesProvider>
@@ -164,17 +215,24 @@ describe('MosaicPortraitHero landing viewport composition', () => {
     );
 
     const canvas = container.querySelector(
-      'canvas[data-portrait-src="/profile_2.jpg"]'
+      'canvas[data-portrait-src="/profile.jpg"]'
     );
-    const removeSpy = vi.spyOn(canvas, 'removeEventListener');
+    const canvasRemoveSpy = vi.spyOn(canvas, 'removeEventListener');
 
     fireEvent.pointerMove(canvas, { clientX: 100, clientY: 100 });
     expect(rafSpy).toHaveBeenCalledTimes(1);
 
     unmount();
     expect(cancelSpy).toHaveBeenCalledWith(77);
-    expect(removeSpy).toHaveBeenCalledWith('pointermove', expect.any(Function));
-    expect(removeSpy).toHaveBeenCalledWith('pointerleave', expect.any(Function));
+    expect(canvasRemoveSpy).toHaveBeenCalledWith(
+      'pointermove',
+      expect.any(Function)
+    );
+    expect(canvasRemoveSpy).toHaveBeenCalledWith(
+      'pointerleave',
+      expect.any(Function)
+    );
+    expect(winRemoveSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
 
     HTMLCanvasElement.prototype.getContext = origGetContext;
   });

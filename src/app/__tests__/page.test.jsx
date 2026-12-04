@@ -55,9 +55,13 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(within(hero).getByText(/^focus$/i)).toBeInTheDocument();
 
     const canvas = container.querySelector(
-      'canvas[data-portrait-src="/profile_2.jpg"]'
+      'canvas[data-portrait-src="/profile.jpg"]'
     );
     expect(canvas).toBeInTheDocument();
+    expect(canvas).toHaveAttribute('data-color-mode', 'bw');
+    expect(
+      container.querySelector('[data-rift-runway="true"]')
+    ).toBeInTheDocument();
     expect(
       container.querySelector('svg[data-signature-mark="true"]')
     ).toBeInTheDocument();

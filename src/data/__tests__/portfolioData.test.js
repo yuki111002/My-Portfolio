@@ -10,10 +10,10 @@ import {
 } from '@/data/portfolioData';
 
 describe('portfolioData single source of truth', () => {
-  it('exports Nathaniel Yu profile with /profile_2.jpg, real social links, and internal /projects route', () => {
+  it('exports Nathaniel Yu profile with /profile.jpg, real social links, and internal /projects route', () => {
     expect(PROFILE).toBeDefined();
     expect(PROFILE.name).toBe('Nathaniel Yu');
-    expect(PROFILE.portrait).toBe('/profile_2.jpg');
+    expect(PROFILE.portrait).toBe('/profile.jpg');
     expect(PROFILE.links).toEqual([
       { label: 'github', url: 'https://github.com/yuki111002' },
       {

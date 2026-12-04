@@ -21,15 +21,15 @@ export default function HomePage() {
         className="dot-matrix-corner pointer-events-none fixed top-0 right-0 z-0 h-[360px] w-[360px] sm:h-[460px] sm:w-[460px]"
       />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-5 pb-16 sm:px-10 sm:pb-20 lg:px-16 lg:pb-24">
-        {/* First-viewport minimal landing hero: 3-col metadata bar, interactive mosaic portrait + signature, bottom split */}
-        <MosaicPortraitHero />
+      {/* Full-bleed first-viewport landing hero with B&W mosaic portrait, signature behind profile, and scroll-driven pixel rift */}
+      <MosaicPortraitHero />
 
+      <main className="relative z-10 mx-auto -mt-[100dvh] max-w-5xl px-5 pt-14 pb-16 sm:px-10 sm:pt-16 sm:pb-20 lg:px-16 lg:pt-20 lg:pb-24 motion-reduce:mt-0">
         {/* 01 — projects */}
         <section
           id="projects"
           aria-labelledby="projects-heading"
-          className="reveal-section reveal-delay-1 mt-16 scroll-mt-20 sm:mt-20 lg:scroll-mt-10"
+          className="reveal-section reveal-delay-1 scroll-mt-20 lg:scroll-mt-10"
         >
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-2">
             <h2
