@@ -31,12 +31,30 @@ export const PROJECTS = [
       'Web-based AICS pre-screening and OCR document verification platform for PSWDO Antique.',
     longDescription:
       'Web-based AICS pre-screening and OCR document verification platform for PSWDO Antique.',
+    about:
+      'Web-based Assistance to Individuals in Crisis Situation (AICS) pre-screening and automated document verification portal built for the Provincial Social Welfare and Development Office (PSWDO) of Antique. It streamlines intake checks, status visibility, and beneficiary guidance so social workers can review crisis aid applications with fewer manual bottlenecks.',
+    features: [
+      'Automated OCR and computer-vision document verification for applicant IDs and supporting papers',
+      'Structured applicant pre-screening workflow with real-time application status tracking',
+      'Automated SMS distribution notifications for approval and payout updates',
+      '"Ask AICS" virtual assistant answering beneficiary eligibility and requirement questions',
+    ],
     badges: ['CAPSTONE', 'WEBSITE'],
     logoUrl: '/AICSl-logo.jpg',
     previewImage: '/AICS-preview.jpg',
     iconType: 'gov',
     visitUrl: 'https://aicsportal.dev',
-    techStack: ['PHP', 'MySQL', 'Python OCR', 'Tailwind CSS'],
+    techStack: [
+      'PHP',
+      'MySQL',
+      'Tailwind CSS',
+      'JavaScript',
+      'Python OCR',
+      'Gemini API',
+      'Groq RAG',
+    ],
+    // Drop screenshot paths (e.g. '/screenshots/aics-1.png') or { src, alt, caption } objects here
+    screenshots: [],
   },
   {
     id: 'studybuddy',
@@ -46,42 +64,31 @@ export const PROJECTS = [
       'AI study companion turning PDFs and notes into 10-question quizzes with Neon PostgreSQL and TTS.',
     longDescription:
       'AI study companion turning PDFs and notes into 10-question quizzes with Neon PostgreSQL and TTS.',
+    about:
+      'Interactive AI-assisted study web application that converts uploaded PDFs and lecture notes into structured practice quizzes and audio study sessions. Built for students reviewing dense coursework, it pairs instant question explanations with persistent study progress in one focused workspace.',
+    features: [
+      'PDF text extraction from uploaded lecture slides, handouts, and study notes',
+      'Generated 10-question multiple-choice quizzes with instant answer explanations',
+      'Bilingual neural text-to-speech playback for hands-free audio review sessions',
+      'Persistent quiz history and progress tracking backed by Neon PostgreSQL and Prisma',
+    ],
     badges: ['PERSONAL PROJECT', 'WEBSITE'],
     logoUrl: '/StudyBuddy-logo.jpg',
     previewImage: '/StudyBuddy-preview.png',
     iconType: 'edu',
     visitUrl: 'https://studybuddy-ph.vercel.app/',
-    techStack: ['Next.js', 'React', 'Neon PostgreSQL', 'Gemini API', 'TTS'],
-  },
-  {
-    id: 'mt-igbobolo',
-    title: 'Mt. Igbobolo Resort',
-    subtitle: 'Hike & Pool Reservation Platform',
-    description:
-      'Hike and pool booking platform in Hamtic, Antique with dynamic pricing and a multilingual AI concierge.',
-    longDescription:
-      'Hike and pool booking platform in Hamtic, Antique with dynamic pricing and a multilingual AI concierge.',
-    badges: ['PERSONAL PROJECT', 'WEBSITE'],
-    logoUrl: '/Mt.Igbobolo-logo.jpg',
-    previewImage: '/MtIgbobolo-preview.jpg',
-    iconType: 'resort',
-    visitUrl: 'https://mtigbobolo.vercel.app/',
-    techStack: ['Next.js', 'Tailwind CSS', 'Gemini API', 'Multilingual AI'],
-  },
-  {
-    id: 'sac-reserve',
-    title: 'SAC Reserve',
-    subtitle: 'Campus Venue Reservation App',
-    description:
-      "Android venue reservation app for St. Anthony's College built with Java, XML, and Firebase.",
-    longDescription:
-      "Android venue reservation app for St. Anthony's College built with Java, XML, and Firebase.",
-    badges: ['ACADEMIC PROJECT', 'ANDROID APP'],
-    logoUrl: null,
-    previewImage: null,
-    iconType: 'mobile',
-    visitUrl: 'https://github.com/yuki111002',
-    techStack: ['Java', 'Android XML', 'Firebase'],
+    techStack: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Neon PostgreSQL',
+      'Prisma',
+      'Gemini API',
+      'Groq',
+    ],
+    // Drop screenshot paths (e.g. '/screenshots/studybuddy-1.png') or { src, alt, caption } objects here
+    screenshots: [],
   },
 ];
 

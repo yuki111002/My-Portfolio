@@ -7,9 +7,8 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  Mountain,
-  Smartphone,
 } from 'lucide-react';
+import ProjectDetailModal from '@/components/ProjectDetailModal';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const AUTO_SCROLL_MS = 10000;
@@ -17,8 +16,6 @@ const AUTO_SCROLL_MS = 10000;
 const PROJECT_ICONS = {
   gov: Building2,
   edu: BookOpen,
-  resort: Mountain,
-  mobile: Smartphone,
 };
 
 function ProjectCardPreview({ project }) {
@@ -110,13 +107,15 @@ export default function ProjectsDeck({ projects = [] }) {
   const [direction, setDirection] = useState('next');
   const [isPaused, setIsPaused] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(null);
   const isTouchRef = useRef(false);
   const { playHoverTick, playClickTick } = usePreferences();
 
   const total = projects.length;
+  const isModalOpen = Boolean(selectedProject);
 
   useEffect(() => {
-    if (isPaused || total <= 1) return;
+    if (isPaused || isModalOpen || total <= 1) return;
 
     const timer = setInterval(() => {
       setDirection('next');
@@ -124,7 +123,7 @@ export default function ProjectsDeck({ projects = [] }) {
     }, AUTO_SCROLL_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, total, activeIndex, timerKey]);
+  }, [isPaused, isModalOpen, total, activeIndex, timerKey]);
 
   if (!total) {
     return null;
@@ -132,6 +131,11 @@ export default function ProjectsDeck({ projects = [] }) {
 
   const prevIndex = (activeIndex - 1 + total) % total;
   const nextIndex = (activeIndex + 1) % total;
+
+  const handleOpenModal = (project) => {
+    playClickTick();
+    setSelectedProject(project);
+  };
 
   const handleSelect = (index, nextDir) => {
     playClickTick();
@@ -211,8 +215,12 @@ export default function ProjectsDeck({ projects = [] }) {
                         setIsPaused(true);
                       }
                     }}
-                    style={{ boxShadow: 'var(--deck-shadow)' }}
-                    className={`card-interactive relative flex h-[450px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
+                    onClick={() => handleOpenModal(project)}
+                    style={{
+                      boxShadow: 'var(--deck-shadow)',
+                      cursor: 'var(--cursor-pointer)',
+                    }}
+                    className={`card-interactive relative flex h-[450px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
                       direction === 'prev'
                         ? 'animate-card-enter-prev'
                         : 'animate-card-enter-next'
@@ -220,17 +228,33 @@ export default function ProjectsDeck({ projects = [] }) {
                   >
                     <ProjectCardPreview project={project} />
 
-                    <div className="mt-3.5 flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3.5">
+                    <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
                       <a
                         href={project.visitUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onMouseEnter={playHoverTick}
-                        onClick={playClickTick}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          playClickTick();
+                        }}
                         className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-all duration-200 hover:bg-[var(--btn-primary-hover)] active:scale-[0.97] sm:min-h-[40px] sm:py-2"
                       >
                         Visit ↗
                       </a>
+
+                      <button
+                        type="button"
+                        onMouseEnter={playHoverTick}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleOpenModal(project);
+                        }}
+                        aria-label={`View ${project.title} details`}
+                        className="inline-flex min-h-[38px] items-center rounded-lg px-2.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] sm:min-h-[40px]"
+                      >
+                        Details →
+                      </button>
                     </div>
 
                     {/* 10s Auto-scroll bottom hairline progress bar */}
@@ -242,7 +266,8 @@ export default function ProjectsDeck({ projects = [] }) {
                       <div
                         key={`${activeIndex}-${timerKey}`}
                         style={{
-                          animationPlayState: isPaused ? 'paused' : 'running',
+                          animationPlayState:
+                            isPaused || isModalOpen ? 'paused' : 'running',
                         }}
                         className="project-progress-fill h-full w-full bg-[var(--text-primary)]/80"
                       />
@@ -340,6 +365,11 @@ export default function ProjectsDeck({ projects = [] }) {
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
+
+      <ProjectDetailModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
     </div>
   );
 }

@@ -33,43 +33,56 @@ describe('portfolioData single source of truth', () => {
     ]);
   });
 
-  it('exports 4 PROJECTS with SAC Reserve as ACADEMIC PROJECT + ANDROID APP (no PERSONAL PROJECT)', () => {
+  it('exports only the 2 active PROJECTS (AICS Portal and StudyBuddy) with rich modal details and screenshots arrays', () => {
     expect(Array.isArray(PROJECTS)).toBe(true);
-    expect(PROJECTS).toHaveLength(4);
+    expect(PROJECTS).toHaveLength(2);
 
-    expect(PROJECTS.map((p) => p.title)).toEqual([
-      'AICS Portal',
-      'StudyBuddy',
-      'Mt. Igbobolo Resort',
-      'SAC Reserve',
-    ]);
+    const titles = PROJECTS.map((p) => p.title);
+    expect(titles).toEqual(['AICS Portal', 'StudyBuddy']);
+    expect(titles).not.toContain('Mt. Igbobolo Resort');
+    expect(titles).not.toContain('SAC Reserve');
 
     expect(PROJECTS[0].logoUrl).toBe('/AICSl-logo.jpg');
     expect(PROJECTS[0].previewImage).toBe('/AICS-preview.jpg');
     expect(PROJECTS[0].badges).toEqual(['CAPSTONE', 'WEBSITE']);
     expect(PROJECTS[0].visitUrl).toBe('https://aicsportal.dev');
+    expect(PROJECTS[0].techStack).toEqual([
+      'PHP',
+      'MySQL',
+      'Tailwind CSS',
+      'JavaScript',
+      'Python OCR',
+      'Gemini API',
+      'Groq RAG',
+    ]);
 
     expect(PROJECTS[1].logoUrl).toBe('/StudyBuddy-logo.jpg');
     expect(PROJECTS[1].previewImage).toBe('/StudyBuddy-preview.png');
     expect(PROJECTS[1].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
     expect(PROJECTS[1].visitUrl).toBe('https://studybuddy-ph.vercel.app/');
-
-    expect(PROJECTS[2].logoUrl).toBe('/Mt.Igbobolo-logo.jpg');
-    expect(PROJECTS[2].previewImage).toBe('/MtIgbobolo-preview.jpg');
-    expect(PROJECTS[2].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
-    expect(PROJECTS[2].visitUrl).toBe('https://mtigbobolo.vercel.app/');
-
-    expect(PROJECTS[3].logoUrl).toBeNull();
-    expect(PROJECTS[3].previewImage).toBeNull();
-    expect(PROJECTS[3].badges).toEqual(['ACADEMIC PROJECT', 'ANDROID APP']);
-    expect(PROJECTS[3].badges).not.toContain('PERSONAL PROJECT');
+    expect(PROJECTS[1].techStack).toEqual([
+      'Next.js',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Neon PostgreSQL',
+      'Prisma',
+      'Gemini API',
+      'Groq',
+    ]);
 
     for (const project of PROJECTS) {
       expect(project.description.length).toBeGreaterThan(20);
       expect(project.description.length).toBeLessThanOrEqual(115);
       expect(project.longDescription.length).toBeGreaterThan(20);
       expect(project.longDescription.length).toBeLessThanOrEqual(115);
+      expect(typeof project.about).toBe('string');
+      expect(project.about.length).toBeGreaterThan(40);
+      expect(Array.isArray(project.features)).toBe(true);
+      expect(project.features).toHaveLength(4);
+      expect(Array.isArray(project.techStack)).toBe(true);
       expect(project.techStack.length).toBeGreaterThan(0);
+      expect(Array.isArray(project.screenshots)).toBe(true);
     }
   });
 

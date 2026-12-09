@@ -7,9 +7,10 @@ import { PROJECTS } from '@/data/portfolioData';
 describe('ProjectsDeck interactive fanned card deck', () => {
   afterEach(() => {
     vi.useRealTimers();
+    document.body.style.overflow = '';
   });
 
-  it('renders tall enlarged AICS Portal card with header logo, center preview image, compact description below, blurred side cards, Visit button without footer tech text, and progress bar', () => {
+  it('renders 2-project deck with AICS Portal active, StudyBuddy adjacent blurred card, Visit button, progress bar, and omits removed projects', () => {
     render(<ProjectsDeck projects={PROJECTS} />);
 
     const activeCard = screen.getByRole('article');
@@ -48,19 +49,17 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       within(activeCard).queryByText(/PHP · MySQL · Python OCR/i)
     ).not.toBeInTheDocument();
 
-    // Background 2 side cards are slanted AND blurred so only the middle card is readable
-    const prevSideCard = screen.getByRole('button', {
-      name: /view previous project:/i,
-    });
+    // Adjacent preview card is StudyBuddy, slanted and blurred
     const nextSideCard = screen.getByRole('button', {
-      name: /view next project:/i,
+      name: /view next project: StudyBuddy/i,
     });
-    expect(prevSideCard.className).toMatch(/h-\[450px\]/);
     expect(nextSideCard.className).toMatch(/h-\[450px\]/);
-    expect(prevSideCard.parentElement.className).toMatch(/-rotate-6/);
     expect(nextSideCard.parentElement.className).toMatch(/rotate-6/);
-    expect(prevSideCard.parentElement.className).toMatch(/blur-\[/);
     expect(nextSideCard.parentElement.className).toMatch(/blur-\[/);
+
+    // Removed projects are absent
+    expect(screen.queryByText(/Mt\. Igbobolo Resort/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SAC Reserve/i)).not.toBeInTheDocument();
 
     const visitLink = within(activeCard).getByRole('link', {
       name: /visit ↗/i,
@@ -75,7 +74,7 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(screen.queryByRole('link', { name: /source code/i })).not.toBeInTheDocument();
   });
 
-  it('cycles through projects showing respective previews (StudyBuddy, SAC Reserve placeholder) and no footer tech text', async () => {
+  it('cycles cleanly between AICS Portal and StudyBuddy', async () => {
     const user = userEvent.setup();
     render(<ProjectsDeck projects={PROJECTS} />);
 
@@ -88,28 +87,60 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       within(activeCard).getByAltText('StudyBuddy preview')
     ).toHaveAttribute('src', '/StudyBuddy-preview.png');
     expect(
-      within(activeCard).queryByText(/Next\.js · React · Neon PostgreSQL/i)
-    ).not.toBeInTheDocument();
-    expect(within(activeCard).getByRole('link', { name: /visit ↗/i })).toHaveAttribute(
-      'href',
-      'https://studybuddy-ph.vercel.app/'
-    );
+      within(activeCard).getByRole('link', { name: /visit ↗/i })
+    ).toHaveAttribute('href', 'https://studybuddy-ph.vercel.app/');
 
     await user.click(
-      screen.getByRole('button', { name: /select project SAC Reserve/i })
+      screen.getByRole('button', { name: /select project AICS Portal/i })
     );
 
     activeCard = screen.getByRole('article');
-    expect(within(activeCard).getByText(/SAC Reserve/)).toBeInTheDocument();
-    expect(within(activeCard).getByText('ACADEMIC PROJECT')).toBeInTheDocument();
-    expect(within(activeCard).getByText('ANDROID APP')).toBeInTheDocument();
+    expect(within(activeCard).getByText(/AICS Portal/)).toBeInTheDocument();
+  });
+
+  it('opens ProjectDetailModal when clicking the active card, closes on Escape/X, and does not open when clicking Visit ↗ directly', async () => {
+    const user = userEvent.setup();
+    render(<ProjectsDeck projects={PROJECTS} />);
+
+    const activeCard = screen.getByRole('article');
+    const visitLink = within(activeCard).getByRole('link', {
+      name: /visit ↗/i,
+    });
+
+    // Clicking Visit ↗ directly must NOT open the modal
+    visitLink.addEventListener('click', (e) => e.preventDefault());
+    await user.click(visitLink);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Clicking the card opens ProjectDetailModal with details
+    await user.click(activeCard);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByAltText('AICS Portal logo')).toBeInTheDocument();
     expect(
-      within(activeCard).getByTestId('project-card-media')
-    ).toHaveAttribute('data-has-preview', 'false');
+      within(dialog).getByRole('link', { name: /visit website ↗/i })
+    ).toHaveAttribute('href', 'https://aicsportal.dev');
     expect(
-      within(activeCard).queryByText('PERSONAL PROJECT')
-    ).not.toBeInTheDocument();
-    expect(within(activeCard).getByRole('link', { name: /visit ↗/i })).toBeInTheDocument();
+      within(dialog).getByRole('button', { name: /previous screenshot/i })
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: /next screenshot/i })
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(PROJECTS[0].about)).toBeInTheDocument();
+    expect(within(dialog).getByText(PROJECTS[0].features[0])).toBeInTheDocument();
+    expect(within(dialog).getByText('Groq RAG')).toBeInTheDocument();
+
+    // Escape closes cleanly
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Open again and close via X button
+    await user.click(activeCard);
+    await user.click(
+      screen.getByRole('button', { name: /close project details/i })
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('auto-advances after 10000ms and pauses while hovered', () => {
@@ -165,7 +196,6 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     const nextBtn = screen.getByRole('button', { name: /^next project$/i });
     const prevBtn = screen.getByRole('button', { name: /^previous project$/i });
 
-    // Real desktop interaction: mouse enters region -> clicks Next (giving button focus) -> mouse stays over button
     fireEvent.mouseEnter(deckRegion);
     fireEvent.focus(nextBtn);
     fireEvent.click(nextBtn);
@@ -174,21 +204,20 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       screen.getByRole('button', { name: /select project StudyBuddy/i })
     ).toHaveAttribute('aria-pressed', 'true');
 
-    // Progress bar must be running (not frozen paused!)
     const progressFill = screen
       .getByTestId('project-progress-bar')
       .querySelector('.project-progress-fill');
     expect(progressFill.style.animationPlayState).toBe('running');
 
-    // After 10000ms, carousel auto-advances from StudyBuddy -> Mt. Igbobolo Resort
+    // After 10000ms, carousel auto-advances from StudyBuddy -> AICS Portal
     act(() => {
       vi.advanceTimersByTime(10000);
     });
     expect(
-      screen.getByRole('button', { name: /select project Mt\. Igbobolo Resort/i })
+      screen.getByRole('button', { name: /select project AICS Portal/i })
     ).toHaveAttribute('aria-pressed', 'true');
 
-    // Same for Previous button: clicking Previous restarts the 10000ms timer cleanly
+    // Clicking Previous goes to StudyBuddy and restarts the 10000ms timer cleanly
     fireEvent.focus(prevBtn);
     fireEvent.click(prevBtn);
     expect(
@@ -199,7 +228,7 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       vi.advanceTimersByTime(10000);
     });
     expect(
-      screen.getByRole('button', { name: /select project Mt\. Igbobolo Resort/i })
+      screen.getByRole('button', { name: /select project AICS Portal/i })
     ).toHaveAttribute('aria-pressed', 'true');
   });
 });

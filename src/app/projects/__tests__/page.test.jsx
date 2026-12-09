@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import ProjectsPage from '@/app/projects/page';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import { tick001Sound } from '@/lib/tick-001';
@@ -17,7 +18,9 @@ describe('Dedicated /projects showcase page', () => {
   beforeEach(() => {
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
+    document.body.style.overflow = '';
   });
+
   it('renders a back link to / and the projects heading', () => {
     render(<ProjectsPage />);
 
@@ -29,11 +32,12 @@ describe('Dedicated /projects showcase page', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders all 4 full-width project showcase cards with exact badges, Visit Website CTAs, and BUILT WITH tech rows', () => {
+  it('renders only the 2 active project showcase cards (AICS Portal and StudyBuddy) and omits removed projects', () => {
     render(<ProjectsPage />);
 
     const cards = screen.getAllByRole('article');
-    expect(cards).toHaveLength(PROJECTS.length);
+    expect(cards).toHaveLength(2);
+    expect(PROJECTS).toHaveLength(2);
 
     PROJECTS.forEach((project, idx) => {
       const card = cards[idx];
@@ -58,9 +62,59 @@ describe('Dedicated /projects showcase page', () => {
       ).toBeInTheDocument();
     });
 
+    expect(screen.queryByText(/Mt\. Igbobolo Resort/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SAC Reserve/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/app store/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/google play/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /live demo|source code/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /live demo|source code/i })
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens ProjectDetailModal when clicking a project card and does not open when clicking Visit Website ↗ directly', async () => {
+    const user = userEvent.setup();
+    render(
+      <PreferencesProvider>
+        <ProjectsPage />
+      </PreferencesProvider>
+    );
+
+    const cards = screen.getAllByRole('article');
+    const studyBuddyCard = cards[1];
+    const visitLink = within(studyBuddyCard).getByRole('link', {
+      name: /visit website ↗/i,
+    });
+
+    // Clicking Visit Website ↗ must NOT open the modal
+    visitLink.addEventListener('click', (e) => e.preventDefault());
+    await user.click(visitLink);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Clicking the card opens ProjectDetailModal for StudyBuddy
+    await user.click(studyBuddyCard);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByAltText('StudyBuddy logo')).toHaveAttribute(
+      'src',
+      '/StudyBuddy-logo.jpg'
+    );
+    expect(
+      within(dialog).getByRole('link', { name: /visit website ↗/i })
+    ).toHaveAttribute('href', 'https://studybuddy-ph.vercel.app/');
+    expect(
+      within(dialog).getByRole('button', { name: /previous screenshot/i })
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: /next screenshot/i })
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(PROJECTS[1].about)).toBeInTheDocument();
+    expect(within(dialog).getByText(PROJECTS[1].features[0])).toBeInTheDocument();
+    expect(within(dialog).getByText('Prisma')).toBeInTheDocument();
+
+    // Escape closes modal
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('plays hover tick sound on ← back and Visit Website links', () => {
