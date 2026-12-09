@@ -8,59 +8,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  decodeAudioData,
-  getAudioContext,
-  playSound,
-} from '@/lib/sound-engine';
+import { playSound, warmUpSoundEngine } from '@/lib/sound-engine';
 import { tick001Sound } from '@/lib/tick-001';
 import { impactMetalMedium000Sound } from '@/lib/impact-metal-medium-000';
 
-const PRELOAD_SOUND_URIS = [
-  tick001Sound.dataUri,
-  impactMetalMedium000Sound.dataUri,
-];
-
-function unlockAudioContext() {
-  try {
-    const ctx = getAudioContext();
-    if (
-      typeof ctx?.createBuffer === 'function' &&
-      typeof ctx?.createBufferSource === 'function'
-    ) {
-      try {
-        const silentBuffer = ctx.createBuffer(1, 1, 22050);
-        const source = ctx.createBufferSource();
-        source.buffer = silentBuffer;
-        source.connect(ctx.destination);
-        source.start(0);
-      } catch {
-        // Ignore unsupported silent warm-up errors
-      }
-    }
-
-    for (const uri of PRELOAD_SOUND_URIS) {
-      decodeAudioData(uri).catch(() => {});
-    }
-
-    if (ctx?.state === 'running') {
-      return Promise.resolve(true);
-    }
-
-    if (ctx?.state === 'suspended' && typeof ctx.resume === 'function') {
-      const maybePromise = ctx.resume();
-      if (maybePromise && typeof maybePromise.then === 'function') {
-        return maybePromise
-          .then(() => ctx.state === 'running')
-          .catch(() => false);
-      }
-    }
-
-    return Promise.resolve(ctx?.state === 'running');
-  } catch {
-    return Promise.resolve(false);
-  }
-}
+const SOUND_ASSETS = [tick001Sound, impactMetalMedium000Sound];
 
 const THEME_STORAGE_KEY = 'portfolio-theme';
 const SOUND_STORAGE_KEY = 'portfolio-sound';
@@ -119,40 +71,27 @@ export function PreferencesProvider({ children }) {
     }
   }, []);
 
-  // Preload @soundcn buffers immediately on mount and unlock AudioContext on first user gesture
+  // Warm up @soundcn internal AudioContext & decode buffers on the first user gesture
   useEffect(() => {
     if (!hasWebAudio()) return;
 
     const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
-    let detached = false;
-
-    const detach = () => {
-      if (detached) return;
-      detached = true;
-      for (const evt of events) {
-        window.removeEventListener(evt, unlock, true);
-      }
+    const handleFirstGesture = () => {
+      warmUpSoundEngine(SOUND_ASSETS);
     };
 
-    const unlock = () => {
-      unlockAudioContext().then((isRunning) => {
-        if (isRunning) {
-          detach();
-        }
+    for (const evt of events) {
+      window.addEventListener(evt, handleFirstGesture, {
+        capture: true,
+        passive: true,
+        once: true,
       });
-    };
-
-    // Preload buffers and attempt immediate resume on open (succeeds on browsers allowing autoplay)
-    unlock();
-
-    if (!detached) {
-      for (const evt of events) {
-        window.addEventListener(evt, unlock, { capture: true, passive: true });
-      }
     }
 
     return () => {
-      detach();
+      for (const evt of events) {
+        window.removeEventListener(evt, handleFirstGesture, true);
+      }
     };
   }, []);
 
@@ -200,7 +139,7 @@ export function PreferencesProvider({ children }) {
     if (!hasWebAudio()) return;
 
     try {
-      unlockAudioContext();
+      warmUpSoundEngine(SOUND_ASSETS);
       playSound(tick001Sound.dataUri, {
         volume: 0.65,
         playbackRate: 1,
@@ -226,7 +165,7 @@ export function PreferencesProvider({ children }) {
     if (!hasWebAudio()) return;
 
     try {
-      unlockAudioContext();
+      warmUpSoundEngine(SOUND_ASSETS);
       playSound(impactMetalMedium000Sound.dataUri, {
         volume: 0.5,
         playbackRate: 1,

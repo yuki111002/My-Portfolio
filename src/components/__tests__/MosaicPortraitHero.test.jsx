@@ -9,6 +9,7 @@ const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
 
 vi.mock('@/lib/sound-engine', () => ({
   playSound: (...args) => playSoundMock(...args),
+  warmUpSoundEngine: vi.fn().mockResolvedValue(true),
   getAudioContext: vi.fn(() => ({ state: 'running', resume: vi.fn() })),
   decodeAudioData: vi.fn().mockResolvedValue({}),
 }));

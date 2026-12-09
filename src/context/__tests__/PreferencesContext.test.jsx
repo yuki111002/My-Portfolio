@@ -1,36 +1,35 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
-import { PreferencesProvider } from '@/context/PreferencesContext';
+import { render, screen, fireEvent } from '@testing-library/react';
+import {
+  PreferencesProvider,
+  usePreferences,
+} from '@/context/PreferencesContext';
+import { tick001Sound } from '@/lib/tick-001';
+import { impactMetalMedium000Sound } from '@/lib/impact-metal-medium-000';
 
-const resumeMock = vi.fn();
-const decodeMock = vi.fn().mockResolvedValue({});
-const createBufferMock = vi.fn(() => ({ length: 1 }));
-const startMock = vi.fn();
-const fakeCtx = {
-  state: 'suspended',
-  destination: {},
-  resume: (...args) => resumeMock(...args),
-  createBuffer: (...args) => createBufferMock(...args),
-  createBufferSource: () => ({
-    buffer: null,
-    connect: vi.fn(),
-    start: startMock,
-  }),
-};
+const warmUpMock = vi.fn().mockResolvedValue(true);
+const playSoundMock = vi.fn().mockResolvedValue({ stop: vi.fn() });
 
 vi.mock('@/lib/sound-engine', () => ({
-  getAudioContext: () => fakeCtx,
-  decodeAudioData: (...args) => decodeMock(...args),
-  playSound: vi.fn().mockResolvedValue({ stop: vi.fn() }),
+  getAudioContext: vi.fn(() => ({ state: 'suspended', resume: vi.fn() })),
+  decodeAudioData: vi.fn().mockResolvedValue({}),
+  warmUpSoundEngine: (...args) => warmUpMock(...args),
+  playSound: (...args) => playSoundMock(...args),
 }));
 
-describe('PreferencesProvider initial audio unlock reliability', () => {
+function ClickTestTrigger() {
+  const { playClickTick } = usePreferences();
+  return (
+    <button type="button" onClick={playClickTick}>
+      Trigger Click Sound
+    </button>
+  );
+}
+
+describe('PreferencesProvider cold-start audio warm-up', () => {
   beforeEach(() => {
-    fakeCtx.state = 'suspended';
-    resumeMock.mockReset();
-    decodeMock.mockClear();
-    createBufferMock.mockClear();
-    startMock.mockClear();
+    warmUpMock.mockClear();
+    playSoundMock.mockClear();
     window.AudioContext = vi.fn();
   });
 
@@ -38,40 +37,9 @@ describe('PreferencesProvider initial audio unlock reliability', () => {
     vi.restoreAllMocks();
   });
 
-  it('preloads sound buffers on mount and retries AudioContext.resume across gestures until state becomes running', async () => {
-    resumeMock
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined)
-      .mockImplementationOnce(async () => {
-        fakeCtx.state = 'running';
-      });
-
-    render(
-      <PreferencesProvider>
-        <div>App</div>
-      </PreferencesProvider>
-    );
-
-    expect(decodeMock).toHaveBeenCalled();
-
-    fireEvent.pointerDown(window);
-    await Promise.resolve();
-    expect(fakeCtx.state).toBe('suspended');
-
-    fireEvent.click(window);
-    await Promise.resolve();
-    expect(fakeCtx.state).toBe('running');
-  });
-
-  it('registers capture+passive pointerdown, touchstart, and keydown unlock listeners, unlocks on first gesture without mute toggle, and cleans up on unmount', async () => {
+  it('registers capture+passive+once pointerdown, touchstart, keydown, and click listeners that invoke warmUpSoundEngine and clean up on unmount', () => {
     const addSpy = vi.spyOn(window, 'addEventListener');
     const removeSpy = vi.spyOn(window, 'removeEventListener');
-
-    resumeMock
-      .mockResolvedValueOnce(undefined) // initial mount attempt
-      .mockImplementationOnce(async () => {
-        fakeCtx.state = 'running';
-      });
 
     const { unmount } = render(
       <PreferencesProvider>
@@ -79,23 +47,47 @@ describe('PreferencesProvider initial audio unlock reliability', () => {
       </PreferencesProvider>
     );
 
-    for (const evt of ['pointerdown', 'touchstart', 'keydown']) {
+    for (const evt of ['pointerdown', 'touchstart', 'keydown', 'click']) {
       expect(addSpy).toHaveBeenCalledWith(
         evt,
         expect.any(Function),
-        expect.objectContaining({ capture: true, passive: true })
+        expect.objectContaining({ capture: true, passive: true, once: true })
       );
     }
 
-    // First keydown anywhere unlocks AudioContext + warms silent buffer before mute/unmute is ever touched
-    fireEvent.keyDown(window, { key: 'Tab' });
-    await Promise.resolve();
-    expect(fakeCtx.state).toBe('running');
-    expect(startMock).toHaveBeenCalled();
+    warmUpMock.mockClear();
+
+    fireEvent.pointerDown(window);
+    expect(warmUpMock).toHaveBeenCalledWith([
+      tick001Sound,
+      impactMetalMedium000Sound,
+    ]);
 
     unmount();
-    for (const evt of ['pointerdown', 'touchstart', 'keydown']) {
+    for (const evt of ['pointerdown', 'touchstart', 'keydown', 'click']) {
       expect(removeSpy).toHaveBeenCalledWith(evt, expect.any(Function), true);
     }
+  });
+
+  it('calls warmUpSoundEngine right before playSound inside playClickTick so the very first click plays tick-001 reliably', () => {
+    render(
+      <PreferencesProvider>
+        <ClickTestTrigger />
+      </PreferencesProvider>
+    );
+
+    warmUpMock.mockClear();
+    playSoundMock.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: /trigger click sound/i }));
+
+    expect(warmUpMock).toHaveBeenCalledWith([
+      tick001Sound,
+      impactMetalMedium000Sound,
+    ]);
+    expect(playSoundMock).toHaveBeenCalledWith(
+      tick001Sound.dataUri,
+      expect.objectContaining({ volume: expect.any(Number) })
+    );
   });
 });

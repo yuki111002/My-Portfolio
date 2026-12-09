@@ -1,5 +1,14 @@
 let audioContext = null;
 const bufferCache = new Map();
+const inFlightDecodes = new Map();
+
+function resolveDataUri(assetOrUri) {
+  if (typeof assetOrUri === "string") return assetOrUri;
+  if (assetOrUri && typeof assetOrUri.dataUri === "string") {
+    return assetOrUri.dataUri;
+  }
+  return null;
+}
 
 export function getAudioContext() {
   if (!audioContext) {
@@ -12,21 +21,36 @@ export function getAudioContext() {
   return audioContext;
 }
 
-export async function decodeAudioData(dataUri) {
+export async function decodeAudioData(assetOrUri) {
+  const dataUri = resolveDataUri(assetOrUri);
+  if (!dataUri) return null;
+
   const cached = bufferCache.get(dataUri);
   if (cached) return cached;
 
-  const ctx = getAudioContext();
-  const base64 = dataUri.split(",")[1];
-  const binaryString = atob(base64);
-  const bytes = new Uint8Array(binaryString.length);
-  for (let i = 0; i < binaryString.length; i++) {
-    bytes[i] = binaryString.charCodeAt(i);
-  }
+  const pending = inFlightDecodes.get(dataUri);
+  if (pending) return pending;
 
-  const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
-  bufferCache.set(dataUri, audioBuffer);
-  return audioBuffer;
+  const decodePromise = (async () => {
+    const ctx = getAudioContext();
+    const base64 = dataUri.split(",")[1];
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
+    bufferCache.set(dataUri, audioBuffer);
+    return audioBuffer;
+  })();
+
+  inFlightDecodes.set(dataUri, decodePromise);
+  try {
+    return await decodePromise;
+  } finally {
+    inFlightDecodes.delete(dataUri);
+  }
 }
 
 function warmSilentBuffer(ctx) {
@@ -42,21 +66,21 @@ function warmSilentBuffer(ctx) {
       source.start(0);
     }
   } catch {
-    // Ignore environments where buffer playback isn't supported yet
+    // Ignore environments where buffer playback is not yet allowed
   }
 }
 
-export async function unlockAudio(preloadUris = []) {
+export async function warmUpSoundEngine(assets = []) {
   try {
     const ctx = getAudioContext();
     warmSilentBuffer(ctx);
 
-    for (const uri of preloadUris) {
-      decodeAudioData(uri).catch(() => {});
-    }
-
     if (ctx?.state === "suspended" && typeof ctx.resume === "function") {
       await ctx.resume();
+    }
+
+    if (Array.isArray(assets) && assets.length > 0) {
+      await Promise.allSettled(assets.map((asset) => decodeAudioData(asset)));
     }
 
     return ctx?.state === "running";
@@ -65,8 +89,13 @@ export async function unlockAudio(preloadUris = []) {
   }
 }
 
-export async function playSound(dataUri, options = {}) {
+export const unlockAudio = warmUpSoundEngine;
+
+export async function playSound(assetOrUri, options = {}) {
   const { volume = 1, playbackRate = 1, onEnd } = options;
+  const dataUri = resolveDataUri(assetOrUri);
+  if (!dataUri) return null;
+
   const ctx = getAudioContext();
   if (ctx.state === "suspended") {
     try {
@@ -80,6 +109,8 @@ export async function playSound(dataUri, options = {}) {
   }
 
   const buffer = await decodeAudioData(dataUri);
+  if (!buffer) return null;
+
   const source = ctx.createBufferSource();
   const gain = ctx.createGain();
 
