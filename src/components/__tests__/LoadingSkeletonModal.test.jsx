@@ -3,7 +3,7 @@ import { render, screen, act } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 
-describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s refresh-aware intro loader', () => {
+describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 2.5s refresh-aware intro loader', () => {
   beforeEach(() => {
     vi.resetModules();
     window.sessionStorage?.clear();
@@ -70,7 +70,7 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s refresh-a
     expect(container.querySelector('.animate-pulse')).toBeNull();
   });
 
-  it('runs the 3500ms loader on fresh load, skips on SPA re-mount, and runs again after module reset (browser refresh) without using sessionStorage', async () => {
+  it('runs the 2500ms loader on fresh load, skips on SPA re-mount, and runs again after module reset (browser refresh) without using sessionStorage', async () => {
     vi.useFakeTimers();
 
     // Even if stale sessionStorage key exists, in-memory flag must govern refresh behavior
@@ -85,22 +85,22 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s refresh-a
       screen.getByRole('status', { name: /loading portfolio/i })
     ).toBeInTheDocument();
 
-    // Still visible at 2500ms and 3200ms
+    // Still visible at 1800ms and 2200ms
     act(() => {
-      vi.advanceTimersByTime(2500);
+      vi.advanceTimersByTime(1800);
     });
     expect(
       container.querySelector('[data-preloader-phase="expand"]')
     ).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(700);
+      vi.advanceTimersByTime(400);
     });
     expect(
       container.querySelector('[data-preloader-phase="expand"]')
     ).toBeInTheDocument();
 
-    // Completes at 3500ms and exits after 400ms
+    // Completes at 2500ms and exits after 400ms
     act(() => {
       vi.advanceTimersByTime(300);
     });

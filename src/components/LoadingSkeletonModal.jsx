@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import SignatureMark from '@/components/SignatureMark';
 
-const INTRO_DURATION_MS = 3500;
+const INTRO_DURATION_MS = 2500;
 const EXIT_DURATION_MS = 400;
 
 let introCompletedInMemory = false;
