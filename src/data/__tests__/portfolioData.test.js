@@ -71,6 +71,28 @@ describe('portfolioData single source of truth', () => {
       'Groq',
     ]);
 
+    expect(PROJECTS[0].screenshots.map((s) => s.src)).toEqual([
+      '/AICS-preview.jpg',
+      '/screenshots/aics-user-dashboard.jpg',
+      '/screenshots/aics-user-gis.jpg',
+      '/screenshots/aics-admin-dashboard.jpg',
+      '/screenshots/aics-admin-map.jpg',
+    ]);
+    for (const shot of PROJECTS[0].screenshots) {
+      expect(shot.alt.length).toBeGreaterThan(5);
+      expect(shot.caption.length).toBeGreaterThan(5);
+    }
+
+    expect(PROJECTS[1].screenshots.map((s) => s.src)).toEqual([
+      '/StudyBuddy-preview.png',
+      '/screenshots/studybuddy-dashboard.png',
+      '/screenshots/study-buddy-createquiz.png',
+    ]);
+    for (const shot of PROJECTS[1].screenshots) {
+      expect(shot.alt.length).toBeGreaterThan(5);
+      expect(shot.caption.length).toBeGreaterThan(5);
+    }
+
     for (const project of PROJECTS) {
       expect(project.description.length).toBeGreaterThan(20);
       expect(project.description.length).toBeLessThanOrEqual(115);
@@ -83,6 +105,7 @@ describe('portfolioData single source of truth', () => {
       expect(Array.isArray(project.techStack)).toBe(true);
       expect(project.techStack.length).toBeGreaterThan(0);
       expect(Array.isArray(project.screenshots)).toBe(true);
+      expect(project.screenshots.length).toBeGreaterThanOrEqual(3);
     }
   });
 

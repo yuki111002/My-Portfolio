@@ -9,6 +9,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import ProjectDetailModal from '@/components/ProjectDetailModal';
+import VisitButton from '@/components/VisitButton';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const AUTO_SCROLL_MS = 10000;
@@ -208,6 +209,7 @@ export default function ProjectsDeck({ projects = [] }) {
                 {isActive ? (
                   <article
                     aria-live="polite"
+                    tabIndex={0}
                     data-direction={direction}
                     onMouseEnter={() => {
                       playHoverTick();
@@ -216,6 +218,15 @@ export default function ProjectsDeck({ projects = [] }) {
                       }
                     }}
                     onClick={() => handleOpenModal(project)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        (event.key === 'Enter' || event.key === ' ')
+                      ) {
+                        event.preventDefault();
+                        handleOpenModal(project);
+                      }
+                    }}
                     style={{
                       boxShadow: 'var(--deck-shadow)',
                       cursor: 'var(--cursor-pointer)',
@@ -228,33 +239,14 @@ export default function ProjectsDeck({ projects = [] }) {
                   >
                     <ProjectCardPreview project={project} />
 
-                    <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
-                      <a
+                    <div className="mt-3.5 flex shrink-0 items-center justify-center border-t border-[var(--border-hairline)] pt-3.5">
+                      <VisitButton
                         href={project.visitUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onMouseEnter={playHoverTick}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          playClickTick();
-                        }}
-                        className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 py-1.5 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-all duration-200 hover:bg-[var(--btn-primary-hover)] active:scale-[0.97] sm:min-h-[40px] sm:py-2"
+                        onClick={(event) => event.stopPropagation()}
+                        className="min-h-[38px] px-5 py-1.5 sm:min-h-[40px] sm:py-2"
                       >
-                        Visit ↗
-                      </a>
-
-                      <button
-                        type="button"
-                        onMouseEnter={playHoverTick}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleOpenModal(project);
-                        }}
-                        aria-label={`View ${project.title} details`}
-                        className="inline-flex min-h-[38px] items-center rounded-lg px-2.5 font-mono text-xs text-[var(--text-muted)] transition-colors duration-200 hover:text-[var(--text-primary)] sm:min-h-[40px]"
-                      >
-                        Details →
-                      </button>
+                        Visit
+                      </VisitButton>
                     </div>
 
                     {/* 10s Auto-scroll bottom hairline progress bar */}
@@ -293,10 +285,10 @@ export default function ProjectsDeck({ projects = [] }) {
                     </div>
                     <div
                       aria-hidden="true"
-                      className="mt-3.5 flex shrink-0 items-center border-t border-[var(--border-hairline)] pt-3.5"
+                      className="mt-3.5 flex shrink-0 items-center justify-center border-t border-[var(--border-hairline)] pt-3.5"
                     >
-                      <span className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--surface-elevated)] px-4 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] sm:min-h-[40px] sm:py-2">
-                        Visit ↗
+                      <span className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--surface-elevated)] px-5 py-1.5 font-mono text-xs font-medium text-[var(--text-muted)] sm:min-h-[40px] sm:py-2">
+                        Visit
                       </span>
                     </div>
                   </button>

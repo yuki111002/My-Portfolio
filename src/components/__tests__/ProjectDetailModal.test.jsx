@@ -29,7 +29,15 @@ const SAMPLE_PROJECT_EMPTY_SCREENSHOTS = {
     'Automated SMS distribution notifications',
     '"Ask AICS" virtual assistant for eligibility questions',
   ],
-  techStack: ['PHP', 'MySQL', 'Tailwind CSS', 'Python OCR'],
+  techStack: [
+    'PHP',
+    'MySQL',
+    'Tailwind CSS',
+    'JavaScript',
+    'Python OCR',
+    'Gemini API',
+    'Groq RAG',
+  ],
   screenshots: [],
 };
 
@@ -40,9 +48,28 @@ const SAMPLE_PROJECT_WITH_SCREENSHOTS = {
   subtitle: 'AI Learning & Quiz Companion',
   logoUrl: '/StudyBuddy-logo.jpg',
   visitUrl: 'https://studybuddy-ph.vercel.app/',
+  techStack: [
+    'Next.js',
+    'React',
+    'TypeScript',
+    'Tailwind CSS',
+    'Neon PostgreSQL',
+    'Prisma',
+    'Gemini API',
+    'Groq',
+  ],
   screenshots: [
-    { src: '/screenshots/sb-1.png', alt: 'StudyBuddy dashboard' },
-    '/screenshots/sb-2.png',
+    {
+      src: '/StudyBuddy-preview.png',
+      alt: 'StudyBuddy landing page',
+      caption: 'StudyBuddy Landing Page',
+    },
+    {
+      src: '/screenshots/studybuddy-dashboard.png',
+      alt: 'StudyBuddy dashboard',
+      caption: 'Study Dashboard with Decks & Attempts',
+    },
+    '/screenshots/study-buddy-createquiz.png',
   ],
 };
 
@@ -58,7 +85,7 @@ describe('ProjectDetailModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('renders via portal into document.body with header, placeholder carousel, about, features, tech stack, and body scroll lock', async () => {
+  it('renders via portal into document.body with arrow-free sliding Visit Website CTA, placeholder carousel, tech stack logos, and body scroll lock', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
@@ -78,7 +105,7 @@ describe('ProjectDetailModal', () => {
     expect(dialog.className).toMatch(/backdrop-blur-md/);
     expect(document.body.style.overflow).toBe('hidden');
 
-    // Header: logo, badges, title, subtitle, Visit Website CTA, close button
+    // Header: logo, badges, title, subtitle, arrow-free sliding Visit Website CTA
     expect(within(dialog).getByAltText('AICS Portal logo')).toHaveAttribute(
       'src',
       '/AICSl-logo.jpg'
@@ -93,10 +120,15 @@ describe('ProjectDetailModal', () => {
     ).toBeInTheDocument();
 
     const visitLink = within(dialog).getByRole('link', {
-      name: /visit website ↗/i,
+      name: /^visit website$/i,
     });
     expect(visitLink).toHaveAttribute('href', 'https://aicsportal.dev');
     expect(visitLink).toHaveAttribute('target', '_blank');
+    expect(visitLink.textContent).not.toContain('↗');
+    const hoverFill = visitLink.querySelector('[data-visit-hover-fill="true"]');
+    expect(hoverFill).toBeInTheDocument();
+    expect(hoverFill.className).toMatch(/-translate-x-full/);
+    expect(hoverFill.className).toMatch(/group-hover:translate-x-0/);
 
     // Carousel with placeholder state and working Previous / Next / dot controls
     const carousel = within(dialog).getByRole('region', {
@@ -130,7 +162,7 @@ describe('ProjectDetailModal', () => {
     await user.click(prevBtn);
     expect(dots[0]).toHaveAttribute('aria-current', 'true');
 
-    // Details body: ABOUT, KEY FEATURES, TECH STACK
+    // Details body: ABOUT, KEY FEATURES, TECH STACK with SVG logo inside every pill
     expect(within(dialog).getByText(/^about$/i)).toBeInTheDocument();
     expect(
       within(dialog).getByText(SAMPLE_PROJECT_EMPTY_SCREENSHOTS.about)
@@ -143,14 +175,18 @@ describe('ProjectDetailModal', () => {
 
     expect(within(dialog).getByText(/^tech stack$/i)).toBeInTheDocument();
     for (const tech of SAMPLE_PROJECT_EMPTY_SCREENSHOTS.techStack) {
-      expect(within(dialog).getByText(tech)).toBeInTheDocument();
+      const label = within(dialog).getByText(tech);
+      const pill = label.closest('li');
+      expect(pill).toBeInTheDocument();
+      const iconSvg = pill.querySelector(`svg[data-tech-icon="${tech}"]`);
+      expect(iconSvg).toBeInTheDocument();
     }
 
     unmount();
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('renders real screenshot images and cycles them when project.screenshots is populated', async () => {
+  it('renders real screenshot images, captions, and SVG tech logos for StudyBuddy stack and cycles slides', async () => {
     const user = userEvent.setup();
     render(
       <ProjectDetailModal
@@ -161,16 +197,28 @@ describe('ProjectDetailModal', () => {
 
     const dialog = screen.getByRole('dialog');
     expect(
-      within(dialog).getByAltText('StudyBuddy dashboard')
-    ).toHaveAttribute('src', '/screenshots/sb-1.png');
+      within(dialog).getByAltText('StudyBuddy landing page')
+    ).toHaveAttribute('src', '/StudyBuddy-preview.png');
+    expect(within(dialog).getByText('StudyBuddy Landing Page')).toBeInTheDocument();
 
     await user.click(
       within(dialog).getByRole('button', { name: /next screenshot/i })
     );
-
     expect(
-      within(dialog).getByAltText(/StudyBuddy screenshot 2/i)
-    ).toHaveAttribute('src', '/screenshots/sb-2.png');
+      within(dialog).getByAltText('StudyBuddy dashboard')
+    ).toHaveAttribute('src', '/screenshots/studybuddy-dashboard.png');
+
+    await user.click(
+      within(dialog).getByRole('button', { name: /next screenshot/i })
+    );
+    expect(
+      within(dialog).getByAltText(/StudyBuddy screenshot 3/i)
+    ).toHaveAttribute('src', '/screenshots/study-buddy-createquiz.png');
+
+    for (const tech of SAMPLE_PROJECT_WITH_SCREENSHOTS.techStack) {
+      const pill = within(dialog).getByText(tech).closest('li');
+      expect(pill.querySelector(`svg[data-tech-icon="${tech}"]`)).toBeInTheDocument();
+    }
   });
 
   it('closes on Escape key, close button click, and backdrop click, but not when clicking inside the modal panel', async () => {

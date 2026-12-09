@@ -8,9 +8,24 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
+  Code2,
   ImageIcon,
   X,
 } from 'lucide-react';
+import {
+  siGooglegemini,
+  siJavascript,
+  siMysql,
+  siNextdotjs,
+  siPhp,
+  siPostgresql,
+  siPrisma,
+  siPython,
+  siReact,
+  siTailwindcss,
+  siTypescript,
+} from 'simple-icons';
+import VisitButton from '@/components/VisitButton';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const PROJECT_ICONS = {
@@ -23,6 +38,86 @@ const PLACEHOLDER_SLOTS = [
   { id: 'workflow', label: 'Core Workflow' },
   { id: 'interface', label: 'Interface Preview' },
 ];
+
+const SIMPLE_TECH_ICONS = {
+  'Next.js': { icon: siNextdotjs, color: 'text-[var(--text-primary)]' },
+  React: { icon: siReact, color: 'text-[#0891B2] dark:text-[#61DAFB]' },
+  TypeScript: { icon: siTypescript, color: 'text-[#2563EB] dark:text-[#60A5FA]' },
+  'Tailwind CSS': {
+    icon: siTailwindcss,
+    color: 'text-[#0284C7] dark:text-[#38BDF8]',
+  },
+  PHP: { icon: siPhp, color: 'text-[#5A6096] dark:text-[#8892BF]' },
+  MySQL: { icon: siMysql, color: 'text-[#00758F] dark:text-[#38BDF8]' },
+  JavaScript: {
+    icon: siJavascript,
+    color: 'text-[#CA8A04] dark:text-[#F7DF1E]',
+  },
+  'Python OCR': {
+    icon: siPython,
+    color: 'text-[#3776AB] dark:text-[#60A5FA]',
+  },
+  'Neon PostgreSQL': {
+    icon: siPostgresql,
+    color: 'text-[#336791] dark:text-[#60A5FA]',
+  },
+  Prisma: { icon: siPrisma, color: 'text-[#2D3748] dark:text-[#E2E8F0]' },
+  'Gemini API': {
+    icon: siGooglegemini,
+    color: 'text-[#4E82EE] dark:text-[#8AB4F8]',
+  },
+};
+
+function TechStackIcon({ name }) {
+  const simpleEntry = SIMPLE_TECH_ICONS[name];
+  if (simpleEntry) {
+    return (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+        data-tech-icon={name}
+        className={`h-3.5 w-3.5 shrink-0 ${simpleEntry.color}`}
+      >
+        <path d={simpleEntry.icon.path} />
+      </svg>
+    );
+  }
+
+  if (name === 'Groq' || name === 'Groq RAG') {
+    return (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        data-tech-icon={name}
+        className="h-3.5 w-3.5 shrink-0 text-[#F55036]"
+      >
+        <path d="M17.5 12a5.5 5.5 0 1 1-1.6-3.9" />
+        <path d="M17.5 12H12.5" />
+        <path d="M17.5 12v6.5" />
+      </svg>
+    );
+  }
+
+  return (
+    <Code2
+      width={14}
+      height={14}
+      aria-hidden="true"
+      data-tech-icon={name}
+      className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+    />
+  );
+}
 
 function normalizeScreenshots(screenshots, projectTitle) {
   if (!Array.isArray(screenshots) || screenshots.length === 0) {
@@ -53,6 +148,7 @@ function normalizeScreenshots(screenshots, projectTitle) {
 export default function ProjectDetailModal({ project, onClose }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
+  const [failedSrcs, setFailedSrcs] = useState({});
   const titleId = useId();
   const closeButtonRef = useRef(null);
   const pressedInsideRef = useRef(false);
@@ -69,6 +165,7 @@ export default function ProjectDetailModal({ project, onClose }) {
   useEffect(() => {
     setCurrentSlide(0);
     setStatusMessage('');
+    setFailedSrcs({});
   }, [project?.id]);
 
   const handleClose = useCallback(() => {
@@ -135,6 +232,7 @@ export default function ProjectDetailModal({ project, onClose }) {
   };
 
   const activeImage = hasScreenshots ? normalizedScreenshots[safeIndex] : null;
+  const activeImageFailed = activeImage ? Boolean(failedSrcs[activeImage.src]) : false;
   const activePlaceholder = !hasScreenshots
     ? PLACEHOLDER_SLOTS[safeIndex]
     : null;
@@ -214,16 +312,12 @@ export default function ProjectDetailModal({ project, onClose }) {
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <a
+            <VisitButton
               href={project.visitUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onMouseEnter={playHoverTick}
-              onClick={playClickTick}
-              className="order-3 inline-flex min-h-[44px] w-full shrink-0 touch-manipulation items-center justify-center rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-all duration-200 hover:bg-[var(--btn-primary-hover)] active:scale-[0.98] sm:order-2 sm:w-auto"
+              className="order-3 min-h-[44px] w-full shrink-0 px-4 py-2 sm:order-2 sm:w-auto"
             >
-              Visit Website ↗
-            </a>
+              Visit Website
+            </VisitButton>
           </div>
         </header>
 
@@ -243,25 +337,53 @@ export default function ProjectDetailModal({ project, onClose }) {
                 aria-label={`${safeIndex + 1} of ${slideCount}`}
                 className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-frame)] bg-[var(--surface)]"
               >
-                {hasScreenshots && activeImage ? (
+                {hasScreenshots && activeImage && !activeImageFailed ? (
                   <>
                     <Image
                       src={activeImage.src}
                       alt={activeImage.alt}
                       fill
                       sizes="(max-width: 768px) 92vw, 720px"
+                      onError={() =>
+                        setFailedSrcs((prev) => ({
+                          ...prev,
+                          [activeImage.src]: true,
+                        }))
+                      }
                       className="object-cover object-top"
                     />
                     {activeImage.caption && (
-                      <div className="absolute inset-x-0 bottom-0 bg-black/65 px-4 py-2 font-mono text-[11px] text-white backdrop-blur-xs">
+                      <div className="absolute inset-x-0 bottom-0 bg-black/70 px-4 py-2 font-mono text-[11px] text-white backdrop-blur-xs">
                         {activeImage.caption}
                       </div>
                     )}
                   </>
+                ) : hasScreenshots && activeImage && activeImageFailed ? (
+                  <div className="flex h-full w-full flex-col items-center justify-center px-14 py-3 text-center sm:px-16">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-muted)] sm:h-11 sm:w-11">
+                      <ImageIcon
+                        className="h-4 w-4 sm:h-5 sm:w-5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[var(--text-muted)] sm:mt-3">
+                      {String(safeIndex + 1).padStart(2, '0')} /{' '}
+                      {String(slideCount).padStart(2, '0')}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-[var(--text-primary)] sm:mt-1.5">
+                      {activeImage.caption || activeImage.alt}
+                    </p>
+                    <p className="mt-1 max-w-sm font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
+                      Screenshot pending at public{activeImage.src}
+                    </p>
+                  </div>
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center px-14 py-3 text-center sm:px-16">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-muted)] sm:h-11 sm:w-11">
-                      <ImageIcon className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                      <ImageIcon
+                        className="h-4 w-4 sm:h-5 sm:w-5"
+                        aria-hidden="true"
+                      />
                     </div>
                     <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[var(--text-muted)] sm:mt-3">
                       {String(safeIndex + 1).padStart(2, '0')} /{' '}
@@ -377,9 +499,10 @@ export default function ProjectDetailModal({ project, onClose }) {
                   {techStack.map((tech) => (
                     <li
                       key={tech}
-                      className="inline-flex items-center rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
                     >
-                      {tech}
+                      <TechStackIcon name={tech} />
+                      <span>{tech}</span>
                     </li>
                   ))}
                 </ul>

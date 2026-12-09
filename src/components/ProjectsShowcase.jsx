@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { BookOpen, Building2 } from 'lucide-react';
 import ProjectDetailModal from '@/components/ProjectDetailModal';
-import SoundLink from '@/components/SoundLink';
+import VisitButton from '@/components/VisitButton';
 import { usePreferences } from '@/context/PreferencesContext';
 
 const PROJECT_ICONS = {
@@ -34,8 +34,18 @@ export default function ProjectsShowcase({ projects = [] }) {
           return (
             <article
               key={project.id}
+              tabIndex={0}
               onMouseEnter={playHoverTick}
               onClick={() => handleOpenModal(project)}
+              onKeyDown={(event) => {
+                if (
+                  event.target === event.currentTarget &&
+                  (event.key === 'Enter' || event.key === ' ')
+                ) {
+                  event.preventDefault();
+                  handleOpenModal(project);
+                }
+              }}
               style={{ cursor: 'var(--cursor-pointer)' }}
               className="card-interactive cursor-pointer rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-deck)] p-6 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:p-8"
             >
@@ -82,29 +92,14 @@ export default function ProjectsShowcase({ projects = [] }) {
                     {project.longDescription}
                   </p>
 
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <SoundLink
+                  <div className="mt-5">
+                    <VisitButton
                       href={project.visitUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       onClick={(event) => event.stopPropagation()}
-                      className="inline-flex min-h-[42px] items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 py-2 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-all duration-200 hover:bg-[var(--btn-primary-hover)] active:scale-[0.98]"
+                      className="min-h-[42px] px-4 py-2"
                     >
-                      Visit Website ↗
-                    </SoundLink>
-
-                    <button
-                      type="button"
-                      onMouseEnter={playHoverTick}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        handleOpenModal(project);
-                      }}
-                      aria-label={`View ${project.title} details`}
-                      className="inline-flex min-h-[42px] items-center rounded-lg border border-[var(--border-frame)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs text-[var(--text-muted)] transition-colors duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
-                    >
-                      View details
-                    </button>
+                      Visit Website
+                    </VisitButton>
                   </div>
                 </div>
               </div>

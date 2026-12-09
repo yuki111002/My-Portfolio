@@ -24,7 +24,7 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
   });
-  it('uses the elevated #121215 dark canvas and layered #f4f4f6 light canvas tokens', () => {
+  it('uses the elevated #121215 dark canvas, layered #f4f4f6 light canvas, and minimalist thin-line pill scrollbar tokens', () => {
     const css = fs.readFileSync(
       path.resolve(process.cwd(), 'src/app/globals.css'),
       'utf8'
@@ -33,6 +33,10 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('--canvas: #f4f4f6');
     expect(css).toContain('--card: #ffffff');
     expect(css).not.toContain('--canvas: #080808');
+    expect(css).toContain('::-webkit-scrollbar');
+    expect(css).toContain('::-webkit-scrollbar-button');
+    expect(css).toContain('::-webkit-scrollbar-track');
+    expect(css).toContain('::-webkit-scrollbar-thumb');
   });
 
   it('renders minimal 100dvh landing hero with 3-column metadata bar, full-bleed B&W mosaic portrait, signature behind profile, and Tagline + Subtext intro', () => {

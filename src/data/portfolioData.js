@@ -53,8 +53,33 @@ export const PROJECTS = [
       'Gemini API',
       'Groq RAG',
     ],
-    // Drop screenshot paths (e.g. '/screenshots/aics-1.png') or { src, alt, caption } objects here
-    screenshots: [],
+    screenshots: [
+      {
+        src: '/AICS-preview.jpg',
+        alt: 'AICS Portal landing page',
+        caption: 'AICS Portal Landing Page',
+      },
+      {
+        src: '/screenshots/aics-user-dashboard.jpg',
+        alt: 'AICS Portal applicant overview dashboard',
+        caption: 'Applicant Overview Dashboard',
+      },
+      {
+        src: '/screenshots/aics-user-gis.jpg',
+        alt: 'AICS Portal General Intake Sheet and request submission',
+        caption: 'General Intake Sheet & Request Submission',
+      },
+      {
+        src: '/screenshots/aics-admin-dashboard.jpg',
+        alt: 'PSWDO personnel overview and analytics dashboard',
+        caption: 'PSWDO Personnel Overview & Analytics',
+      },
+      {
+        src: '/screenshots/aics-admin-map.jpg',
+        alt: 'Antique assistance heatmap analytics',
+        caption: 'Antique Assistance Heatmap Analytics',
+      },
+    ],
   },
   {
     id: 'studybuddy',
@@ -87,8 +112,23 @@ export const PROJECTS = [
       'Gemini API',
       'Groq',
     ],
-    // Drop screenshot paths (e.g. '/screenshots/studybuddy-1.png') or { src, alt, caption } objects here
-    screenshots: [],
+    screenshots: [
+      {
+        src: '/StudyBuddy-preview.png',
+        alt: 'StudyBuddy landing page',
+        caption: 'StudyBuddy Landing Page',
+      },
+      {
+        src: '/screenshots/studybuddy-dashboard.png',
+        alt: 'StudyBuddy dashboard with decks and attempts',
+        caption: 'Study Dashboard with Decks & Attempts',
+      },
+      {
+        src: '/screenshots/study-buddy-createquiz.png',
+        alt: 'StudyBuddy create a new quiz form',
+        caption: 'Create a New Quiz Form',
+      },
+    ],
   },
 ];
 

@@ -32,7 +32,7 @@ describe('Dedicated /projects showcase page', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders only the 2 active project showcase cards (AICS Portal and StudyBuddy) and omits removed projects', () => {
+  it('renders only the 2 active project showcase cards with arrow-free sliding Visit Website buttons and omits removed projects', () => {
     render(<ProjectsPage />);
 
     const cards = screen.getAllByRole('article');
@@ -53,8 +53,13 @@ describe('Dedicated /projects showcase page', () => {
         expect(within(card).getByText(badge)).toBeInTheDocument();
       }
 
-      const cta = within(card).getByRole('link', { name: /visit website ↗/i });
+      const cta = within(card).getByRole('link', { name: /^visit website$/i });
       expect(cta).toHaveAttribute('href', project.visitUrl);
+      expect(cta.textContent).not.toContain('↗');
+      const hoverFill = cta.querySelector('[data-visit-hover-fill="true"]');
+      expect(hoverFill).toBeInTheDocument();
+      expect(hoverFill.className).toMatch(/-translate-x-full/);
+      expect(hoverFill.className).toMatch(/group-hover:translate-x-0/);
 
       expect(within(card).getByText('BUILT WITH')).toBeInTheDocument();
       expect(
@@ -71,7 +76,7 @@ describe('Dedicated /projects showcase page', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('opens ProjectDetailModal when clicking a project card and does not open when clicking Visit Website ↗ directly', async () => {
+  it('opens ProjectDetailModal when clicking a project card and does not open when clicking Visit Website directly', async () => {
     const user = userEvent.setup();
     render(
       <PreferencesProvider>
@@ -82,10 +87,10 @@ describe('Dedicated /projects showcase page', () => {
     const cards = screen.getAllByRole('article');
     const studyBuddyCard = cards[1];
     const visitLink = within(studyBuddyCard).getByRole('link', {
-      name: /visit website ↗/i,
+      name: /^visit website$/i,
     });
 
-    // Clicking Visit Website ↗ must NOT open the modal
+    // Clicking Visit Website must NOT open the modal
     visitLink.addEventListener('click', (e) => e.preventDefault());
     await user.click(visitLink);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -100,7 +105,7 @@ describe('Dedicated /projects showcase page', () => {
       '/StudyBuddy-logo.jpg'
     );
     expect(
-      within(dialog).getByRole('link', { name: /visit website ↗/i })
+      within(dialog).getByRole('link', { name: /^visit website$/i })
     ).toHaveAttribute('href', 'https://studybuddy-ph.vercel.app/');
     expect(
       within(dialog).getByRole('button', { name: /previous screenshot/i })
@@ -128,7 +133,7 @@ describe('Dedicated /projects showcase page', () => {
     );
 
     const backLink = screen.getByRole('link', { name: /← back/i });
-    const visitLinks = screen.getAllByRole('link', { name: /visit website ↗/i });
+    const visitLinks = screen.getAllByRole('link', { name: /^visit website$/i });
 
     for (const link of [backLink, visitLinks[0]]) {
       playSoundMock.mockClear();
