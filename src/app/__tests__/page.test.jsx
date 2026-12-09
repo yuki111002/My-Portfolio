@@ -39,7 +39,7 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('::-webkit-scrollbar-thumb');
   });
 
-  it('renders minimal 100dvh landing hero with 3-column metadata bar, full-bleed B&W mosaic portrait, signature behind profile, and Tagline + Subtext intro', () => {
+  it('renders minimal 100dvh landing hero with 2-column metadata bar (no Currently), full-bleed B&W mosaic portrait, signature behind profile, and natural em-dash-free bio', () => {
     const { container } = render(
       <PreferencesProvider>
         <HomePage />
@@ -54,9 +54,14 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(heading.className).toMatch(/font-pixel/);
 
     const hero = screen.getByRole('banner');
-    expect(within(hero).getByText(/^currently$/i)).toBeInTheDocument();
+    expect(within(hero).queryByText(/^currently$/i)).not.toBeInTheDocument();
+    expect(within(hero).queryByText(/AI-First Builder/i)).not.toBeInTheDocument();
     expect(within(hero).getByText(/^based in$/i)).toBeInTheDocument();
     expect(within(hero).getByText(/^focus$/i)).toBeInTheDocument();
+    expect(within(hero).getAllByText('Antique, PH').length).toBeGreaterThan(0);
+    expect(
+      within(hero).getAllByText('Full-Stack Web Developer').length
+    ).toBeGreaterThan(0);
 
     const canvas = container.querySelector(
       'canvas[data-portrait-src="/profile.jpg"]'
@@ -74,8 +79,9 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       'IT student practicing AI-driven web development.'
     );
     expect(hero.textContent).toContain(
-      'I orchestrate generative AI and modern web stacks to bridge the gap between ideas and deployment—turning everyday bottlenecks into practical tools people actually use.'
+      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
     );
+    expect(hero.textContent).not.toContain('—');
     expect(hero.textContent).not.toMatch(/junior developer/i);
 
     expect(
@@ -121,6 +127,13 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       expect(within(expList).getByText(exp.organization)).toBeInTheDocument();
     }
 
+    expect(
+      within(expList).getByText('Full-Stack & AI Developer')
+    ).toBeInTheDocument();
+    expect(
+      within(expList).queryByText(/AI-First Software Builder/i)
+    ).not.toBeInTheDocument();
+    expect(expList.textContent).not.toContain('—');
     expect(within(expList).getByText('2023–2027')).toBeInTheDocument();
     expect(
       within(expSection).getByRole('link', { name: /view all/i })

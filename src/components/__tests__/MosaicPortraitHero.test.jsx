@@ -39,31 +39,34 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     vi.restoreAllMocks();
   });
 
-  it('renders clean 3-column metadata top bar without small top signature, top theme toggle, or Explore the work button', () => {
+  it('renders clean 2-column metadata top bar (Based in and Focus only) without Currently, small top signature, top theme toggle, or Explore the work button', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
       </PreferencesProvider>
     );
 
-    expect(screen.getByText(/^currently$/i)).toBeInTheDocument();
+    expect(screen.queryByText(/^currently$/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI-First Builder/i)).not.toBeInTheDocument();
     expect(screen.getByText(/^based in$/i)).toBeInTheDocument();
     expect(screen.getByText(/^focus$/i)).toBeInTheDocument();
 
-    // Desktop 3-column metadata grid stays anchored at sm+
+    // Desktop 2-column metadata grid stays anchored at sm+
     const desktopMeta = container.querySelector('dl');
     expect(desktopMeta.className).toMatch(/hidden/);
     expect(desktopMeta.className).toMatch(/sm:grid/);
+    expect(desktopMeta.className).toMatch(/sm:grid-cols-2/);
 
-    // Mobile-only seamless edge-to-edge marquee shows every detail without truncation ("...")
+    // Mobile-only seamless edge-to-edge marquee shows only Based in and Focus without truncation
     const mobileMarquee = container.querySelector('[data-mobile-marquee="true"]');
     expect(mobileMarquee).toBeInTheDocument();
     expect(mobileMarquee.className).toMatch(/sm:hidden/);
     const trackCopies = mobileMarquee.querySelectorAll('[data-marquee-copy="true"]');
     expect(trackCopies).toHaveLength(2);
-    expect(trackCopies[0].textContent).toContain('AI-First Builder');
+    expect(trackCopies[0].textContent).not.toContain('AI-First Builder');
+    expect(trackCopies[0].textContent).not.toContain('Currently');
     expect(trackCopies[0].textContent).toContain('Antique, PH');
-    expect(trackCopies[0].textContent).toContain('Full-Stack & GenAI');
+    expect(trackCopies[0].textContent).toContain('Full-Stack Web Developer');
     expect(trackCopies[0].querySelector('.truncate')).toBeNull();
 
     // Only the single oversized signature behind the portrait remains
@@ -113,8 +116,9 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
       'IT student practicing AI-driven web development.'
     );
     expect(hero.textContent).toContain(
-      'I orchestrate generative AI and modern web stacks to bridge the gap between ideas and deployment—turning everyday bottlenecks into practical tools people actually use.'
+      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
     );
+    expect(hero.textContent).not.toContain('—');
     expect(hero.textContent).not.toMatch(/junior developer/i);
 
     // Mobile intro wrapper has frosted canvas scrim for legibility over white shirt tiles, while keeping sm+ desktop open

@@ -1,6 +1,11 @@
 export const PROFILE = {
   name: 'Nathaniel Yu',
   role: 'Full-Stack & Generative AI Engineer',
+  basedIn: 'Antique, PH',
+  focus: 'Full-Stack Web Developer',
+  heroLead: 'IT student practicing AI-driven web development.',
+  heroSubcopy:
+    'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.',
   portrait: '/profile.jpg',
   portraitAlt: 'Portrait of Nathaniel Yu',
   allProjectsUrl: '/projects',
@@ -60,22 +65,22 @@ export const PROJECTS = [
         caption: 'AICS Portal Landing Page',
       },
       {
-        src: '/screenshots/aics-user-dashboard.jpg',
+        src: '/aics-user-dashboard.jpg',
         alt: 'AICS Portal applicant overview dashboard',
         caption: 'Applicant Overview Dashboard',
       },
       {
-        src: '/screenshots/aics-user-gis.jpg',
+        src: '/aics-user-gis.jpg',
         alt: 'AICS Portal General Intake Sheet and request submission',
         caption: 'General Intake Sheet & Request Submission',
       },
       {
-        src: '/screenshots/aics-admin-dashboard.jpg',
+        src: '/aics-admin-dashboard.jpg',
         alt: 'PSWDO personnel overview and analytics dashboard',
         caption: 'PSWDO Personnel Overview & Analytics',
       },
       {
-        src: '/screenshots/aics-admin-map.jpg',
+        src: '/aics-admin-map.jpg',
         alt: 'Antique assistance heatmap analytics',
         caption: 'Antique Assistance Heatmap Analytics',
       },
@@ -119,12 +124,12 @@ export const PROJECTS = [
         caption: 'StudyBuddy Landing Page',
       },
       {
-        src: '/screenshots/studybuddy-dashboard.png',
+        src: '/studybuddy-dashboard.png',
         alt: 'StudyBuddy dashboard with decks and attempts',
         caption: 'Study Dashboard with Decks & Attempts',
       },
       {
-        src: '/screenshots/study-buddy-createquiz.png',
+        src: '/study-buddy-createquiz.png',
         alt: 'StudyBuddy create a new quiz form',
         caption: 'Create a New Quiz Form',
       },
@@ -140,22 +145,22 @@ export const EXPERIENCES = [
   },
   {
     year: '2026',
-    title: 'IBM Philippines — Industry Visit & Seminar',
+    title: 'IBM Philippines - Industry Visit & Seminar',
     organization: 'Eastwood City, Quezon City',
   },
   {
     year: '2026',
-    title: 'Concentrix — Industry Visit & Seminar',
+    title: 'Concentrix - Industry Visit & Seminar',
     organization: 'Bonifacio Global City (BGC)',
   },
   {
     year: '2026',
-    title: 'AI-First Software Builder',
+    title: 'Full-Stack & AI Developer',
     organization: 'Independent · Web & Mobile Systems',
   },
   {
     year: '2023–2027',
-    title: "BS in Information Technology — Dean's Lister",
+    title: "BS in Information Technology - Dean's Lister",
     organization: "St. Anthony's College · San Jose, Antique",
   },
 ];

@@ -8,9 +8,8 @@ import { PROFILE } from '@/data/portfolioData';
 import { SIGNATURE_PATH } from '@/data/signaturePath';
 
 const HEADER_METADATA = [
-  { label: 'Currently', value: 'AI-First Builder' },
-  { label: 'Based in', value: 'Antique, PH' },
-  { label: 'Focus', value: 'Full-Stack & GenAI' },
+  { label: 'Based in', value: PROFILE.basedIn },
+  { label: 'Focus', value: PROFILE.focus },
 ];
 
 const POINTER_RADIUS = 105;
@@ -664,8 +663,8 @@ export default function MosaicPortraitHero() {
             </div>
           </div>
 
-          {/* Desktop (sm+): untouched 3-column architectural metadata grid */}
-          <dl className="hidden sm:mx-auto sm:grid sm:max-w-2xl sm:grid-cols-3 sm:gap-8">
+          {/* Desktop (sm+): clean 2-column architectural metadata grid */}
+          <dl className="hidden sm:mx-auto sm:grid sm:max-w-md sm:grid-cols-2 sm:gap-12">
             {HEADER_METADATA.map((entry) => (
               <div key={entry.label} className="min-w-0">
                 <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
@@ -690,12 +689,10 @@ export default function MosaicPortraitHero() {
               className="rounded-xl border border-[var(--border-hairline)]/80 bg-[var(--canvas)]/85 px-3.5 py-3 shadow-sm backdrop-blur-md sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
             >
               <p className="text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
-                IT student practicing AI-driven web development.
+                {PROFILE.heroLead}
               </p>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm sm:text-[var(--text-muted)]">
-                I orchestrate generative AI and modern web stacks to bridge the
-                gap between ideas and deployment—turning everyday bottlenecks
-                into practical tools people actually use.
+                {PROFILE.heroSubcopy}
               </p>
             </div>
 

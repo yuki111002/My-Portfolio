@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   PROFILE,
   NAV_SECTIONS,
@@ -10,10 +12,21 @@ import {
 } from '@/data/portfolioData';
 
 describe('portfolioData single source of truth', () => {
-  it('exports Nathaniel Yu profile with /profile.jpg, real social links, and internal /projects route', () => {
+  it('exports Nathaniel Yu profile with /profile.jpg, real social links, 2-column hero metadata, user-friendly bio, and internal /projects route', () => {
     expect(PROFILE).toBeDefined();
     expect(PROFILE.name).toBe('Nathaniel Yu');
     expect(PROFILE.portrait).toBe('/profile.jpg');
+    expect(PROFILE.basedIn).toBe('Antique, PH');
+    expect(PROFILE.focus).toBe('Full-Stack Web Developer');
+    expect(PROFILE.currently).toBeUndefined();
+    expect(PROFILE.heroLead).toBe(
+      'IT student practicing AI-driven web development.'
+    );
+    expect(PROFILE.heroSubcopy).toBe(
+      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
+    );
+    expect(PROFILE.heroLead).not.toContain('—');
+    expect(PROFILE.heroSubcopy).not.toContain('—');
     expect(PROFILE.links).toEqual([
       { label: 'github', url: 'https://github.com/yuki111002' },
       {
@@ -73,24 +86,30 @@ describe('portfolioData single source of truth', () => {
 
     expect(PROJECTS[0].screenshots.map((s) => s.src)).toEqual([
       '/AICS-preview.jpg',
-      '/screenshots/aics-user-dashboard.jpg',
-      '/screenshots/aics-user-gis.jpg',
-      '/screenshots/aics-admin-dashboard.jpg',
-      '/screenshots/aics-admin-map.jpg',
+      '/aics-user-dashboard.jpg',
+      '/aics-user-gis.jpg',
+      '/aics-admin-dashboard.jpg',
+      '/aics-admin-map.jpg',
     ]);
     for (const shot of PROJECTS[0].screenshots) {
       expect(shot.alt.length).toBeGreaterThan(5);
       expect(shot.caption.length).toBeGreaterThan(5);
+      expect(
+        fs.existsSync(path.join(process.cwd(), 'public', shot.src))
+      ).toBe(true);
     }
 
     expect(PROJECTS[1].screenshots.map((s) => s.src)).toEqual([
       '/StudyBuddy-preview.png',
-      '/screenshots/studybuddy-dashboard.png',
-      '/screenshots/study-buddy-createquiz.png',
+      '/studybuddy-dashboard.png',
+      '/study-buddy-createquiz.png',
     ]);
     for (const shot of PROJECTS[1].screenshots) {
       expect(shot.alt.length).toBeGreaterThan(5);
       expect(shot.caption.length).toBeGreaterThan(5);
+      expect(
+        fs.existsSync(path.join(process.cwd(), 'public', shot.src))
+      ).toBe(true);
     }
 
     for (const project of PROJECTS) {
@@ -109,7 +128,7 @@ describe('portfolioData single source of truth', () => {
     }
   });
 
-  it('exports updated EXPERIENCES with Programmer, IBM Philippines, Concentrix, and BS IT Dean’s Lister (2023–2027)', () => {
+  it('exports updated EXPERIENCES with Full-Stack & AI Developer and no em dashes', () => {
     expect(Array.isArray(EXPERIENCES)).toBe(true);
     expect(EXPERIENCES).toHaveLength(5);
 
@@ -120,24 +139,30 @@ describe('portfolioData single source of truth', () => {
     });
     expect(EXPERIENCES[1]).toEqual({
       year: '2026',
-      title: 'IBM Philippines — Industry Visit & Seminar',
+      title: 'IBM Philippines - Industry Visit & Seminar',
       organization: 'Eastwood City, Quezon City',
     });
     expect(EXPERIENCES[2]).toEqual({
       year: '2026',
-      title: 'Concentrix — Industry Visit & Seminar',
+      title: 'Concentrix - Industry Visit & Seminar',
       organization: 'Bonifacio Global City (BGC)',
     });
     expect(EXPERIENCES[3]).toEqual({
       year: '2026',
-      title: 'AI-First Software Builder',
+      title: 'Full-Stack & AI Developer',
       organization: 'Independent · Web & Mobile Systems',
     });
     expect(EXPERIENCES[4]).toEqual({
       year: '2023–2027',
-      title: "BS in Information Technology — Dean's Lister",
+      title: "BS in Information Technology - Dean's Lister",
       organization: "St. Anthony's College · San Jose, Antique",
     });
+
+    for (const exp of EXPERIENCES) {
+      expect(exp.title).not.toContain('—');
+      expect(exp.organization).not.toContain('—');
+      expect(exp.title).not.toMatch(/AI-First Software Builder/i);
+    }
   });
 
   it('exports only the real IBM SkillsBuild certificate in BADGES_AND_CERTIFICATIONS and verified STACK_CATEGORIES', () => {
