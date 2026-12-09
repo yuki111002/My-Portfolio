@@ -73,7 +73,7 @@ export function PreferencesProvider({ children }) {
     }
   }, []);
 
-  // Eagerly decode buffers on mount & unlock @soundcn AudioContext on capture-phase document gestures (active even during the 3.5s loader)
+  // Unlock & warm @soundcn AudioContext strictly inside the first trusted document gesture (active even during the 3.5s loader)
   useEffect(() => {
     if (!hasWebAudio() || typeof document === 'undefined') return;
 
@@ -96,16 +96,11 @@ export function PreferencesProvider({ children }) {
       });
     };
 
-    // Pre-decode sound buffers immediately on mount (works even while AudioContext is suspended)
-    handleUnlockGesture();
-
-    if (!detached) {
-      for (const evt of events) {
-        document.addEventListener(evt, handleUnlockGesture, {
-          capture: true,
-          passive: true,
-        });
-      }
+    for (const evt of events) {
+      document.addEventListener(evt, handleUnlockGesture, {
+        capture: true,
+        passive: true,
+      });
     }
 
     return () => {
@@ -142,8 +137,9 @@ export function PreferencesProvider({ children }) {
 
     try {
       playSound(tick001Sound.dataUri, {
-        volume: 0.22,
+        volume: 0.32,
         playbackRate: 1.06,
+        requireUnlocked: true,
       })?.catch?.(() => {});
     } catch {
       // Safe fallback when Web Audio is unavailable

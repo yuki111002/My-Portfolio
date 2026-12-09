@@ -7,7 +7,7 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
     vi.resetModules();
   });
 
-  function createFakeAudioContext() {
+  function createFakeAudioContext(initialState = 'suspended') {
     const startMock = vi.fn();
     const connectMock = vi.fn();
     const gainConnectMock = vi.fn();
@@ -18,7 +18,11 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
       await Promise.resolve();
       return { duration: 0.05 };
     });
-    const createBufferMock = vi.fn(() => ({ length: 1 }));
+    const createBufferMock = vi.fn((channels, length, sampleRate) => ({
+      numberOfChannels: channels,
+      length,
+      sampleRate,
+    }));
     const createBufferSourceMock = vi.fn(() => ({
       buffer: null,
       playbackRate: { value: 1 },
@@ -33,7 +37,8 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
     }));
 
     const fakeCtx = {
-      state: 'suspended',
+      state: initialState,
+      sampleRate: 44100,
       destination: {},
       resume: resumeMock,
       decodeAudioData: decodeAudioDataMock,
@@ -42,11 +47,13 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
       createGain: createGainMock,
     };
 
-    window.AudioContext = vi.fn(function () {
+    const AudioContextCtor = vi.fn(function () {
       return fakeCtx;
     });
+    window.AudioContext = AudioContextCtor;
 
     return {
+      AudioContextCtor,
       fakeCtx,
       startMock,
       resumeMock,
@@ -56,7 +63,7 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
     };
   }
 
-  it('warmUpSoundEngine initializes internal AudioContext, resumes when suspended, plays silent 1-sample warm-up, and pre-decodes both sound assets into cache', async () => {
+  it('warmUpSoundEngine initializes internal AudioContext, resumes when suspended, plays a 250ms silent hardware wake buffer, and pre-decodes both sound assets into cache', async () => {
     const {
       startMock,
       resumeMock,
@@ -71,11 +78,40 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
       impactMetalMedium000Sound,
     ]);
 
-    expect(createBufferMock).toHaveBeenCalledWith(1, 1, 22050);
+    // 250ms silent buffer at 44100Hz = 11025 frames to wake OS audio hardware before click fires
+    expect(createBufferMock).toHaveBeenCalledWith(1, 11025, 44100);
     expect(startMock).toHaveBeenCalledWith(0);
     expect(resumeMock).toHaveBeenCalledTimes(1);
     expect(decodeAudioDataMock).toHaveBeenCalledTimes(2);
     expect(unlocked).toBe(true);
+  });
+
+  it('does NOT create a blocked AudioContext when playSound is called with requireUnlocked: true before a user gesture, and plays immediately once warmed up', async () => {
+    const { AudioContextCtor, startMock } = createFakeAudioContext('running');
+
+    const { playSound, warmUpSoundEngine } = await import('@/lib/sound-engine');
+
+    // Hover before any user gesture must not instantiate AudioContext
+    const preGestureResult = await playSound(tick001Sound.dataUri, {
+      volume: 0.32,
+      requireUnlocked: true,
+    });
+    expect(preGestureResult).toBeNull();
+    expect(AudioContextCtor).not.toHaveBeenCalled();
+
+    // First trusted gesture warms up & creates AudioContext
+    await warmUpSoundEngine([tick001Sound, impactMetalMedium000Sound]);
+    expect(AudioContextCtor).toHaveBeenCalledTimes(1);
+
+    startMock.mockClear();
+
+    // Hover immediately after gesture plays cleanly
+    const postGestureResult = await playSound(tick001Sound.dataUri, {
+      volume: 0.32,
+      requireUnlocked: true,
+    });
+    expect(postGestureResult).not.toBeNull();
+    expect(startMock).toHaveBeenCalledWith(0);
   });
 
   it('playSound awaits resume and cold-cache decoding before starting AudioBufferSourceNode so the very first playback is never dropped', async () => {
@@ -92,7 +128,7 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
     expect(handle).toEqual(expect.objectContaining({ stop: expect.any(Function) }));
 
     // Second playSound call uses cached buffer without re-decoding
-    await playSound(tick001Sound.dataUri, { volume: 0.22 });
+    await playSound(tick001Sound.dataUri, { volume: 0.32 });
     expect(decodeAudioDataMock).toHaveBeenCalledTimes(1);
     expect(startMock).toHaveBeenCalledTimes(2);
   });
@@ -104,7 +140,6 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
       capturedGain = { gain: { value: 1 }, connect: vi.fn() };
       return capturedGain;
     });
-    // Callback-only decodeAudioData returning undefined (legacy WebKit behavior)
     fakeCtx.decodeAudioData = vi.fn((_buf, onSuccess) => {
       onSuccess({ duration: 0.05 });
     });

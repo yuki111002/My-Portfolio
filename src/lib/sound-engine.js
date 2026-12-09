@@ -1,6 +1,7 @@
 let audioContext = null;
 const bufferCache = new Map();
 const inFlightDecodes = new Map();
+const rawBytesCache = new Map();
 
 function resolveDataUri(assetOrUri) {
   if (typeof assetOrUri === "string") return assetOrUri;
@@ -8,6 +9,20 @@ function resolveDataUri(assetOrUri) {
     return assetOrUri.dataUri;
   }
   return null;
+}
+
+function getRawBytes(dataUri) {
+  let bytes = rawBytesCache.get(dataUri);
+  if (!bytes) {
+    const base64 = dataUri.split(",")[1];
+    const binaryString = atob(base64);
+    bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
+    rawBytesCache.set(dataUri, bytes);
+  }
+  return bytes.buffer.slice(0);
 }
 
 export function getAudioContext() {
@@ -46,14 +61,7 @@ export async function decodeAudioData(assetOrUri) {
 
   const decodePromise = (async () => {
     const ctx = getAudioContext();
-    const base64 = dataUri.split(",")[1];
-    const binaryString = atob(base64);
-    const bytes = new Uint8Array(binaryString.length);
-    for (let i = 0; i < binaryString.length; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
-
-    const audioBuffer = await decodeBufferCompat(ctx, bytes.buffer.slice(0));
+    const audioBuffer = await decodeBufferCompat(ctx, getRawBytes(dataUri));
     bufferCache.set(dataUri, audioBuffer);
     return audioBuffer;
   })();
@@ -72,7 +80,9 @@ function warmSilentBuffer(ctx) {
       typeof ctx?.createBuffer === "function" &&
       typeof ctx?.createBufferSource === "function"
     ) {
-      const silentBuffer = ctx.createBuffer(1, 1, 22050);
+      const sampleRate = ctx.sampleRate || 22050;
+      const frameCount = Math.max(1, Math.round(sampleRate * 0.25));
+      const silentBuffer = ctx.createBuffer(1, frameCount, sampleRate);
       const source = ctx.createBufferSource();
       source.buffer = silentBuffer;
       source.connect(ctx.destination);
@@ -111,9 +121,19 @@ export async function warmUpSoundEngine(assets = []) {
 export const unlockAudio = warmUpSoundEngine;
 
 export async function playSound(assetOrUri, options = {}) {
-  const { volume = 1, playbackRate = 1, onEnd } = options;
+  const {
+    volume = 1,
+    playbackRate = 1,
+    onEnd,
+    requireUnlocked = false,
+  } = options;
   const dataUri = resolveDataUri(assetOrUri);
   if (!dataUri) return null;
+
+  // Never create an autoplay-blocked AudioContext on pre-gesture hover events
+  if (requireUnlocked && (!audioContext || audioContext.state !== "running")) {
+    return null;
+  }
 
   const ctx = getAudioContext();
   const bufferPromise = decodeAudioData(dataUri);
