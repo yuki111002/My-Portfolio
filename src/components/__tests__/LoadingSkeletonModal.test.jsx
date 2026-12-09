@@ -2,12 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
-import LoadingSkeletonModal, {
-  InitialLoadingOverlay,
-} from '@/components/LoadingSkeletonModal';
 
-describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s intro loader', () => {
+describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s refresh-aware intro loader', () => {
   beforeEach(() => {
+    vi.resetModules();
     window.sessionStorage?.clear();
   });
 
@@ -42,7 +40,10 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s intro loa
     expect(css).toContain('--cursor-pointer');
   });
 
-  it('renders a clean centered Geist Pixel "loading portfolio" indicator with center dot, signature mark, and minimalist progress bar', () => {
+  it('renders a clean centered Geist Pixel "loading portfolio" indicator with center dot, signature mark, and minimalist progress bar', async () => {
+    const { default: LoadingSkeletonModal } = await import(
+      '@/components/LoadingSkeletonModal'
+    );
     const { container } = render(<LoadingSkeletonModal progress={42} />);
     const overlay = screen.getByRole('status', { name: /loading portfolio/i });
     expect(overlay).toBeInTheDocument();
@@ -69,61 +70,68 @@ describe('NY favicon, Geist Pixel titles, theme-aware cursor, and 3.5s intro loa
     expect(container.querySelector('.animate-pulse')).toBeNull();
   });
 
-  it('holds the initial loading screen across 3500ms (still visible at 2500ms and 3200ms), exits smoothly after 400ms, and persists portfolio_intro_seen in sessionStorage', () => {
+  it('runs the 3500ms loader on fresh load, skips on SPA re-mount, and runs again after module reset (browser refresh) without using sessionStorage', async () => {
     vi.useFakeTimers();
-    const { container } = render(<InitialLoadingOverlay />);
+
+    // Even if stale sessionStorage key exists, in-memory flag must govern refresh behavior
+    window.sessionStorage.setItem('portfolio_intro_seen', 'true');
+
+    const firstLoadModule = await import('@/components/LoadingSkeletonModal');
+    const FirstOverlay = firstLoadModule.InitialLoadingOverlay;
+
+    const { container, unmount } = render(<FirstOverlay />);
 
     expect(
       screen.getByRole('status', { name: /loading portfolio/i })
     ).toBeInTheDocument();
 
-    // Still active at 2500ms
+    // Still visible at 2500ms and 3200ms
     act(() => {
       vi.advanceTimersByTime(2500);
     });
     expect(
-      screen.getByRole('status', { name: /loading portfolio/i })
-    ).toBeInTheDocument();
-    expect(
       container.querySelector('[data-preloader-phase="expand"]')
     ).toBeInTheDocument();
 
-    // Still active at 3200ms
     act(() => {
       vi.advanceTimersByTime(700);
     });
     expect(
-      screen.getByRole('status', { name: /loading portfolio/i })
-    ).toBeInTheDocument();
-    expect(
       container.querySelector('[data-preloader-phase="expand"]')
     ).toBeInTheDocument();
 
-    // Transitions to settle right at 3500ms and marks sessionStorage
+    // Completes at 3500ms and exits after 400ms
     act(() => {
       vi.advanceTimersByTime(300);
     });
     expect(
       container.querySelector('[data-preloader-phase="settle"]')
     ).toBeInTheDocument();
-    expect(window.sessionStorage.getItem('portfolio_intro_seen')).toBe('true');
 
-    // Completes 400ms fade/slide-up exit transition and reveals portfolio cleanly
     act(() => {
       vi.advanceTimersByTime(400);
     });
     expect(
       screen.queryByRole('status', { name: /loading portfolio/i })
     ).not.toBeInTheDocument();
-  });
+    unmount();
 
-  it('skips the 3.5-second intro immediately on subsequent in-session visits when portfolio_intro_seen is set', () => {
-    window.sessionStorage.setItem('portfolio_intro_seen', 'true');
-
-    render(<InitialLoadingOverlay />);
-
+    // Re-mounting within the same SPA session skips the loader immediately
+    const secondMount = render(<FirstOverlay />);
     expect(
       screen.queryByRole('status', { name: /loading portfolio/i })
     ).not.toBeInTheDocument();
+    secondMount.unmount();
+
+    // Simulating a full browser refresh (F5 / Ctrl+R) resets module memory -> loader runs again
+    vi.resetModules();
+    const refreshedModule = await import('@/components/LoadingSkeletonModal');
+    const RefreshedOverlay = refreshedModule.InitialLoadingOverlay;
+
+    const refreshedMount = render(<RefreshedOverlay />);
+    expect(
+      screen.getByRole('status', { name: /loading portfolio/i })
+    ).toBeInTheDocument();
+    refreshedMount.unmount();
   });
 });

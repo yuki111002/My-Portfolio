@@ -96,4 +96,26 @@ describe('sound-engine warmUpSoundEngine & async cold-start playSound', () => {
     expect(decodeAudioDataMock).toHaveBeenCalledTimes(1);
     expect(startMock).toHaveBeenCalledTimes(2);
   });
+
+  it('supports callback-based decodeAudioData (Safari/WebKit) and connects source -> gain -> destination with non-zero gain on first call', async () => {
+    const { fakeCtx, startMock } = createFakeAudioContext();
+    let capturedGain = null;
+    fakeCtx.createGain = vi.fn(() => {
+      capturedGain = { gain: { value: 1 }, connect: vi.fn() };
+      return capturedGain;
+    });
+    // Callback-only decodeAudioData returning undefined (legacy WebKit behavior)
+    fakeCtx.decodeAudioData = vi.fn((_buf, onSuccess) => {
+      onSuccess({ duration: 0.05 });
+    });
+
+    const { playSound } = await import('@/lib/sound-engine');
+    const handle = await playSound(tick001Sound, { volume: 0.65 });
+
+    expect(fakeCtx.decodeAudioData).toHaveBeenCalledTimes(1);
+    expect(capturedGain.gain.value).toBe(0.65);
+    expect(capturedGain.connect).toHaveBeenCalledWith(fakeCtx.destination);
+    expect(startMock).toHaveBeenCalledWith(0);
+    expect(handle).not.toBeNull();
+  });
 });

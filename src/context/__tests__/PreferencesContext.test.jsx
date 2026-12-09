@@ -17,17 +17,27 @@ vi.mock('@/lib/sound-engine', () => ({
   playSound: (...args) => playSoundMock(...args),
 }));
 
-function ClickTestTrigger() {
-  const { playClickTick } = usePreferences();
+function SoundTestHarness() {
+  const { isMuted, soundEnabled, playClickTick, playHoverTick } =
+    usePreferences();
   return (
-    <button type="button" onClick={playClickTick}>
-      Trigger Click Sound
-    </button>
+    <div>
+      <span data-testid="muted-state">{String(isMuted)}</span>
+      <span data-testid="enabled-state">{String(soundEnabled)}</span>
+      <button
+        type="button"
+        onMouseEnter={playHoverTick}
+        onClick={playClickTick}
+      >
+        Test Sound Target
+      </button>
+    </div>
   );
 }
 
-describe('PreferencesProvider cold-start audio warm-up', () => {
+describe('PreferencesProvider cold-start audio playback & document unlockers', () => {
   beforeEach(() => {
+    localStorage.clear();
     warmUpMock.mockClear();
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
@@ -37,50 +47,30 @@ describe('PreferencesProvider cold-start audio warm-up', () => {
     vi.restoreAllMocks();
   });
 
-  it('registers capture+passive+once pointerdown, touchstart, keydown, and click listeners that invoke warmUpSoundEngine and clean up on unmount', () => {
-    const addSpy = vi.spyOn(window, 'addEventListener');
-    const removeSpy = vi.spyOn(window, 'removeEventListener');
-
-    const { unmount } = render(
-      <PreferencesProvider>
-        <div>App</div>
-      </PreferencesProvider>
-    );
-
-    for (const evt of ['pointerdown', 'touchstart', 'keydown', 'click']) {
-      expect(addSpy).toHaveBeenCalledWith(
-        evt,
-        expect.any(Function),
-        expect.objectContaining({ capture: true, passive: true, once: true })
-      );
-    }
-
-    warmUpMock.mockClear();
-
-    fireEvent.pointerDown(window);
-    expect(warmUpMock).toHaveBeenCalledWith([
-      tick001Sound,
-      impactMetalMedium000Sound,
-    ]);
-
-    unmount();
-    for (const evt of ['pointerdown', 'touchstart', 'keydown', 'click']) {
-      expect(removeSpy).toHaveBeenCalledWith(evt, expect.any(Function), true);
-    }
-  });
-
-  it('calls warmUpSoundEngine right before playSound inside playClickTick so the very first click plays tick-001 reliably', () => {
+  it('defaults to unmuted (isMuted === false) and immediately invokes playSound on cold-start hover and click without toggling mute', () => {
     render(
       <PreferencesProvider>
-        <ClickTestTrigger />
+        <SoundTestHarness />
       </PreferencesProvider>
     );
 
-    warmUpMock.mockClear();
+    expect(screen.getByTestId('muted-state').textContent).toBe('false');
+    expect(screen.getByTestId('enabled-state').textContent).toBe('true');
+
+    const btn = screen.getByRole('button', { name: /test sound target/i });
+
+    // Cold-start hover immediately calls playSound with tick-001
+    fireEvent.mouseEnter(btn);
+    expect(playSoundMock).toHaveBeenCalledWith(
+      tick001Sound.dataUri,
+      expect.objectContaining({ volume: expect.any(Number) })
+    );
+
     playSoundMock.mockClear();
+    warmUpMock.mockClear();
 
-    fireEvent.click(screen.getByRole('button', { name: /trigger click sound/i }));
-
+    // Cold-start click warms up sound engine and calls playSound with tick-001
+    fireEvent.click(btn);
     expect(warmUpMock).toHaveBeenCalledWith([
       tick001Sound,
       impactMetalMedium000Sound,
@@ -89,5 +79,51 @@ describe('PreferencesProvider cold-start audio warm-up', () => {
       tick001Sound.dataUri,
       expect.objectContaining({ volume: expect.any(Number) })
     );
+  });
+
+  it('attaches capture+passive pointerdown, click, touchstart, and keydown unlockers on document from mount and keeps retrying until AudioContext runs', async () => {
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+
+    // Initial mount warm-up stays suspended; first pointerdown stays suspended; click unlocks
+    warmUpMock
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+
+    const { unmount } = render(
+      <PreferencesProvider>
+        <div>App</div>
+      </PreferencesProvider>
+    );
+
+    // Eagerly invokes warmUpSoundEngine on mount to pre-decode buffers while loader runs
+    expect(warmUpMock).toHaveBeenCalledWith([
+      tick001Sound,
+      impactMetalMedium000Sound,
+    ]);
+
+    for (const evt of ['pointerdown', 'click', 'touchstart', 'keydown']) {
+      expect(addSpy).toHaveBeenCalledWith(
+        evt,
+        expect.any(Function),
+        expect.objectContaining({ capture: true, passive: true })
+      );
+    }
+
+    // Non-activating pointerdown does NOT prematurely remove listeners
+    fireEvent.pointerDown(document);
+    await Promise.resolve();
+    expect(warmUpMock).toHaveBeenCalledTimes(2);
+
+    // Subsequent click unlocks and detaches listeners
+    fireEvent.click(document);
+    await Promise.resolve();
+    expect(warmUpMock).toHaveBeenCalledTimes(3);
+
+    unmount();
+    for (const evt of ['pointerdown', 'click', 'touchstart', 'keydown']) {
+      expect(removeSpy).toHaveBeenCalledWith(evt, expect.any(Function), true);
+    }
   });
 });

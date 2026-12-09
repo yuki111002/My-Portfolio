@@ -21,6 +21,19 @@ export function getAudioContext() {
   return audioContext;
 }
 
+function decodeBufferCompat(ctx, arrayBuffer) {
+  return new Promise((resolve, reject) => {
+    try {
+      const maybePromise = ctx.decodeAudioData(arrayBuffer, resolve, reject);
+      if (maybePromise && typeof maybePromise.then === "function") {
+        maybePromise.then(resolve, reject);
+      }
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
 export async function decodeAudioData(assetOrUri) {
   const dataUri = resolveDataUri(assetOrUri);
   if (!dataUri) return null;
@@ -40,7 +53,7 @@ export async function decodeAudioData(assetOrUri) {
       bytes[i] = binaryString.charCodeAt(i);
     }
 
-    const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0));
+    const audioBuffer = await decodeBufferCompat(ctx, bytes.buffer.slice(0));
     bufferCache.set(dataUri, audioBuffer);
     return audioBuffer;
   })();
@@ -73,15 +86,21 @@ function warmSilentBuffer(ctx) {
 export async function warmUpSoundEngine(assets = []) {
   try {
     const ctx = getAudioContext();
+
+    // Start resume synchronously inside the calling gesture turn before any await
+    const resumePromise =
+      ctx?.state === "suspended" && typeof ctx.resume === "function"
+        ? Promise.resolve(ctx.resume()).catch(() => {})
+        : Promise.resolve();
+
     warmSilentBuffer(ctx);
 
-    if (ctx?.state === "suspended" && typeof ctx.resume === "function") {
-      await ctx.resume();
-    }
+    const decodePromise =
+      Array.isArray(assets) && assets.length > 0
+        ? Promise.allSettled(assets.map((asset) => decodeAudioData(asset)))
+        : Promise.resolve();
 
-    if (Array.isArray(assets) && assets.length > 0) {
-      await Promise.allSettled(assets.map((asset) => decodeAudioData(asset)));
-    }
+    await Promise.all([resumePromise, decodePromise]);
 
     return ctx?.state === "running";
   } catch {
@@ -97,6 +116,8 @@ export async function playSound(assetOrUri, options = {}) {
   if (!dataUri) return null;
 
   const ctx = getAudioContext();
+  const bufferPromise = decodeAudioData(dataUri);
+
   if (ctx.state === "suspended") {
     try {
       await ctx.resume();
@@ -108,7 +129,7 @@ export async function playSound(assetOrUri, options = {}) {
     }
   }
 
-  const buffer = await decodeAudioData(dataUri);
+  const buffer = await bufferPromise;
   if (!buffer) return null;
 
   const source = ctx.createBufferSource();

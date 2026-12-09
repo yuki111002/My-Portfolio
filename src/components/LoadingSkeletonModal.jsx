@@ -5,28 +5,8 @@ import SignatureMark from '@/components/SignatureMark';
 
 const INTRO_DURATION_MS = 3500;
 const EXIT_DURATION_MS = 400;
-const INTRO_SEEN_KEY = 'portfolio_intro_seen';
 
-function hasSeenIntro() {
-  try {
-    return (
-      typeof window !== 'undefined' &&
-      window.sessionStorage?.getItem(INTRO_SEEN_KEY) === 'true'
-    );
-  } catch {
-    return false;
-  }
-}
-
-function markIntroSeen() {
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage?.setItem(INTRO_SEEN_KEY, 'true');
-    }
-  } catch {
-    // Ignore restricted storage environments
-  }
-}
+let introCompletedInMemory = false;
 
 export default function LoadingSkeletonModal({
   fading = false,
@@ -97,12 +77,12 @@ export default function LoadingSkeletonModal({
 }
 
 export function InitialLoadingOverlay() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !introCompletedInMemory);
   const [phase, setPhase] = useState('expand');
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (hasSeenIntro()) {
+    if (introCompletedInMemory) {
       setVisible(false);
       return;
     }
@@ -114,7 +94,7 @@ export function InitialLoadingOverlay() {
 
     if (prefersReducedMotion) {
       setProgress(100);
-      markIntroSeen();
+      introCompletedInMemory = true;
       setPhase('settle');
       const quickTimer = setTimeout(() => setVisible(false), 120);
       return () => clearTimeout(quickTimer);
@@ -137,7 +117,10 @@ export function InitialLoadingOverlay() {
       }
     };
 
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.requestAnimationFrame === 'function'
+    ) {
       rafId = window.requestAnimationFrame(tick);
     }
 
@@ -147,7 +130,7 @@ export function InitialLoadingOverlay() {
         rafId = null;
       }
       setProgress(100);
-      markIntroSeen();
+      introCompletedInMemory = true;
       setPhase('settle');
       unmountTimer = setTimeout(() => setVisible(false), EXIT_DURATION_MS);
     }, INTRO_DURATION_MS);

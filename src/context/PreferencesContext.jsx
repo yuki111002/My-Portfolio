@@ -24,7 +24,9 @@ const defaultPreferences = {
   resolvedTheme: 'dark',
   setTheme: () => {},
   soundEnabled: true,
+  isMuted: false,
   toggleSound: () => {},
+  toggleMute: () => {},
   playHoverTick: () => {},
   playClickTick: () => {},
   playTick: () => {},
@@ -71,27 +73,43 @@ export function PreferencesProvider({ children }) {
     }
   }, []);
 
-  // Warm up @soundcn internal AudioContext & decode buffers on the first user gesture
+  // Eagerly decode buffers on mount & unlock @soundcn AudioContext on capture-phase document gestures (active even during the 3.5s loader)
   useEffect(() => {
-    if (!hasWebAudio()) return;
+    if (!hasWebAudio() || typeof document === 'undefined') return;
 
-    const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
-    const handleFirstGesture = () => {
-      warmUpSoundEngine(SOUND_ASSETS);
+    const events = ['pointerdown', 'click', 'touchstart', 'keydown'];
+    let detached = false;
+
+    const detach = () => {
+      if (detached) return;
+      detached = true;
+      for (const evt of events) {
+        document.removeEventListener(evt, handleUnlockGesture, true);
+      }
     };
 
-    for (const evt of events) {
-      window.addEventListener(evt, handleFirstGesture, {
-        capture: true,
-        passive: true,
-        once: true,
+    const handleUnlockGesture = () => {
+      warmUpSoundEngine(SOUND_ASSETS).then((isRunning) => {
+        if (isRunning) {
+          detach();
+        }
       });
+    };
+
+    // Pre-decode sound buffers immediately on mount (works even while AudioContext is suspended)
+    handleUnlockGesture();
+
+    if (!detached) {
+      for (const evt of events) {
+        document.addEventListener(evt, handleUnlockGesture, {
+          capture: true,
+          passive: true,
+        });
+      }
     }
 
     return () => {
-      for (const evt of events) {
-        window.removeEventListener(evt, handleFirstGesture, true);
-      }
+      detach();
     };
   }, []);
 
@@ -307,7 +325,9 @@ export function PreferencesProvider({ children }) {
         resolvedTheme: theme,
         setTheme,
         soundEnabled,
+        isMuted: !soundEnabled,
         toggleSound,
+        toggleMute: toggleSound,
         playHoverTick,
         playClickTick,
         playTick,
