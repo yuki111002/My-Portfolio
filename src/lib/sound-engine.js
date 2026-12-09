@@ -29,6 +29,42 @@ export async function decodeAudioData(dataUri) {
   return audioBuffer;
 }
 
+function warmSilentBuffer(ctx) {
+  try {
+    if (
+      typeof ctx?.createBuffer === "function" &&
+      typeof ctx?.createBufferSource === "function"
+    ) {
+      const silentBuffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = silentBuffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    }
+  } catch {
+    // Ignore environments where buffer playback isn't supported yet
+  }
+}
+
+export async function unlockAudio(preloadUris = []) {
+  try {
+    const ctx = getAudioContext();
+    warmSilentBuffer(ctx);
+
+    for (const uri of preloadUris) {
+      decodeAudioData(uri).catch(() => {});
+    }
+
+    if (ctx?.state === "suspended" && typeof ctx.resume === "function") {
+      await ctx.resume();
+    }
+
+    return ctx?.state === "running";
+  } catch {
+    return false;
+  }
+}
+
 export async function playSound(dataUri, options = {}) {
   const { volume = 1, playbackRate = 1, onEnd } = options;
   const ctx = getAudioContext();

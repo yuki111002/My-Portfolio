@@ -204,7 +204,7 @@ export default function ProjectsDeck({ projects = [] }) {
             return (
               <div
                 key={project.id}
-                className={`absolute inset-x-0 mx-auto w-[88%] max-w-[340px] transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:w-[460px] sm:max-w-[460px] ${positionClass}`}
+                className={`absolute inset-x-0 mx-auto w-[88%] max-w-[340px] transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity] sm:w-[460px] sm:max-w-[460px] ${positionClass}`}
               >
                 {isActive ? (
                   <article

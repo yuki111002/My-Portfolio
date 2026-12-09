@@ -231,8 +231,6 @@ export default function ProjectDetailModal({ project, onClose }) {
     pressedInsideRef.current = false;
   };
 
-  const activeImage = hasScreenshots ? normalizedScreenshots[safeIndex] : null;
-  const activeImageFailed = activeImage ? Boolean(failedSrcs[activeImage.src]) : false;
   const activePlaceholder = !hasScreenshots
     ? PLACEHOLDER_SLOTS[safeIndex]
     : null;
@@ -243,7 +241,7 @@ export default function ProjectDetailModal({ project, onClose }) {
       aria-modal="true"
       aria-labelledby={titleId}
       onClick={handleBackdropClick}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md overscroll-contain sm:p-6"
+      className="animate-fade-in fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md overscroll-contain sm:p-6"
     >
       <div
         onPointerDown={() => {
@@ -251,7 +249,7 @@ export default function ProjectDetailModal({ project, onClose }) {
         }}
         onClick={(event) => event.stopPropagation()}
         style={{ boxShadow: 'var(--deck-shadow)' }}
-        className="mobile-drawer-enter relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)]"
+        className="animate-modal-in relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] will-change-[transform,opacity]"
       >
         {/* Modal Header */}
         <header className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--card-deck)] px-4 py-4 sm:px-6 sm:py-5">
@@ -332,53 +330,84 @@ export default function ProjectDetailModal({ project, onClose }) {
           >
             <div className="relative">
               <div
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${safeIndex + 1} of ${slideCount}`}
-                className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-frame)] bg-[var(--surface)]"
+                data-testid="modal-carousel-stage"
+                className="relative isolate aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[#0E0E11] shadow-inner ring-1 ring-black/5 [transform:translateZ(0)] dark:border-[#2B2B33] dark:ring-white/5"
               >
-                {hasScreenshots && activeImage && !activeImageFailed ? (
-                  <>
-                    <Image
-                      src={activeImage.src}
-                      alt={activeImage.alt}
-                      fill
-                      sizes="(max-width: 768px) 92vw, 720px"
-                      onError={() =>
-                        setFailedSrcs((prev) => ({
-                          ...prev,
-                          [activeImage.src]: true,
-                        }))
-                      }
-                      className="object-cover object-top"
-                    />
-                    {activeImage.caption && (
-                      <div className="absolute inset-x-0 bottom-0 bg-black/70 px-4 py-2 font-mono text-[11px] text-white backdrop-blur-xs">
-                        {activeImage.caption}
+                {hasScreenshots ? (
+                  normalizedScreenshots.map((slide, idx) => {
+                    const isActive = idx === safeIndex;
+                    const isFailed = Boolean(failedSrcs[slide.src]);
+                    const offsetClass = isActive
+                      ? 'z-10 opacity-100 translate-x-0 scale-100'
+                      : idx < safeIndex
+                        ? 'z-0 pointer-events-none opacity-0 -translate-x-4 scale-[0.985]'
+                        : 'z-0 pointer-events-none opacity-0 translate-x-4 scale-[0.985]';
+
+                    return (
+                      <div
+                        key={slide.src}
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label={`${idx + 1} of ${slideCount}`}
+                        aria-hidden={!isActive}
+                        data-slide-active={isActive ? 'true' : 'false'}
+                        className={`absolute inset-0 overflow-hidden transition-[transform,opacity] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity] ${offsetClass}`}
+                      >
+                        {!isFailed ? (
+                          <>
+                            <Image
+                              src={slide.src}
+                              alt={slide.alt}
+                              fill
+                              loading="eager"
+                              decoding="async"
+                              priority={idx === 0}
+                              sizes="(max-width: 768px) 92vw, 720px"
+                              onError={() =>
+                                setFailedSrcs((prev) => ({
+                                  ...prev,
+                                  [slide.src]: true,
+                                }))
+                              }
+                              className="rounded-none object-cover object-top"
+                            />
+                            {slide.caption && (
+                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pt-8 pb-2.5 font-mono text-[11px] text-white backdrop-blur-[2px]">
+                                {slide.caption}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center bg-[var(--surface)] px-14 py-3 text-center sm:px-16">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-muted)] sm:h-11 sm:w-11">
+                              <ImageIcon
+                                className="h-4 w-4 sm:h-5 sm:w-5"
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[var(--text-muted)] sm:mt-3">
+                              {String(idx + 1).padStart(2, '0')} /{' '}
+                              {String(slideCount).padStart(2, '0')}
+                            </p>
+                            <p className="mt-1 text-sm font-medium text-[var(--text-primary)] sm:mt-1.5">
+                              {slide.caption || slide.alt}
+                            </p>
+                            <p className="mt-1 max-w-sm font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
+                              Screenshot pending at public{slide.src}
+                            </p>
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </>
-                ) : hasScreenshots && activeImage && activeImageFailed ? (
-                  <div className="flex h-full w-full flex-col items-center justify-center px-14 py-3 text-center sm:px-16">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-muted)] sm:h-11 sm:w-11">
-                      <ImageIcon
-                        className="h-4 w-4 sm:h-5 sm:w-5"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums text-[var(--text-muted)] sm:mt-3">
-                      {String(safeIndex + 1).padStart(2, '0')} /{' '}
-                      {String(slideCount).padStart(2, '0')}
-                    </p>
-                    <p className="mt-1 text-sm font-medium text-[var(--text-primary)] sm:mt-1.5">
-                      {activeImage.caption || activeImage.alt}
-                    </p>
-                    <p className="mt-1 max-w-sm font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
-                      Screenshot pending at public{activeImage.src}
-                    </p>
-                  </div>
+                    );
+                  })
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center px-14 py-3 text-center sm:px-16">
+                  <div
+                    role="group"
+                    aria-roledescription="slide"
+                    aria-label={`${safeIndex + 1} of ${slideCount}`}
+                    data-slide-active="true"
+                    className="flex h-full w-full flex-col items-center justify-center bg-[var(--surface)] px-14 py-3 text-center sm:px-16"
+                  >
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-dashed border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-muted)] sm:h-11 sm:w-11">
                       <ImageIcon
                         className="h-4 w-4 sm:h-5 sm:w-5"
@@ -401,13 +430,13 @@ export default function ProjectDetailModal({ project, onClose }) {
               </div>
 
               {/* Previous & Next Controls */}
-              <div className="pointer-events-none absolute inset-y-0 inset-x-2 flex items-center justify-between sm:inset-x-3">
+              <div className="pointer-events-none absolute inset-y-0 inset-x-2 z-20 flex items-center justify-between sm:inset-x-3">
                 <button
                   type="button"
                   onMouseEnter={playHoverTick}
                   onClick={() => goToSlide(safeIndex - 1)}
                   aria-label="Previous screenshot"
-                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-all duration-200 hover:border-[var(--border-hover)] active:scale-95"
+                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--border-hover)] active:scale-95"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -417,7 +446,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                   onMouseEnter={playHoverTick}
                   onClick={() => goToSlide(safeIndex + 1)}
                   aria-label="Next screenshot"
-                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-all duration-200 hover:border-[var(--border-hover)] active:scale-95"
+                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--border-hover)] active:scale-95"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>

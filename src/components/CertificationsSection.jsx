@@ -86,11 +86,11 @@ export default function CertificationsSection({ items = [] }) {
             aria-modal="true"
             aria-label={activeCert.title}
             onClick={handleClose}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md transition-opacity sm:p-8"
+            className="animate-fade-in fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md overscroll-contain sm:p-8"
           >
             <div
               onClick={(event) => event.stopPropagation()}
-              className="mobile-drawer-enter relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2B2B33] bg-[#16161A] shadow-2xl"
+              className="animate-modal-in relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2B2B33] bg-[#16161A] shadow-2xl will-change-[transform,opacity]"
             >
               <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#2A2A32] px-5 py-4">
                 <div className="min-w-0 flex-1">

@@ -37,6 +37,9 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('::-webkit-scrollbar-button');
     expect(css).toContain('::-webkit-scrollbar-track');
     expect(css).toContain('::-webkit-scrollbar-thumb');
+    expect(css).toContain('cubic-bezier(0.16, 1, 0.3, 1)');
+    expect(css).toContain('.animate-fade-in');
+    expect(css).toContain('.animate-modal-in');
   });
 
   it('renders minimal 100dvh landing hero with 2-column metadata bar (no Currently), full-bleed B&W mosaic portrait, signature behind profile, and natural em-dash-free bio', () => {

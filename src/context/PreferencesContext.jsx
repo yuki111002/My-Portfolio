@@ -16,6 +16,52 @@ import {
 import { tick001Sound } from '@/lib/tick-001';
 import { impactMetalMedium000Sound } from '@/lib/impact-metal-medium-000';
 
+const PRELOAD_SOUND_URIS = [
+  tick001Sound.dataUri,
+  impactMetalMedium000Sound.dataUri,
+];
+
+function unlockAudioContext() {
+  try {
+    const ctx = getAudioContext();
+    if (
+      typeof ctx?.createBuffer === 'function' &&
+      typeof ctx?.createBufferSource === 'function'
+    ) {
+      try {
+        const silentBuffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch {
+        // Ignore unsupported silent warm-up errors
+      }
+    }
+
+    for (const uri of PRELOAD_SOUND_URIS) {
+      decodeAudioData(uri).catch(() => {});
+    }
+
+    if (ctx?.state === 'running') {
+      return Promise.resolve(true);
+    }
+
+    if (ctx?.state === 'suspended' && typeof ctx.resume === 'function') {
+      const maybePromise = ctx.resume();
+      if (maybePromise && typeof maybePromise.then === 'function') {
+        return maybePromise
+          .then(() => ctx.state === 'running')
+          .catch(() => false);
+      }
+    }
+
+    return Promise.resolve(ctx?.state === 'running');
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
 const THEME_STORAGE_KEY = 'portfolio-theme';
 const SOUND_STORAGE_KEY = 'portfolio-sound';
 const VALID_THEMES = new Set(['dark', 'light']);
@@ -73,11 +119,11 @@ export function PreferencesProvider({ children }) {
     }
   }, []);
 
-  // Preload @soundcn buffers immediately on mount and keep retrying AudioContext unlock until running
+  // Preload @soundcn buffers immediately on mount and unlock AudioContext on first user gesture
   useEffect(() => {
     if (!hasWebAudio()) return;
 
-    const events = ['pointerdown', 'click', 'touchend', 'keydown'];
+    const events = ['pointerdown', 'touchstart', 'keydown', 'click'];
     let detached = false;
 
     const detach = () => {
@@ -89,28 +135,11 @@ export function PreferencesProvider({ children }) {
     };
 
     const unlock = () => {
-      try {
-        const ctx = getAudioContext();
-        decodeAudioData(tick001Sound.dataUri).catch(() => {});
-        decodeAudioData(impactMetalMedium000Sound.dataUri).catch(() => {});
-
-        if (ctx?.state === 'running') {
+      unlockAudioContext().then((isRunning) => {
+        if (isRunning) {
           detach();
-          return;
         }
-        if (ctx?.state === 'suspended') {
-          const maybePromise = ctx.resume?.();
-          if (maybePromise && typeof maybePromise.then === 'function') {
-            maybePromise
-              .then(() => {
-                if (ctx.state === 'running') detach();
-              })
-              .catch(() => {});
-          }
-        }
-      } catch {
-        // Ignore unlock errors
-      }
+      });
     };
 
     // Preload buffers and attempt immediate resume on open (succeeds on browsers allowing autoplay)
@@ -118,7 +147,7 @@ export function PreferencesProvider({ children }) {
 
     if (!detached) {
       for (const evt of events) {
-        window.addEventListener(evt, unlock, true);
+        window.addEventListener(evt, unlock, { capture: true, passive: true });
       }
     }
 
@@ -171,10 +200,7 @@ export function PreferencesProvider({ children }) {
     if (!hasWebAudio()) return;
 
     try {
-      const ctx = getAudioContext();
-      if (ctx?.state === 'suspended') {
-        ctx.resume?.().catch(() => {});
-      }
+      unlockAudioContext();
       playSound(tick001Sound.dataUri, {
         volume: 0.65,
         playbackRate: 1,
@@ -200,6 +226,7 @@ export function PreferencesProvider({ children }) {
     if (!hasWebAudio()) return;
 
     try {
+      unlockAudioContext();
       playSound(impactMetalMedium000Sound.dataUri, {
         volume: 0.5,
         playbackRate: 1,

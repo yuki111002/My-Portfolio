@@ -103,6 +103,8 @@ describe('ProjectDetailModal', () => {
     expect(dialog.parentElement).toBe(document.body);
     expect(dialog.className).toMatch(/z-\[100\]/);
     expect(dialog.className).toMatch(/backdrop-blur-md/);
+    expect(dialog.className).toMatch(/animate-fade-in/);
+    expect(dialog.firstElementChild.className).toMatch(/animate-modal-in/);
     expect(document.body.style.overflow).toBe('hidden');
 
     // Header: logo, badges, title, subtitle, arrow-free sliding Visit Website CTA
@@ -186,7 +188,7 @@ describe('ProjectDetailModal', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('renders real screenshot images, captions, and SVG tech logos for StudyBuddy stack and cycles slides', async () => {
+  it('mounts all real screenshots simultaneously inside a rounded-2xl overflow-hidden frame with eager decoding and switches active slide opacity/transform immediately', async () => {
     const user = userEvent.setup();
     render(
       <ProjectDetailModal
@@ -196,24 +198,51 @@ describe('ProjectDetailModal', () => {
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(
-      within(dialog).getByAltText('StudyBuddy landing page')
-    ).toHaveAttribute('src', '/StudyBuddy-preview.png');
-    expect(within(dialog).getByText('StudyBuddy Landing Page')).toBeInTheDocument();
+    const stage = within(dialog).getByTestId('modal-carousel-stage');
+    expect(stage.className).toMatch(/rounded-2xl/);
+    expect(stage.className).toMatch(/overflow-hidden/);
 
+    // All 3 screenshots are mounted in the DOM simultaneously for zero-delay transitions
+    const slide1Img = within(stage).getByAltText('StudyBuddy landing page');
+    const slide2Img = within(stage).getByAltText('StudyBuddy dashboard');
+    const slide3Img = within(stage).getByAltText(/StudyBuddy screenshot 3/i);
+
+    expect(slide1Img).toHaveAttribute('src', '/StudyBuddy-preview.png');
+    expect(slide2Img).toHaveAttribute('src', '/screenshots/studybuddy-dashboard.png');
+    expect(slide3Img).toHaveAttribute('src', '/screenshots/study-buddy-createquiz.png');
+
+    for (const img of [slide1Img, slide2Img, slide3Img]) {
+      expect(img).toHaveAttribute('loading', 'eager');
+      expect(img).toHaveAttribute('decoding', 'async');
+      expect(img.className).toMatch(/rounded-none/);
+    }
+
+    const slide1 = slide1Img.closest('[role="group"]');
+    const slide2 = slide2Img.closest('[role="group"]');
+    const slide3 = slide3Img.closest('[role="group"]');
+
+    expect(slide1).toHaveAttribute('data-slide-active', 'true');
+    expect(slide1.className).toMatch(/opacity-100/);
+    expect(slide2).toHaveAttribute('data-slide-active', 'false');
+    expect(slide2.className).toMatch(/opacity-0/);
+    expect(within(stage).getByText('StudyBuddy Landing Page')).toBeInTheDocument();
+
+    // Clicking Next immediately activates slide 2 without unmounting slide 1
     await user.click(
       within(dialog).getByRole('button', { name: /next screenshot/i })
     );
-    expect(
-      within(dialog).getByAltText('StudyBuddy dashboard')
-    ).toHaveAttribute('src', '/screenshots/studybuddy-dashboard.png');
+    expect(slide1).toHaveAttribute('data-slide-active', 'false');
+    expect(slide1.className).toMatch(/opacity-0/);
+    expect(slide2).toHaveAttribute('data-slide-active', 'true');
+    expect(slide2.className).toMatch(/opacity-100/);
+    expect(slide1Img).toBeInTheDocument();
 
+    // Clicking Next again activates slide 3
     await user.click(
       within(dialog).getByRole('button', { name: /next screenshot/i })
     );
-    expect(
-      within(dialog).getByAltText(/StudyBuddy screenshot 3/i)
-    ).toHaveAttribute('src', '/screenshots/study-buddy-createquiz.png');
+    expect(slide3).toHaveAttribute('data-slide-active', 'true');
+    expect(slide3.className).toMatch(/opacity-100/);
 
     for (const tech of SAMPLE_PROJECT_WITH_SCREENSHOTS.techStack) {
       const pill = within(dialog).getByText(tech).closest('li');

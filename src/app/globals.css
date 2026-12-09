@@ -120,18 +120,19 @@ body {
 /* Pronounced GPU-composited hover physics for project & certification cards */
 .card-interactive {
   box-shadow: var(--card-shadow);
+  will-change: transform;
   transition:
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 300ms ease,
-    box-shadow 300ms ease,
-    background-color 300ms ease;
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 280ms ease;
 }
 
 .card-interactive:hover {
   box-shadow: var(--card-hover-shadow);
 }
 
-/* GPU-composited entrance, drawer & 10s progress bar animations (transform + opacity only) */
+/* GPU-composited entrance, modal, drawer & 10s progress bar animations (transform + opacity only) */
 @keyframes projectProgress {
   from {
     transform: scaleX(0);
@@ -143,6 +144,7 @@ body {
 
 .project-progress-fill {
   transform-origin: left center;
+  will-change: transform;
   animation: projectProgress 10s linear forwards;
 }
 
@@ -169,12 +171,45 @@ body {
 }
 
 .animate-card-enter-next {
-  animation: cardEnterNext 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: cardEnterNext 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-card-enter-prev {
-  animation: cardEnterPrev 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: cardEnterPrev 440ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-in {
+  will-change: opacity;
+  animation: fadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-in {
+  will-change: transform, opacity;
+  animation: modalIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @keyframes fadeSlideIn {
   from {
     opacity: 0;
@@ -198,7 +233,7 @@ body {
 }
 
 .reveal-section {
-  animation: fadeSlideIn 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideIn 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .reveal-delay-1 {
@@ -214,7 +249,8 @@ body {
 }
 
 .mobile-drawer-enter {
-  animation: drawerSlideDown 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+  animation: drawerSlideDown 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes loaderDotExpand {
