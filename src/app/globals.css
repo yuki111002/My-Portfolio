@@ -1,15 +1,88 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-pixel: var(--font-pixel), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 }
 
 /* Light mode semantic tokens — dimensional cool-gray canvas + pure-white elevated surfaces */
 :root {
   color-scheme: light;
+  --radius: 0.625rem;
+  --background: #f4f4f6;
+  --foreground: #111116;
+  --card-foreground: #111116;
+  --popover: #ffffff;
+  --popover-foreground: #111116;
+  --primary: #111116;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeaf0;
+  --secondary-foreground: #111116;
+  --muted: #ececf0;
+  --muted-foreground: #52525e;
+  --accent: #ececf0;
+  --accent-foreground: #111116;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e2e8;
+  --input: #dcdce4;
+  --ring: #a1a1b0;
+  --chart-1: #111116;
+  --chart-2: #3f3f4a;
+  --chart-3: #6b6b78;
+  --chart-4: #a1a1b0;
+  --chart-5: #dcdce4;
+  --sidebar-foreground: #111116;
+  --sidebar-primary: #111116;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ececf0;
+  --sidebar-accent-foreground: #111116;
+  --sidebar-border: #e2e2e8;
+  --sidebar-ring: #a1a1b0;
   --canvas: #f4f4f6;
   --sidebar: #fafafb;
   --surface: #ffffff;
@@ -45,6 +118,36 @@
 /* Dark mode semantic tokens — elevated charcoal-slate palette */
 .dark {
   color-scheme: dark;
+  --background: #121215;
+  --foreground: #fafafa;
+  --card-foreground: #fafafa;
+  --popover: #18181c;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #121215;
+  --secondary: #222227;
+  --secondary-foreground: #fafafa;
+  --muted: #222227;
+  --muted-foreground: #a1a1aa;
+  --accent: #222227;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #fafafa;
+  --border: #2a2a32;
+  --input: #2f2f38;
+  --ring: #52525e;
+  --chart-1: #fafafa;
+  --chart-2: #d4d4d8;
+  --chart-3: #a1a1aa;
+  --chart-4: #71717a;
+  --chart-5: #3f3f46;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #121215;
+  --sidebar-accent: #222227;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #2a2a32;
+  --sidebar-ring: #52525e;
   --canvas: #121215;
   --sidebar: #17171b;
   --surface: #18181c;
@@ -75,6 +178,12 @@
   --scrollbar-thumb-hover: #71717a;
   --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%23ffffff' stroke='%23121215' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
   --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%23ffffff' stroke='%23121215' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
 }
 
 html {
