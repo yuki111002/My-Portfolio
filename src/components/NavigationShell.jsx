@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -85,13 +85,14 @@ export default function NavigationShell({ children }) {
   const { playHoverTick, playClickTick } = usePreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('projects');
+  const scrollLockUntilRef = useRef(0);
 
   // Close mobile menu automatically on route changes
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
 
-  // Track active section via IntersectionObserver on homepage
+  // Track active section deterministically via rAF-throttled scroll distance to viewport center
   useEffect(() => {
     if (pathname === '/projects') {
       setActiveSection('projects');
@@ -102,49 +103,70 @@ export default function NavigationShell({ children }) {
       return;
     }
 
-    if (
-      typeof window === 'undefined' ||
-      typeof IntersectionObserver === 'undefined'
-    ) {
+    if (typeof window === 'undefined') {
       return;
     }
 
-    const elements = NAV_SECTIONS.map((sec) =>
-      document.getElementById(sec.id)
-    ).filter(Boolean);
+    const updateActiveSection = () => {
+      if (Date.now() < scrollLockUntilRef.current) return;
 
-    if (!elements.length) return;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const docHeight = document.documentElement.scrollHeight;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
+      let nextSection = null;
+      if (scrollY < 80) {
+        nextSection = 'projects';
+      } else if (
+        docHeight > window.innerHeight &&
+        window.innerHeight + scrollY >= docHeight - 40
+      ) {
+        nextSection = 'certifications';
+      } else {
+        const viewportMid = window.innerHeight * 0.45;
+        let closestId = null;
+        let closestDistance = Infinity;
+
+        for (const sec of NAV_SECTIONS) {
+          const el = document.getElementById(sec.id);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          const sectionMid = rect.top + rect.height / 2;
+          const distance = Math.abs(sectionMid - viewportMid);
+          if (distance < closestDistance) {
+            closestDistance = distance;
+            closestId = sec.id;
+          }
         }
-      },
-      {
-        rootMargin: '-35% 0px -35% 0px',
-        threshold: [0, 0.1, 0.4, 0.7],
+
+        nextSection = closestId;
       }
-    );
 
-    elements.forEach((el) => observer.observe(el));
-
-    const handleScrollBottom = () => {
-      const reachedBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 80;
-      if (reachedBottom) {
-        setActiveSection('certifications');
+      if (nextSection) {
+        setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
       }
     };
-    window.addEventListener('scroll', handleScrollBottom, { passive: true });
+
+    let rafId = null;
+    let scheduled = false;
+    const handleScroll = () => {
+      if (scheduled) return;
+      scheduled = true;
+      rafId = window.requestAnimationFrame(() => {
+        scheduled = false;
+        rafId = null;
+        updateActiveSection();
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', handleScrollBottom);
+      if (scheduled && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
   }, [pathname]);
 
@@ -170,6 +192,7 @@ export default function NavigationShell({ children }) {
 
   const handleNavClick = (sectionId, event) => {
     playClickTick();
+    scrollLockUntilRef.current = Date.now() + 750;
     setActiveSection(sectionId);
     setMobileOpen(false);
 

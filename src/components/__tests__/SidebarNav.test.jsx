@@ -213,61 +213,162 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     ).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('smoothly scrolls every sidebar section (Projects, Experience, Tech Stack, Certifications) to vertical center, updates hash, and configures center-band IntersectionObserver', async () => {
+  it('smoothly scrolls every sidebar section (Projects, Experience, Tech Stack, Certifications) to vertical center without using IntersectionObserver', async () => {
     const user = userEvent.setup();
-    const observedConfigs = [];
+    const ioSpy = vi.fn();
     const OriginalIO = window.IntersectionObserver;
-    window.IntersectionObserver = vi.fn(function MockIO(cb, options) {
-      observedConfigs.push(options);
-      this.observe = vi.fn();
-      this.disconnect = vi.fn();
-    });
+    window.IntersectionObserver = ioSpy;
     const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
+
+    try {
+      render(
+        <PreferencesProvider>
+          <NavigationShell>
+            <section id="projects">Projects Target</section>
+            <section id="experience">Experience Target</section>
+            <section id="stack">Tech Stack Target</section>
+            <section id="certifications">Certifications Target</section>
+          </NavigationShell>
+        </PreferencesProvider>
+      );
+
+      expect(ioSpy).not.toHaveBeenCalled();
+
+      const sidebar = screen.getByRole('complementary', {
+        name: /sidebar navigation/i,
+      });
+
+      const cases = [
+        { id: 'projects', label: 'Projects' },
+        { id: 'experience', label: 'Experience' },
+        { id: 'stack', label: 'Tech Stack' },
+        { id: 'certifications', label: 'Certifications' },
+      ];
+
+      for (const { id, label } of cases) {
+        const target = document.getElementById(id);
+        const scrollIntoViewMock = vi.fn();
+        target.scrollIntoView = scrollIntoViewMock;
+
+        const link = within(sidebar).getByRole('link', { name: label });
+        await user.click(link);
+
+        expect(scrollIntoViewMock).toHaveBeenCalledWith({
+          behavior: 'smooth',
+          block: 'center',
+        });
+        expect(link).toHaveAttribute('aria-current', 'location');
+        expect(replaceStateSpy).toHaveBeenCalledWith(null, '', `#${id}`);
+      }
+    } finally {
+      replaceStateSpy.mockRestore();
+      window.IntersectionObserver = OriginalIO;
+    }
+  });
+
+  it('holds clicked active section during smooth scroll click-lock and tracks closest section to viewport center on manual scroll', async () => {
+    const user = userEvent.setup();
+    let now = 10000;
+    const dateNowSpy = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const rafSpy = vi
+      .spyOn(window, 'requestAnimationFrame')
+      .mockImplementation((cb) => {
+        cb(now);
+        return 1;
+      });
+    const cancelRafSpy = vi
+      .spyOn(window, 'cancelAnimationFrame')
+      .mockImplementation(() => {});
+
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 1000,
+    });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 4000,
+    });
+    let currentScrollY = 0;
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      get: () => currentScrollY,
+    });
 
     render(
       <PreferencesProvider>
         <NavigationShell>
-          <section id="projects">Projects Target</section>
-          <section id="experience">Experience Target</section>
-          <section id="stack">Tech Stack Target</section>
-          <section id="certifications">Certifications Target</section>
+          <section id="projects">Projects</section>
+          <section id="experience">Experience</section>
+          <section id="stack">Tech Stack</section>
+          <section id="certifications">Certifications</section>
         </NavigationShell>
       </PreferencesProvider>
     );
 
-    expect(observedConfigs[0]).toEqual(
-      expect.objectContaining({ rootMargin: '-35% 0px -35% 0px' })
-    );
+    const setRect = (id, top, height = 300) => {
+      document.getElementById(id).getBoundingClientRect = () => ({
+        top,
+        bottom: top + height,
+        height,
+        left: 0,
+        right: 1000,
+        width: 1000,
+      });
+    };
 
     const sidebar = screen.getByRole('complementary', {
       name: /sidebar navigation/i,
     });
+    const projectsLink = within(sidebar).getByRole('link', { name: 'Projects' });
+    const experienceLink = within(sidebar).getByRole('link', { name: 'Experience' });
+    const stackLink = within(sidebar).getByRole('link', { name: 'Tech Stack' });
+    const certsLink = within(sidebar).getByRole('link', { name: 'Certifications' });
 
-    const cases = [
-      { id: 'projects', label: 'Projects' },
-      { id: 'experience', label: 'Experience' },
-      { id: 'stack', label: 'Tech Stack' },
-      { id: 'certifications', label: 'Certifications' },
-    ];
+    document.getElementById('certifications').scrollIntoView = vi.fn();
 
-    for (const { id, label } of cases) {
-      const target = document.getElementById(id);
-      const scrollIntoViewMock = vi.fn();
-      target.scrollIntoView = scrollIntoViewMock;
+    // Clicking Certifications sets it active immediately and engages 750ms click-lock
+    await user.click(certsLink);
+    expect(certsLink).toHaveAttribute('aria-current', 'location');
 
-      const link = within(sidebar).getByRole('link', { name: label });
-      await user.click(link);
+    // Mid-flight scroll past Experience (within 750ms lock) MUST NOT bounce active state
+    now = 10400;
+    currentScrollY = 1200;
+    setRect('projects', -500);
+    setRect('experience', 300); // midpoint 450 === 0.45 * 1000
+    setRect('stack', 900);
+    setRect('certifications', 1500);
+    fireEvent.scroll(window);
 
-      expect(scrollIntoViewMock).toHaveBeenCalledWith({
-        behavior: 'smooth',
-        block: 'center',
-      });
-      expect(link).toHaveAttribute('aria-current', 'location');
-      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', `#${id}`);
-    }
+    expect(certsLink).toHaveAttribute('aria-current', 'location');
+    expect(experienceLink).not.toHaveAttribute('aria-current', 'location');
 
-    replaceStateSpy.mockRestore();
-    window.IntersectionObserver = OriginalIO;
+    // After 750ms click-lock expires, manual scroll tracks the section closest to viewport midpoint (450px)
+    now = 10800;
+    fireEvent.scroll(window);
+    expect(experienceLink).toHaveAttribute('aria-current', 'location');
+
+    // Manual scroll bringing Tech Stack closest to viewport center
+    currentScrollY = 1900;
+    setRect('projects', -1100);
+    setRect('experience', -200);
+    setRect('stack', 320); // midpoint 470 (closest to 450)
+    setRect('certifications', 1000);
+    fireEvent.scroll(window);
+    expect(stackLink).toHaveAttribute('aria-current', 'location');
+
+    // Top-of-page guard (< 80px) activates Projects
+    currentScrollY = 20;
+    fireEvent.scroll(window);
+    expect(projectsLink).toHaveAttribute('aria-current', 'location');
+
+    // Bottom-of-page guard (within 40px of scrollHeight) activates Certifications
+    currentScrollY = 2980;
+    fireEvent.scroll(window);
+    expect(certsLink).toHaveAttribute('aria-current', 'location');
+
+    dateNowSpy.mockRestore();
+    rafSpy.mockRestore();
+    cancelRafSpy.mockRestore();
   });
 
   it('mounts the global WarpGridBackground canvas across every page wrapped by NavigationShell', () => {

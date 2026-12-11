@@ -65,9 +65,22 @@ describe('CertificationsSection compact centered card & full-screen lightbox mod
     expect(modalTitle.className).not.toMatch(/\btruncate\b/);
 
     const modalFooter = within(dialog).getByTestId('cert-modal-footer');
+    expect(modalFooter.className).toMatch(/\bjustify-center\b/);
+    expect(modalFooter.className).not.toMatch(/sm:justify-end/);
+
+    const verifyLink = within(modalFooter).getByRole('link', {
+      name: /^verify on credly$/i,
+    });
+    expect(verifyLink).toHaveAttribute(
+      'href',
+      'https://www.credly.com/go/c6wRaIdw'
+    );
+    expect(verifyLink.textContent?.trim()).toBe('Verify on Credly');
+    expect(verifyLink.textContent).not.toContain('↗');
+    expect(verifyLink.querySelector('svg')).toBeNull();
     expect(
-      within(modalFooter).getByRole('link', { name: /verify on credly/i })
-    ).toHaveAttribute('href', 'https://www.credly.com/go/c6wRaIdw');
+      verifyLink.querySelector('[data-visit-hover-fill="true"]')
+    ).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
