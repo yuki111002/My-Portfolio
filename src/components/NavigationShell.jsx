@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, Mail, Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { NAV_SECTIONS, PROFILE } from '@/data/portfolioData';
 import { usePreferences } from '@/context/PreferencesContext';
 import WarpGridBackground from '@/components/WarpGridBackground';
@@ -13,6 +13,123 @@ const THEME_OPTIONS = [
   { id: 'light', label: 'Light theme', Icon: Sun },
   { id: 'dark', label: 'Dark theme', Icon: Moon },
 ];
+
+let lastCopyAnnouncement = '';
+
+function legacyCopyText(text) {
+  if (typeof document === 'undefined') return false;
+  const previousFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+  const field = Object.assign(document.createElement('textarea'), {
+    value: text,
+  });
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    previousFocus?.focus?.({ preventScroll: true });
+  }
+}
+
+function EmailCopyControl({ isMobile = false }) {
+  const { playHoverTick, playClickTick } = usePreferences();
+  const [copyState, setCopyState] = useState('idle');
+  const [announcement, setAnnouncement] = useState('');
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const announce = (message) => {
+    let nextMessage = message;
+    if (nextMessage === lastCopyAnnouncement) {
+      nextMessage += '\u00A0';
+    }
+    lastCopyAnnouncement = nextMessage;
+    setAnnouncement(nextMessage);
+  };
+
+  const handleCopy = async () => {
+    playClickTick();
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+    }
+
+    let ok = false;
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(PROFILE.email);
+        ok = true;
+      } else {
+        ok = legacyCopyText(PROFILE.email);
+      }
+    } catch {
+      ok = legacyCopyText(PROFILE.email);
+    }
+
+    setCopyState(ok ? 'copied' : 'failed');
+    announce(ok ? 'Email copied to clipboard' : 'Copy failed');
+
+    resetTimerRef.current = setTimeout(() => {
+      setCopyState('idle');
+      setAnnouncement('');
+    }, 2000);
+  };
+
+  const isCopied = copyState === 'copied';
+  const isFailed = copyState === 'failed';
+
+  return (
+    <div className="mb-3">
+      <button
+        type="button"
+        onMouseEnter={isMobile ? undefined : playHoverTick}
+        onClick={handleCopy}
+        title="Copy email"
+        data-copied={isCopied ? '' : undefined}
+        data-failed={isFailed ? '' : undefined}
+        className={`group flex w-full touch-manipulation items-center gap-2 rounded-lg border px-3 py-2 text-left font-mono text-[11px] transition-[color,border-color,background-color,transform] duration-200 active:scale-[0.98] ${
+          isMobile ? 'min-h-[44px]' : 'min-h-[38px]'
+        } ${
+          isCopied
+            ? 'border-[var(--border-hover)] bg-[var(--surface-elevated)] text-[var(--text-primary)]'
+            : 'border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]'
+        }`}
+      >
+        {isCopied ? (
+          <Check
+            className="h-3.5 w-3.5 shrink-0 text-[var(--accent-indicator)]"
+            aria-hidden="true"
+          />
+        ) : (
+          <Mail
+            className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[var(--accent-indicator)]"
+            aria-hidden="true"
+          />
+        )}
+        <span className="min-w-0 flex-1 truncate">
+          {isCopied ? 'Copied!' : isFailed ? 'Copy failed' : PROFILE.email}
+        </span>
+      </button>
+      <span role="status" className="sr-only">
+        {announcement}
+      </span>
+    </div>
+  );
+}
 
 function UtilityControls({ isMobile = false }) {
   const {
@@ -250,8 +367,11 @@ export default function NavigationShell({ children }) {
                 })}
               </nav>
 
-              <div className="mt-5 border-t border-[var(--border-hairline)] pt-5">
-                <UtilityControls isMobile />
+              <div className="mt-5">
+                <EmailCopyControl isMobile />
+                <div className="border-t border-[var(--border-hairline)] pt-5">
+                  <UtilityControls isMobile />
+                </div>
               </div>
             </div>
 
@@ -304,7 +424,7 @@ export default function NavigationShell({ children }) {
                 >
                   <span
                     aria-hidden="true"
-                    className={`mr-2.5 h-3.5 w-0.5 rounded-full bg-[var(--text-primary)] transition-all duration-200 ${
+                    className={`mr-2.5 h-3.5 w-0.5 rounded-full bg-[var(--accent-indicator)] transition-all duration-200 ${
                       isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50'
                     }`}
                   />
@@ -315,8 +435,11 @@ export default function NavigationShell({ children }) {
           </nav>
         </div>
 
-        <div className="border-t border-[var(--border-hairline)] pt-5">
-          <UtilityControls />
+        <div>
+          <EmailCopyControl />
+          <div className="border-t border-[var(--border-hairline)] pt-5">
+            <UtilityControls />
+          </div>
         </div>
       </aside>
 

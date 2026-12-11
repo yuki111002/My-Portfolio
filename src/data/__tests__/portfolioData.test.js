@@ -15,6 +15,7 @@ describe('portfolioData single source of truth', () => {
   it('exports Nathaniel Yu profile with /profile.jpg, real social links, 2-column hero metadata, user-friendly bio, and internal /projects route', () => {
     expect(PROFILE).toBeDefined();
     expect(PROFILE.name).toBe('Nathaniel Yu');
+    expect(PROFILE.email).toBe('3yunatnat@gmail.com');
     expect(PROFILE.portrait).toBe('/profile.jpg');
     expect(PROFILE.basedIn).toBe('Antique, PH');
     expect(PROFILE.focus).toBe('Full-Stack Web Developer');
@@ -66,7 +67,7 @@ describe('portfolioData single source of truth', () => {
     ]);
 
     expect(PROJECTS[1].logoUrl).toBe('/StudyBuddy-logo.jpg');
-    expect(PROJECTS[1].previewImage).toBe('/StudyBuddy-preview.png');
+    expect(PROJECTS[1].previewImage).toBe('/studybuddy-landing.png');
     expect(PROJECTS[1].badges).toEqual(['PERSONAL PROJECT', 'WEBSITE']);
     expect(PROJECTS[1].visitUrl).toBe('https://studybuddy-ph.vercel.app/');
     expect(PROJECTS[1].techStack).toEqual([
@@ -95,10 +96,12 @@ describe('portfolioData single source of truth', () => {
       ).toBe(true);
     }
 
+    expect(PROJECTS[1].screenshots).toHaveLength(4);
     expect(PROJECTS[1].screenshots.map((s) => s.src)).toEqual([
-      '/StudyBuddy-preview.png',
+      '/studybuddy-landing.png',
       '/studybuddy-dashboard.png',
-      '/study-buddy-createquiz.png',
+      '/studybuddy-create-quiz.png',
+      '/studybuddy-quiz.png',
     ]);
     for (const shot of PROJECTS[1].screenshots) {
       expect(shot.alt.length).toBeGreaterThan(5);

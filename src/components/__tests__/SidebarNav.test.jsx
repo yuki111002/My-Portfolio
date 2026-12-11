@@ -371,6 +371,63 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     cancelRafSpy.mockRestore();
   });
 
+  it('renders 3yunatnat@gmail.com above theme/sound controls in desktop sidebar and mobile drawer with click-to-copy feedback', async () => {
+    const user = userEvent.setup();
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+
+    renderWithProvider();
+
+    const sidebar = screen.getByRole('complementary', {
+      name: /sidebar navigation/i,
+    });
+    const emailButton = within(sidebar).getByRole('button', {
+      name: /3yunatnat@gmail\.com/i,
+    });
+    expect(emailButton).toBeInTheDocument();
+    expect(emailButton).toHaveAttribute('title', 'Copy email');
+    expect(emailButton.querySelector('svg')).toBeInTheDocument();
+
+    const themeSwitcher = within(sidebar).getByRole('group', {
+      name: /theme switcher/i,
+    });
+    expect(
+      emailButton.compareDocumentPosition(themeSwitcher) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    await user.click(emailButton);
+    expect(writeTextMock).toHaveBeenCalledWith('3yunatnat@gmail.com');
+    expect(emailButton).not.toBeDisabled();
+    expect(within(sidebar).getByText(/copied!/i)).toBeInTheDocument();
+
+    // Live region sits outside the button so screen readers announce copy state reliably
+    const statusRegion = within(sidebar).getByRole('status');
+    expect(emailButton).not.toContainElement(statusRegion);
+
+    // Also present in mobile drawer above mobile theme switcher
+    await user.click(
+      screen.getByRole('button', { name: /open navigation menu/i })
+    );
+    const drawer = screen.getByRole('region', {
+      name: /mobile navigation menu/i,
+    });
+    const mobileEmailBtn = within(drawer).getByRole('button', {
+      name: /3yunatnat@gmail\.com/i,
+    });
+    const mobileThemeSwitcher = within(drawer).getByRole('group', {
+      name: /theme switcher/i,
+    });
+    expect(mobileEmailBtn).toHaveAttribute('title', 'Copy email');
+    expect(
+      mobileEmailBtn.compareDocumentPosition(mobileThemeSwitcher) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it('mounts the global WarpGridBackground canvas across every page wrapped by NavigationShell', () => {
     const { container } = renderWithProvider();
     const warpGrid = container.querySelector('canvas[data-warp-grid="true"]');

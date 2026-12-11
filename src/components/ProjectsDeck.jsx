@@ -261,7 +261,7 @@ export default function ProjectsDeck({ projects = [] }) {
                           animationPlayState:
                             isPaused || isModalOpen ? 'paused' : 'running',
                         }}
-                        className="project-progress-fill h-full w-full bg-[var(--text-primary)]/80"
+                        className="project-progress-fill h-full w-full bg-[var(--accent-indicator)]"
                       />
                     </div>
                   </article>
@@ -338,8 +338,8 @@ export default function ProjectsDeck({ projects = [] }) {
                 <span
                   className={`block h-1.5 rounded-full transition-all duration-300 ${
                     isActive
-                      ? 'w-6 bg-[var(--text-primary)]'
-                      : 'w-1.5 bg-[var(--border-hover)] hover:bg-[var(--text-muted)]'
+                      ? 'w-6 bg-[var(--accent-indicator)]'
+                      : 'w-1.5 bg-[var(--border-frame)] hover:bg-[var(--border-hover)]'
                   }`}
                 />
               </button>

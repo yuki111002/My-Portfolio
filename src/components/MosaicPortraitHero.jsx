@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import SignatureMark from '@/components/SignatureMark';
+import { Github, Linkedin } from 'lucide-react';
 import SoundLink from '@/components/SoundLink';
 import { usePreferences } from '@/context/PreferencesContext';
 import { PROFILE } from '@/data/portfolioData';
-import { SIGNATURE_PATH } from '@/data/signaturePath';
 
 const HEADER_METADATA = [
   { label: 'Based in', value: PROFILE.basedIn },
@@ -116,21 +115,74 @@ export function buildBackgroundMask(pixels, cols, rows) {
   return isBg;
 }
 
-function samplePortraitTiles(img, width, height) {
-  const pitch = width < 640 ? 5.5 : 8.5;
-  const gap = width < 640 ? 1.15 : 1.6;
+export function computePortraitFrame(
+  width,
+  height,
+  imgWidth = 400,
+  imgHeight = 400
+) {
+  const isMobile = width < 640;
+  const pitch = isMobile ? 4.6 : 6.5;
+  const gap = isMobile ? 0.9 : 1.25;
   const tileSize = pitch - gap;
 
-  // Enlarge portrait to cover full viewport height/width on both desktop and mobile
-  const boxH = height * 0.96;
-  const boxW = Math.min(width * 1.06, Math.max(width * 0.78, boxH * 1.02));
-  const cols = Math.max(36, Math.floor(boxW / pitch));
-  const rows = Math.max(44, Math.floor(boxH / pitch));
+  // Preserve full portrait aspect ratio inside a balanced centered frame with generous breathing room
+  const imgAspect = imgWidth / Math.max(1, imgHeight);
+  const maxBoxW = isMobile
+    ? Math.min(width * 0.78, 320)
+    : width >= 1024
+      ? Math.min(width * 0.44, 430)
+      : Math.min(width * 0.54, 380);
+  const maxBoxH = isMobile
+    ? Math.min(height * 0.48, 320)
+    : Math.min(height * 0.62, 430);
 
+  let boxW = maxBoxW;
+  let boxH = boxW / imgAspect;
+  if (boxH > maxBoxH) {
+    boxH = maxBoxH;
+    boxW = boxH * imgAspect;
+  }
+
+  const cols = Math.max(36, Math.floor(boxW / pitch));
+  const rows = Math.max(36, Math.floor(boxH / pitch));
   const gridW = cols * pitch;
   const gridH = rows * pitch;
   const offsetX = Math.floor((width - gridW) / 2);
-  const offsetY = Math.floor(height - gridH + pitch * 0.5);
+  const offsetY = Math.round(
+    isMobile
+      ? Math.max(44, (height - gridH) * 0.25)
+      : Math.max(64, (height - gridH) * 0.34)
+  );
+
+  return { pitch, gap, tileSize, cols, rows, gridW, gridH, offsetX, offsetY };
+}
+
+export function getPortraitTileStyle(normLuma, isDark, tileSize) {
+  const clamped = Math.min(1, Math.max(0, normLuma));
+  if (isDark) {
+    // Rich Sage Pine luminance ramp from Sage Forest (#223225) up to Sage Mist (#DFE3D4)
+    const size = tileSize * (0.36 + 0.64 * clamped);
+    const r = Math.round(34 + clamped * (223 - 34));
+    const g = Math.round(50 + clamped * (227 - 50));
+    const b = Math.round(37 + clamped * (212 - 37));
+    const alpha = Number((0.42 + clamped * 0.58).toFixed(2));
+    return { size, r, g, b, alpha };
+  }
+
+  // Deep Sage Obsidian (#0B100B) to Sage Forest (#223225) halftone ink for crisp contrast on #DFE3D4
+  const ink = Math.pow(1 - clamped, 0.85);
+  const size = tileSize * (0.34 + 0.66 * ink);
+  const r = Math.round(11 + clamped * (58 - 11));
+  const g = Math.round(16 + clamped * (79 - 16));
+  const b = Math.round(11 + clamped * (59 - 11));
+  const alpha = Number((0.84 + ink * 0.16).toFixed(2));
+  return { size, r, g, b, alpha };
+}
+
+function samplePortraitTiles(img, width, height) {
+  const { pitch, tileSize, cols, rows, offsetX, offsetY } =
+    computePortraitFrame(width, height, img.naturalWidth, img.naturalHeight);
 
   const offscreen = document.createElement('canvas');
   offscreen.width = cols;
@@ -138,23 +190,17 @@ function samplePortraitTiles(img, width, height) {
   const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
   if (!offCtx) return [];
 
-  // Cover crop anchored near top so head sits right under the top metadata bar
-  const imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
-  const boxAspect = cols / rows;
-  let sx = 0;
-  let sy = 0;
-  let sw = img.naturalWidth;
-  let sh = img.naturalHeight;
-
-  if (imgAspect > boxAspect) {
-    sw = img.naturalHeight * boxAspect;
-    sx = (img.naturalWidth - sw) / 2;
-  } else {
-    sh = img.naturalWidth / boxAspect;
-    sy = Math.max(0, (img.naturalHeight - sh) * 0.04);
-  }
-
-  offCtx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+  offCtx.drawImage(
+    img,
+    0,
+    0,
+    img.naturalWidth,
+    img.naturalHeight,
+    0,
+    0,
+    cols,
+    rows
+  );
   const pixels = offCtx.getImageData(0, 0, cols, rows).data;
   const bgMask = buildBackgroundMask(pixels, cols, rows);
 
@@ -169,7 +215,6 @@ function samplePortraitTiles(img, width, height) {
       const a = pixels[p + 3];
       if (a < 20) continue;
 
-      // Pure high-contrast black & white luminance
       const rawLuma =
         (0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2]) /
         255;
@@ -196,25 +241,6 @@ function samplePortraitTiles(img, width, height) {
   return tiles;
 }
 
-function drawCanvasSignature(ctx, width, height, strokeColor) {
-  if (typeof Path2D === 'undefined') return;
-  const sigW = width * 1.06;
-  const scale = sigW / 516;
-  const sigH = 276 * scale;
-  const x = (width - sigW) * 0.5;
-  const y = Math.max(height * 0.04, (height - sigH) * 0.34);
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.strokeStyle = strokeColor;
-  ctx.lineWidth = 2.1;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.stroke(new Path2D(SIGNATURE_PATH));
-  ctx.restore();
-}
-
 function applyPixelRift(ctx, width, height, progress, isDark) {
   if (progress >= 0.96) {
     ctx.clearRect(0, 0, width, height);
@@ -238,9 +264,9 @@ function applyPixelRift(ctx, width, height, progress, isDark) {
   const band = Math.min(cell * 6.5, maxR * 0.28) * edgeFade;
 
   const palette = isDark
-    ? ['#ffffff', '#e4e4e7', '#a1a1aa', '#52525e']
-    : ['#111116', '#27272a', '#52525e', '#a1a1aa'];
-  const rimHighlight = isDark ? '#ffffff' : '#111116';
+    ? ['#DFE3D4', '#A7B79C', '#5F765E', '#223225']
+    : ['#0B100B', '#223225', '#5F765E', '#A7B79C'];
+  const rimHighlight = isDark ? '#DFE3D4' : '#0B100B';
 
   for (let gy = 0; gy < height; gy += cell) {
     for (let gx = 0; gx < width; gx += cell) {
@@ -378,11 +404,11 @@ export default function MosaicPortraitHero() {
       ctx.clearRect(0, 0, width, height);
 
       const isDark = themeRef.current === 'dark';
-      const bgHex = isDark ? '#121215' : '#f4f4f6';
-      const speckleRgb = isDark ? '250,250,250' : '17,17,22';
+      const bgHex = isDark ? '#0B100B' : '#DFE3D4';
+      const speckleRgb = isDark ? '167,183,156' : '34,50,37';
       const progress = riftRef.current;
 
-      // During scroll rift, canvas owns backdrop + signature so clearRect tears through everything cleanly
+      // During scroll rift, canvas owns backdrop so clearRect tears through cleanly
       if (progress > 0.005) {
         ctx.fillStyle = bgHex;
         ctx.fillRect(0, 0, width, height);
@@ -395,40 +421,24 @@ export default function MosaicPortraitHero() {
         ctx.fillRect(s.x, s.y, s.size, s.size);
       }
 
-      if (progress > 0.005) {
-        drawCanvasSignature(
-          ctx,
-          width,
-          height,
-          isDark ? 'rgba(250,250,250,0.22)' : 'rgba(17,17,22,0.2)'
-        );
-      }
-
-      // Occlude the giant signature strictly behind Nathaniel's profile silhouette
+      // Occlude background wireframe grid strictly behind the portrait silhouette
       ctx.fillStyle = bgHex;
       for (let i = 0; i < tiles.length; i++) {
         const t = tiles[i];
         ctx.fillRect(t.x - 0.5, t.y - 0.5, t.pitch + 1, t.pitch + 1);
       }
 
-      // Crisp Black & White halftone square tiles
+      // Crisp Sage Pine halftone square tiles
       for (let i = 0; i < tiles.length; i++) {
         const t = tiles[i];
-        if (isDark) {
-          const size = t.tileSize * (0.36 + 0.64 * t.normLuma);
-          const inset = (t.pitch - size) * 0.5;
-          const v = Math.round(52 + t.normLuma * 203);
-          const alpha = (0.34 + t.normLuma * 0.66).toFixed(2);
-          ctx.fillStyle = `rgba(${v},${v},${v},${alpha})`;
-          ctx.fillRect(t.x + inset, t.y + inset, size, size);
-        } else {
-          const ink = 1 - t.normLuma;
-          const size = t.tileSize * (0.38 + 0.62 * (0.35 + ink * 0.65));
-          const inset = (t.pitch - size) * 0.5;
-          const v = Math.round(18 + t.normLuma * 195);
-          ctx.fillStyle = `rgba(${v},${v},${v},0.88)`;
-          ctx.fillRect(t.x + inset, t.y + inset, size, size);
-        }
+        const { size, r, g, b, alpha } = getPortraitTileStyle(
+          t.normLuma,
+          isDark,
+          t.tileSize
+        );
+        const inset = (t.pitch - size) * 0.5;
+        ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+        ctx.fillRect(t.x + inset, t.y + inset, size, size);
       }
 
       if (progress > 0.005) {
@@ -571,7 +581,6 @@ export default function MosaicPortraitHero() {
     riftProgress <= 0.86
       ? 1
       : Math.max(0, 1 - (riftProgress - 0.86) / 0.1);
-  const riftActive = riftProgress > 0.005;
   const riftDone = riftProgress >= 0.96;
 
   return (
@@ -594,30 +603,13 @@ export default function MosaicPortraitHero() {
               : 'pointer-events-auto'
         }`}
       >
-        {/* Layer 1 (BEHIND portrait): Oversized edge-to-edge custom signature */}
-        <div
-          data-hero-signature="true"
-          data-layer="behind-portrait"
-          data-reduced-motion={reducedMotion ? 'true' : 'false'}
-          aria-hidden="true"
-          style={{ opacity: riftActive ? 0 : 1 }}
-          className="pointer-events-none absolute inset-x-[-4%] top-[12%] z-[1] flex items-center justify-center text-[var(--text-primary)]/20 sm:top-[6%] lg:inset-x-[-2%] lg:top-[3%]"
-        >
-          <SignatureMark
-            decorative
-            animate={!reducedMotion}
-            strokeWidth={2.0}
-            className="h-auto w-full max-w-none"
-          />
-        </div>
-
-        {/* Layer 2 (IN FRONT of signature): Full-bleed B&W mosaic portrait + scroll pixel rift */}
+        {/* Balanced Sage Pine halftone mosaic portrait + scroll pixel rift */}
         <canvas
           ref={canvasRef}
           role="img"
           aria-label={PROFILE.portraitAlt || PROFILE.name}
           data-portrait-src={PROFILE.portrait}
-          data-color-mode="bw"
+          data-color-mode="sage-pine"
           style={{ opacity: canvasOpacity }}
           className="absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
         />
@@ -699,31 +691,39 @@ export default function MosaicPortraitHero() {
 
             <nav
               aria-label="Social links"
-              className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-[var(--text-muted)]"
+              className="mt-4 flex flex-wrap items-center gap-3"
             >
-              {PROFILE.links.map((link, index) => (
-                <span
-                  key={link.label}
-                  className="inline-flex items-center gap-2"
-                >
-                  {index > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="text-[var(--border-hover)]"
-                    >
-                      /
-                    </span>
-                  )}
+              {PROFILE.links.map((link, index) => {
+                const isPrimary = index === 0;
+                const isLinkedin = link.label.toLowerCase() === 'linkedin';
+                const Icon = isLinkedin ? Linkedin : Github;
+                const displayLabel = isLinkedin ? 'LinkedIn' : 'GitHub';
+
+                return (
                   <SoundLink
+                    key={link.label}
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[34px] items-center px-0.5 text-[var(--text-primary)] transition-all duration-200 hover:text-[var(--text-muted)] active:scale-[0.98]"
+                    data-cta-variant={isPrimary ? 'primary' : 'secondary'}
+                    className={`group relative inline-flex min-h-[44px] touch-manipulation items-center justify-center overflow-hidden rounded-xl border px-5 py-2.5 font-mono text-xs font-medium tracking-wide shadow-[var(--pill-shadow)] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] ${
+                      isPrimary
+                        ? 'border-transparent bg-[#223225] text-[#DFE3D4] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:bg-[#DFE3D4] dark:text-[#0B100B] dark:hover:text-[#F4F6EE] dark:focus-visible:text-[#F4F6EE]'
+                        : 'border-[#5F765E]/40 bg-[#F4F6EE] text-[#0B100B] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:border-[#5F765E]/50 dark:bg-[#223225]/60 dark:text-[#DFE3D4] dark:hover:border-[#A7B79C] dark:hover:text-[#F4F6EE] dark:focus-visible:border-[#A7B79C] dark:focus-visible:text-[#F4F6EE]'
+                    }`}
                   >
-                    {link.label} ↗
+                    <span
+                      aria-hidden="true"
+                      data-cta-hover-fill="true"
+                      className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
+                    />
+                    <span className="relative z-10 inline-flex items-center gap-2">
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{displayLabel}</span>
+                    </span>
                   </SoundLink>
-                </span>
-              ))}
+                );
+              })}
             </nav>
           </div>
 

@@ -1,5 +1,6 @@
 export const PROFILE = {
   name: 'Nathaniel Yu',
+  email: '3yunatnat@gmail.com',
   role: 'Full-Stack & Generative AI Engineer',
   basedIn: 'Antique, PH',
   focus: 'Full-Stack Web Developer',
@@ -104,7 +105,7 @@ export const PROJECTS = [
     ],
     badges: ['PERSONAL PROJECT', 'WEBSITE'],
     logoUrl: '/StudyBuddy-logo.jpg',
-    previewImage: '/StudyBuddy-preview.png',
+    previewImage: '/studybuddy-landing.png',
     iconType: 'edu',
     visitUrl: 'https://studybuddy-ph.vercel.app/',
     techStack: [
@@ -119,19 +120,24 @@ export const PROJECTS = [
     ],
     screenshots: [
       {
-        src: '/StudyBuddy-preview.png',
-        alt: 'StudyBuddy landing page',
+        src: '/studybuddy-landing.png',
+        alt: 'StudyBuddy dark-mode landing page',
         caption: 'StudyBuddy Landing Page',
       },
       {
         src: '/studybuddy-dashboard.png',
-        alt: 'StudyBuddy dashboard with decks and attempts',
-        caption: 'Study Dashboard with Decks & Attempts',
+        alt: 'StudyBuddy study dashboard with decks and attempts',
+        caption: 'Study Dashboard (Decks & Attempts)',
       },
       {
-        src: '/study-buddy-createquiz.png',
-        alt: 'StudyBuddy create a new quiz form',
-        caption: 'Create a New Quiz Form',
+        src: '/studybuddy-create-quiz.png',
+        alt: 'StudyBuddy create a new quiz interface',
+        caption: 'Create a New Quiz',
+      },
+      {
+        src: '/studybuddy-quiz.png',
+        alt: 'StudyBuddy interactive quiz with Pip reaction',
+        caption: 'Interactive Quiz & Pip Reaction',
       },
     ],
   },

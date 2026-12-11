@@ -331,7 +331,7 @@ export default function ProjectDetailModal({ project, onClose }) {
             <div className="relative">
               <div
                 data-testid="modal-carousel-stage"
-                className="relative isolate aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[#0E0E11] shadow-inner ring-1 ring-black/5 [transform:translateZ(0)] dark:border-[#2B2B33] dark:ring-white/5"
+                className="relative isolate aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[#0B100B] shadow-inner ring-1 ring-black/5 [transform:translateZ(0)] dark:border-[#223225] dark:ring-white/5"
               >
                 {hasScreenshots ? (
                   normalizedScreenshots.map((slide, idx) => {
@@ -470,8 +470,8 @@ export default function ProjectDetailModal({ project, onClose }) {
                     <span
                       className={`block h-1.5 rounded-full transition-all duration-300 ${
                         isActive
-                          ? 'w-6 bg-[var(--text-primary)]'
-                          : 'w-1.5 bg-[var(--border-hover)] hover:bg-[var(--text-muted)]'
+                          ? 'w-6 bg-[var(--accent-indicator)]'
+                          : 'w-1.5 bg-[var(--border-frame)] hover:bg-[var(--border-hover)]'
                       }`}
                     />
                   </button>
@@ -510,7 +510,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                     >
                       <span
                         aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--text-primary)]/75"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-indicator)]"
                       />
                       <span>{feature}</span>
                     </li>

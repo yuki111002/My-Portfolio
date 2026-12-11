@@ -120,8 +120,8 @@ export default function WarpGridBackground() {
       const spacing = getSpacing();
 
       ctx.strokeStyle = isDark
-        ? 'rgba(250, 250, 250, 0.055)'
-        : 'rgba(17, 17, 22, 0.065)';
+        ? 'rgba(34, 50, 37, 0.55)'
+        : 'rgba(95, 118, 94, 0.15)';
       ctx.lineWidth = 1;
       ctx.beginPath();
 
@@ -175,8 +175,8 @@ export default function WarpGridBackground() {
       ctx.clearRect(0, 0, width, height);
 
       const baseStroke = isDark
-        ? 'rgba(250, 250, 250, 0.08)'
-        : 'rgba(17, 17, 22, 0.085)';
+        ? 'rgba(34, 50, 37, 0.68)'
+        : 'rgba(95, 118, 94, 0.16)';
 
       ctx.lineWidth = 1;
       ctx.strokeStyle = baseStroke;

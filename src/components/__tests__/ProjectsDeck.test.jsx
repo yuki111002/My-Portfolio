@@ -98,7 +98,7 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(within(activeCard).getByText('PERSONAL PROJECT')).toBeInTheDocument();
     expect(
       within(activeCard).getByAltText('StudyBuddy preview')
-    ).toHaveAttribute('src', '/StudyBuddy-preview.png');
+    ).toHaveAttribute('src', '/studybuddy-landing.png');
     expect(
       within(activeCard).getByRole('link', { name: /^visit$/i })
     ).toHaveAttribute('href', 'https://studybuddy-ph.vercel.app/');

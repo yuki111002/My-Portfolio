@@ -90,14 +90,14 @@ export default function CertificationsSection({ items = [] }) {
           >
             <div
               onClick={(event) => event.stopPropagation()}
-              className="animate-modal-in relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#2B2B33] bg-[#16161A] shadow-2xl will-change-[transform,opacity]"
+              className="animate-modal-in relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] shadow-2xl will-change-[transform,opacity]"
             >
-              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#2A2A32] px-5 py-4">
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border-hairline)] px-5 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono text-sm font-medium leading-snug text-[#FAFAFA] sm:text-base">
+                  <p className="font-mono text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-base">
                     {activeCert.title}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                     {activeCert.issuer} · {activeCert.issuedDate}
                   </p>
                 </div>
@@ -106,13 +106,13 @@ export default function CertificationsSection({ items = [] }) {
                   type="button"
                   onClick={handleClose}
                   aria-label="Close certificate preview"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#2F2F38] bg-[#222227] text-[#FAFAFA] transition-colors duration-200 hover:border-[#52525E]"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--border-hover)]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex min-h-0 flex-1 items-center justify-center bg-[#101013] p-4 sm:p-6">
+              <div className="flex min-h-0 flex-1 items-center justify-center bg-[var(--canvas)]/80 p-4 sm:p-6">
                 <Image
                   src={activeCert.imageUrl}
                   alt={activeCert.title}
@@ -124,7 +124,7 @@ export default function CertificationsSection({ items = [] }) {
 
               <div
                 data-testid="cert-modal-footer"
-                className="flex shrink-0 items-center justify-center border-t border-[#2B2B33] bg-[#16161A] px-5 py-4"
+                className="flex shrink-0 items-center justify-center border-t border-[var(--border-hairline)] bg-[var(--card-deck)] px-5 py-4"
               >
                 <a
                   href={activeCert.verifyUrl}
@@ -132,12 +132,12 @@ export default function CertificationsSection({ items = [] }) {
                   rel="noopener noreferrer"
                   onMouseEnter={playHoverTick}
                   onClick={playClickTick}
-                  className="group relative inline-flex min-h-[42px] w-full touch-manipulation items-center justify-center overflow-hidden rounded-lg border border-transparent bg-[#FAFAFA] px-5 py-2 font-mono text-xs font-medium text-[#121215] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#52525E] hover:text-[#FAFAFA] focus-visible:border-[#52525E] focus-visible:text-[#FAFAFA] active:scale-[0.98] sm:w-auto"
+                  className="group relative inline-flex min-h-[42px] w-full touch-manipulation items-center justify-center overflow-hidden rounded-lg border border-transparent bg-[var(--btn-primary-bg)] px-5 py-2 font-mono text-xs font-medium text-[var(--btn-primary-text)] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] active:scale-[0.98] sm:w-auto"
                 >
                   <span
                     aria-hidden="true"
                     data-visit-hover-fill="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-[#27272A] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
                   />
                   <span className="relative z-10">Verify on Credly</span>
                 </a>

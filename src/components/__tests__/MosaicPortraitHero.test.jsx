@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, within, fireEvent } from '@testing-library/react';
 import MosaicPortraitHero, {
   buildBackgroundMask,
+  computePortraitFrame,
+  getPortraitTileStyle,
 } from '@/components/MosaicPortraitHero';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 
@@ -70,10 +72,10 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(trackCopies[0].textContent).toContain('Full-Stack Web Developer');
     expect(trackCopies[0].querySelector('.truncate')).toBeNull();
 
-    // Only the single oversized signature behind the portrait remains
+    // Hero no longer renders the background signature SVG (kept exclusively in LoadingSkeletonModal)
     const signatures = container.querySelectorAll('svg[data-signature-mark="true"]');
-    expect(signatures).toHaveLength(1);
-    expect(signatures[0]).toHaveAttribute('stroke', 'currentColor');
+    expect(signatures).toHaveLength(0);
+    expect(container.querySelector('[data-hero-signature="true"]')).toBeNull();
 
     // No top theme toggle and no Explore the work CTA in the hero
     expect(
@@ -86,7 +88,7 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     ).not.toBeInTheDocument();
   });
 
-  it('renders full-bleed B&W mosaic portrait from /profile.jpg with signature behind profile and exact Tagline + Subtext intro', () => {
+  it('renders balanced mosaic portrait from /profile.jpg without hero signature, with prominent GitHub/LinkedIn CTA buttons and Tagline + Subtext intro', () => {
     const { container } = render(
       <PreferencesProvider>
         <MosaicPortraitHero />
@@ -98,19 +100,24 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     );
     expect(canvas).toBeInTheDocument();
     expect(canvas).toHaveAttribute('role', 'img');
-    expect(canvas).toHaveAttribute('data-color-mode', 'bw');
+    expect(canvas).toHaveAttribute('data-color-mode', 'sage-pine');
     expect(canvas.className).toMatch(/inset-0/);
 
-    const bgSignature = container.querySelector('[data-hero-signature="true"]');
-    expect(bgSignature).toBeInTheDocument();
-    expect(bgSignature).toHaveAttribute('data-layer', 'behind-portrait');
-    expect(bgSignature).toHaveAttribute('aria-hidden', 'true');
-    expect(bgSignature.className).toMatch(/pointer-events-none/);
-    expect(bgSignature.className).toMatch(/text-\[var\(--text-primary\)\]\/(20|22|25)\b/);
-    expect(
-      bgSignature.compareDocumentPosition(canvas) &
-        Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    expect(container.querySelector('[data-hero-signature="true"]')).toBeNull();
+    expect(container.querySelectorAll('svg[data-signature-mark="true"]')).toHaveLength(0);
+
+    // Prominent GitHub (primary) & LinkedIn (secondary) CTA buttons with icons and sliding hover fill
+    const socialNav = screen.getByRole('navigation', { name: /social links/i });
+    const githubCta = within(socialNav).getByRole('link', { name: /^github$/i });
+    const linkedinCta = within(socialNav).getByRole('link', { name: /^linkedin$/i });
+    expect(githubCta).toHaveAttribute('data-cta-variant', 'primary');
+    expect(linkedinCta).toHaveAttribute('data-cta-variant', 'secondary');
+    expect(githubCta.querySelector('svg')).toBeInTheDocument();
+    expect(linkedinCta.querySelector('svg')).toBeInTheDocument();
+    expect(githubCta.querySelector('[data-cta-hover-fill="true"]')).toBeInTheDocument();
+    expect(linkedinCta.querySelector('[data-cta-hover-fill="true"]')).toBeInTheDocument();
+    expect(socialNav.textContent).not.toContain('↗');
+    expect(socialNav.textContent).not.toContain('/');
 
     const heading = screen.getByRole('heading', { level: 1, name: 'Nathaniel Yu' });
     expect(heading.className).toMatch(/font-pixel/);
@@ -252,6 +259,35 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(header.className).toMatch(/pointer-events-none/);
   });
 
+  it('frames portrait with balanced breathing room on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
+    const desktopFrame = computePortraitFrame(1200, 900, 400, 400);
+    expect(desktopFrame.gridW).toBeLessThanOrEqual(450);
+    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(320);
+    expect(desktopFrame.offsetX).toBeGreaterThan(200);
+    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(56);
+
+    const mobileFrame = computePortraitFrame(375, 700, 400, 400);
+    expect(mobileFrame.gridW).toBeLessThanOrEqual(330);
+    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(220);
+    expect(mobileFrame.offsetX).toBeGreaterThan(20);
+    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(40);
+
+    // Light mode ink must stay deep Sage Obsidian/Forest even on bright skin tones (no washed-out light gray)
+    const lightHighlight = getPortraitTileStyle(0.85, false, 5.2);
+    const lightShadow = getPortraitTileStyle(0.15, false, 5.2);
+    expect(lightHighlight.r).toBeLessThanOrEqual(72);
+    expect(lightHighlight.g).toBeLessThanOrEqual(92);
+    expect(lightHighlight.b).toBeLessThanOrEqual(72);
+    expect(lightHighlight.alpha).toBeGreaterThanOrEqual(0.82);
+    expect(lightShadow.r).toBeLessThanOrEqual(20);
+    expect(lightShadow.size).toBeGreaterThan(lightHighlight.size);
+
+    // Dark mode highlights lift cleanly to Sage Mist (#DFE3D4)
+    const darkHighlight = getPortraitTileStyle(0.95, true, 5.2);
+    expect(darkHighlight.r).toBeGreaterThanOrEqual(195);
+    expect(darkHighlight.g).toBeGreaterThanOrEqual(205);
+  });
+
   it('respects prefers-reduced-motion and skips scroll rift / continuous animation frames', () => {
     mockMatchMedia(true);
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame');
@@ -261,9 +297,6 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
         <MosaicPortraitHero />
       </PreferencesProvider>
     );
-
-    const bgSignature = container.querySelector('[data-hero-signature="true"]');
-    expect(bgSignature).toHaveAttribute('data-reduced-motion', 'true');
 
     const canvas = container.querySelector(
       'canvas[data-portrait-src="/profile.jpg"]'

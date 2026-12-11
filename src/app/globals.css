@@ -49,135 +49,143 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-/* Light mode semantic tokens — dimensional cool-gray canvas + pure-white elevated surfaces */
+/* Light mode semantic tokens — Sage Pine architectural sage mist canvas + elevated off-white sage surfaces */
 :root {
   color-scheme: light;
+  --sage-mist: #DFE3D4;
+  --sage-soft: #A7B79C;
+  --sage-pine: #5F765E;
+  --sage-forest: #223225;
+  --sage-obsidian: #0B100B;
+
   --radius: 0.625rem;
-  --background: #f4f4f6;
-  --foreground: #111116;
-  --card-foreground: #111116;
-  --popover: #ffffff;
-  --popover-foreground: #111116;
-  --primary: #111116;
-  --primary-foreground: #ffffff;
-  --secondary: #eaeaf0;
-  --secondary-foreground: #111116;
-  --muted: #ececf0;
-  --muted-foreground: #52525e;
-  --accent: #ececf0;
-  --accent-foreground: #111116;
+  --background: #DFE3D4;
+  --foreground: #0B100B;
+  --card-foreground: #0B100B;
+  --popover: #F4F6EE;
+  --popover-foreground: #0B100B;
+  --primary: #223225;
+  --primary-foreground: #DFE3D4;
+  --secondary: #E7ECDD;
+  --secondary-foreground: #0B100B;
+  --muted: #E6EBDC;
+  --muted-foreground: #495E48;
+  --accent: #E7ECDD;
+  --accent-foreground: #0B100B;
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #e2e2e8;
-  --input: #dcdce4;
-  --ring: #a1a1b0;
-  --chart-1: #111116;
-  --chart-2: #3f3f4a;
-  --chart-3: #6b6b78;
-  --chart-4: #a1a1b0;
-  --chart-5: #dcdce4;
-  --sidebar-foreground: #111116;
-  --sidebar-primary: #111116;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ececf0;
-  --sidebar-accent-foreground: #111116;
-  --sidebar-border: #e2e2e8;
-  --sidebar-ring: #a1a1b0;
-  --canvas: #f4f4f6;
-  --sidebar: #fafafb;
-  --surface: #ffffff;
-  --surface-elevated: #ffffff;
-  --card: #ffffff;
-  --card-deck: #ffffff;
-  --card-side: #fafafb;
-  --card-hover: #ffffff;
-  --border-hairline: #e2e2e8;
-  --border-frame: #dcdce4;
-  --border-hover: #a1a1b0;
-  --text-primary: #111116;
-  --text-secondary: #27272e;
-  --text-muted: #52525e;
-  --text-subtle: #6b6b78;
-  --btn-primary-bg: #111116;
-  --btn-primary-text: #ffffff;
-  --btn-primary-hover: #27272e;
-  --squircle-bg: #111116;
-  --squircle-text: #ffffff;
-  --dot-color: rgba(17, 17, 22, 0.12);
-  --pill-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --card-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --deck-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --card-hover-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.12);
-  --scrollbar-line: rgba(0, 0, 0, 0.16);
-  --scrollbar-thumb: #27272a;
-  --scrollbar-thumb-hover: #111116;
-  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%23111116' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%23111116' stroke='%23ffffff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
+  --border: rgba(95, 118, 94, 0.3);
+  --input: #A7B79C;
+  --ring: #5F765E;
+  --accent-indicator: #5F765E;
+  --chart-1: #223225;
+  --chart-2: #5F765E;
+  --chart-3: #A7B79C;
+  --chart-4: #495E48;
+  --chart-5: #DFE3D4;
+  --sidebar-foreground: #0B100B;
+  --sidebar-primary: #223225;
+  --sidebar-primary-foreground: #DFE3D4;
+  --sidebar-accent: #E7ECDD;
+  --sidebar-accent-foreground: #0B100B;
+  --sidebar-border: rgba(95, 118, 94, 0.3);
+  --sidebar-ring: #5F765E;
+  --canvas: #DFE3D4;
+  --sidebar: #F4F6EE;
+  --surface: #F4F6EE;
+  --surface-elevated: #FAFBF7;
+  --card: #F4F6EE;
+  --card-deck: #F4F6EE;
+  --card-side: #EAEFE0;
+  --card-hover: #FAFBF7;
+  --border-hairline: rgba(95, 118, 94, 0.3);
+  --border-frame: #A7B79C;
+  --border-hover: #5F765E;
+  --text-primary: #0B100B;
+  --text-secondary: #223225;
+  --text-muted: #495E48;
+  --text-subtle: #4F654E;
+  --btn-primary-bg: #223225;
+  --btn-primary-text: #DFE3D4;
+  --btn-primary-hover: #5F765E;
+  --squircle-bg: #223225;
+  --squircle-text: #DFE3D4;
+  --dot-color: rgba(34, 50, 37, 0.16);
+  --pill-shadow: 0 1px 2px rgba(11, 16, 11, 0.08);
+  --card-shadow: 0 6px 22px -6px rgba(11, 16, 11, 0.12), 0 2px 4px rgba(11, 16, 11, 0.06);
+  --deck-shadow: 0 18px 40px -10px rgba(11, 16, 11, 0.18), 0 3px 8px rgba(11, 16, 11, 0.08);
+  --card-hover-shadow: 0 16px 32px -8px rgba(34, 50, 37, 0.2), 0 2px 6px rgba(11, 16, 11, 0.08);
+  --scrollbar-line: rgba(34, 50, 37, 0.2);
+  --scrollbar-thumb: #5F765E;
+  --scrollbar-thumb-hover: #223225;
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%230B100B' stroke='%23DFE3D4' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%230B100B' stroke='%23DFE3D4' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
 }
 
-/* Dark mode semantic tokens — elevated charcoal-slate palette */
+/* Dark mode semantic tokens — Sage Pine obsidian canvas + deep forest elevated surfaces */
 .dark {
   color-scheme: dark;
-  --background: #121215;
-  --foreground: #fafafa;
-  --card-foreground: #fafafa;
-  --popover: #18181c;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #121215;
-  --secondary: #222227;
-  --secondary-foreground: #fafafa;
-  --muted: #222227;
-  --muted-foreground: #a1a1aa;
-  --accent: #222227;
-  --accent-foreground: #fafafa;
+  --background: #0B100B;
+  --foreground: #DFE3D4;
+  --card-foreground: #DFE3D4;
+  --popover: #162018;
+  --popover-foreground: #DFE3D4;
+  --primary: #DFE3D4;
+  --primary-foreground: #0B100B;
+  --secondary: #162018;
+  --secondary-foreground: #DFE3D4;
+  --muted: #162018;
+  --muted-foreground: #A7B79C;
+  --accent: #162018;
+  --accent-foreground: #DFE3D4;
   --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  --border: #2a2a32;
-  --input: #2f2f38;
-  --ring: #52525e;
-  --chart-1: #fafafa;
-  --chart-2: #d4d4d8;
-  --chart-3: #a1a1aa;
-  --chart-4: #71717a;
-  --chart-5: #3f3f46;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #fafafa;
-  --sidebar-primary-foreground: #121215;
-  --sidebar-accent: #222227;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #2a2a32;
-  --sidebar-ring: #52525e;
-  --canvas: #121215;
-  --sidebar: #17171b;
-  --surface: #18181c;
-  --surface-elevated: #222227;
-  --card: #17171b;
-  --card-deck: #18181c;
-  --card-side: #151519;
-  --card-hover: #1e1e24;
-  --border-hairline: #2a2a32;
-  --border-frame: #2f2f38;
-  --border-hover: #52525e;
-  --text-primary: #fafafa;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --text-subtle: #71717a;
-  --btn-primary-bg: #fafafa;
-  --btn-primary-text: #121215;
-  --btn-primary-hover: #e4e4e7;
-  --squircle-bg: #fafafa;
-  --squircle-text: #121215;
-  --dot-color: rgba(250, 250, 250, 0.14);
-  --pill-shadow: none;
-  --card-shadow: none;
-  --deck-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
-  --card-hover-shadow: 0 20px 40px -15px rgba(255, 255, 255, 0.09);
-  --scrollbar-line: rgba(255, 255, 255, 0.14);
-  --scrollbar-thumb: #3f3f46;
-  --scrollbar-thumb-hover: #71717a;
-  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%23ffffff' stroke='%23121215' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
-  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%23ffffff' stroke='%23121215' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
+  --destructive-foreground: #DFE3D4;
+  --border: #223225;
+  --input: #223225;
+  --ring: #A7B79C;
+  --accent-indicator: #A7B79C;
+  --chart-1: #DFE3D4;
+  --chart-2: #A7B79C;
+  --chart-3: #5F765E;
+  --chart-4: #223225;
+  --chart-5: #121A13;
+  --sidebar-foreground: #DFE3D4;
+  --sidebar-primary: #DFE3D4;
+  --sidebar-primary-foreground: #0B100B;
+  --sidebar-accent: #162018;
+  --sidebar-accent-foreground: #DFE3D4;
+  --sidebar-border: #223225;
+  --sidebar-ring: #A7B79C;
+  --canvas: #0B100B;
+  --sidebar: #121A13;
+  --surface: #121A13;
+  --surface-elevated: #162018;
+  --card: #121A13;
+  --card-deck: #162018;
+  --card-side: #111912;
+  --card-hover: #1B271D;
+  --border-hairline: #223225;
+  --border-frame: #223225;
+  --border-hover: #5F765E;
+  --text-primary: #DFE3D4;
+  --text-secondary: #A7B79C;
+  --text-muted: #7C927A;
+  --text-subtle: #6E856C;
+  --btn-primary-bg: #DFE3D4;
+  --btn-primary-text: #0B100B;
+  --btn-primary-hover: #5F765E;
+  --squircle-bg: #DFE3D4;
+  --squircle-text: #0B100B;
+  --dot-color: rgba(167, 183, 156, 0.16);
+  --pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --card-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
+  --deck-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(95, 118, 94, 0.14);
+  --card-hover-shadow: 0 20px 40px -15px rgba(95, 118, 94, 0.24);
+  --scrollbar-line: rgba(95, 118, 94, 0.28);
+  --scrollbar-thumb: #5F765E;
+  --scrollbar-thumb-hover: #A7B79C;
+  --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%23DFE3D4' stroke='%230B100B' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%23DFE3D4' stroke='%230B100B' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
 }
 
 @layer base {
@@ -467,7 +475,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid var(--text-primary);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
   border-radius: 3px;
 }
@@ -522,13 +530,27 @@ button:disabled {
 
 @media (prefers-contrast: more) {
   :root {
-    --scrollbar-thumb: #111116;
-    --scrollbar-line: rgba(0, 0, 0, 0.35);
+    --scrollbar-thumb: #0B100B;
+    --scrollbar-line: rgba(11, 16, 11, 0.38);
   }
 
   .dark {
-    --scrollbar-thumb: #a1a1aa;
-    --scrollbar-line: rgba(255, 255, 255, 0.3);
+    --scrollbar-thumb: #DFE3D4;
+    --scrollbar-line: rgba(223, 227, 212, 0.32);
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  .dark {
+    --accent-indicator: Highlight;
+    --ring: Highlight;
+    --border-frame: ButtonBorder;
+    --border-hover: Highlight;
+  }
+
+  .project-progress-fill {
+    background-color: Highlight;
   }
 }
 

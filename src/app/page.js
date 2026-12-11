@@ -21,7 +21,7 @@ export default function HomePage() {
         className="dot-matrix-corner pointer-events-none fixed top-0 right-0 z-0 h-[360px] w-[360px] sm:h-[460px] sm:w-[460px]"
       />
 
-      {/* Full-bleed first-viewport landing hero with B&W mosaic portrait, signature behind profile, and scroll-driven pixel rift */}
+      {/* Full-bleed first-viewport landing hero with balanced Sage Pine mosaic portrait and scroll-driven pixel rift */}
       <MosaicPortraitHero />
 
       <main className="relative z-10 mx-auto -mt-[115dvh] max-w-5xl space-y-24 px-5 pt-14 pb-[35vh] sm:space-y-32 sm:px-10 sm:pt-16 sm:pb-[40vh] lg:px-16 lg:pt-20 motion-reduce:mt-0">

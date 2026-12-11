@@ -25,15 +25,20 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
   });
-  it('uses the elevated #121215 dark canvas, layered #f4f4f6 light canvas, and minimalist thin-line pill scrollbar tokens', () => {
+  it('uses the Sage Pine dark (#0B100B) and light (#DFE3D4) palette tokens and minimalist thin-line pill scrollbar tokens', () => {
     const css = fs.readFileSync(
       path.resolve(process.cwd(), 'src/app/globals.css'),
       'utf8'
     );
-    expect(css).toContain('--canvas: #121215');
-    expect(css).toContain('--canvas: #f4f4f6');
-    expect(css).toContain('--card: #ffffff');
-    expect(css).not.toContain('--canvas: #080808');
+    expect(css).toContain('--sage-mist: #DFE3D4');
+    expect(css).toContain('--sage-soft: #A7B79C');
+    expect(css).toContain('--sage-pine: #5F765E');
+    expect(css).toContain('--sage-forest: #223225');
+    expect(css).toContain('--sage-obsidian: #0B100B');
+    expect(css).toContain('--canvas: #0B100B');
+    expect(css).toContain('--canvas: #DFE3D4');
+    expect(css).toContain('--card: #F4F6EE');
+    expect(css).toContain('--card: #121A13');
     expect(css).toContain('::-webkit-scrollbar');
     expect(css).toContain('::-webkit-scrollbar-button');
     expect(css).toContain('::-webkit-scrollbar-track');
@@ -43,7 +48,7 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('.animate-modal-in');
   });
 
-  it('renders minimal 100dvh landing hero with 2-column metadata bar (no Currently), full-bleed B&W mosaic portrait, signature behind profile, and natural em-dash-free bio', () => {
+  it('renders minimal 100dvh landing hero with 2-column metadata bar, balanced mosaic portrait, prominent GitHub/LinkedIn CTAs, and no hero background signature', () => {
     const { container } = render(
       <PreferencesProvider>
         <HomePage />
@@ -71,13 +76,20 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       'canvas[data-portrait-src="/profile.jpg"]'
     );
     expect(canvas).toBeInTheDocument();
-    expect(canvas).toHaveAttribute('data-color-mode', 'bw');
+    expect(canvas).toHaveAttribute('data-color-mode', 'sage-pine');
     expect(
       container.querySelector('[data-rift-runway="true"]')
     ).toBeInTheDocument();
     expect(
       container.querySelectorAll('svg[data-signature-mark="true"]')
-    ).toHaveLength(1);
+    ).toHaveLength(0);
+
+    expect(
+      within(hero).getByRole('link', { name: /^github$/i })
+    ).toHaveAttribute('data-cta-variant', 'primary');
+    expect(
+      within(hero).getByRole('link', { name: /^linkedin$/i })
+    ).toHaveAttribute('data-cta-variant', 'secondary');
 
     expect(hero.textContent).toContain('Web Developer & AI Engineer');
     expect(hero.textContent).toContain(
@@ -186,11 +198,12 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       </PreferencesProvider>
     );
 
+    const hero = screen.getByRole('banner');
     const links = [
       screen.getByRole('link', { name: /all projects/i }),
       screen.getByRole('link', { name: /github archive/i }),
-      screen.getByRole('link', { name: /github ↗/i }),
-      screen.getByRole('link', { name: /linkedin ↗/i }),
+      within(hero).getByRole('link', { name: /^github$/i }),
+      within(hero).getByRole('link', { name: /^linkedin$/i }),
     ];
 
     for (const link of links) {
