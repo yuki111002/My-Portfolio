@@ -59,10 +59,10 @@ function ProjectCardPreview({ project }) {
         </div>
 
         <div className="min-w-0">
-          <h3 className="line-clamp-2 font-mono text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
+          <h3 className="line-clamp-2 font-mono text-[15px] font-semibold leading-snug text-[var(--text-primary)] sm:text-base">
             {project.title}{' '}
             <span className="font-normal text-[var(--text-subtle)]">—</span>{' '}
-            <span className="font-sans font-normal text-[var(--text-secondary)]">
+            <span className="font-sans font-[450] text-[var(--text-secondary)]">
               {project.subtitle}
             </span>
           </h3>
@@ -96,7 +96,7 @@ function ProjectCardPreview({ project }) {
       </div>
 
       {/* Lower Band: Compact description space below picture */}
-      <p className="shrink-0 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
+      <p className="shrink-0 line-clamp-2 text-[13.5px] font-[450] leading-relaxed text-[var(--text-secondary)] sm:text-[14.5px]">
         {project.description}
       </p>
     </div>
@@ -231,12 +231,17 @@ export default function ProjectsDeck({ projects = [] }) {
                       boxShadow: 'var(--deck-shadow)',
                       cursor: 'var(--cursor-pointer)',
                     }}
-                    className={`card-interactive relative flex h-[450px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
+                    className={`card-interactive card-border-shine relative flex h-[450px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] p-5 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:h-[540px] sm:p-6 ${
                       direction === 'prev'
                         ? 'animate-card-enter-prev'
                         : 'animate-card-enter-next'
                     }`}
                   >
+                    <span
+                      aria-hidden="true"
+                      data-card-border-shine="true"
+                      className="card-border-shine-ring"
+                    />
                     <ProjectCardPreview project={project} />
 
                     <div className="mt-3.5 flex shrink-0 items-center justify-center border-t border-[var(--border-hairline)] pt-3.5">

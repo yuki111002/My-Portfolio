@@ -69,7 +69,7 @@ export default function StackSection({ items = [] }) {
                   {rowItems.map((item) => (
                     <li
                       key={`${copyIndex}-${item}`}
-                      className="inline-flex shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+                      className="inline-flex shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[13px] font-medium text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
                     >
                       <StackIcon name={item} className="h-3.5 w-3.5 shrink-0" />
                       {item}
@@ -91,7 +91,7 @@ export default function StackSection({ items = [] }) {
         {visibleItems.map((item) => (
           <li
             key={item}
-            className="inline-flex select-none items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+            className="inline-flex select-none items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[13px] font-medium text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
           >
             <StackIcon name={item} className="h-3.5 w-3.5 shrink-0" />
             {item}

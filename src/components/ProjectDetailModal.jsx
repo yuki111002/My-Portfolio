@@ -145,10 +145,14 @@ function normalizeScreenshots(screenshots, projectTitle) {
     .filter(Boolean);
 }
 
+const MODAL_AUTO_SCROLL_MS = 10000;
+
 export default function ProjectDetailModal({ project, onClose }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
   const [failedSrcs, setFailedSrcs] = useState({});
+  const [isGalleryHovered, setIsGalleryHovered] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
   const titleId = useId();
   const closeButtonRef = useRef(null);
   const pressedInsideRef = useRef(false);
@@ -166,7 +170,22 @@ export default function ProjectDetailModal({ project, onClose }) {
     setCurrentSlide(0);
     setStatusMessage('');
     setFailedSrcs({});
+    setIsGalleryHovered(false);
+    setTimerKey(0);
   }, [project?.id]);
+
+  // 10-second auto-scroll across screenshots, paused on stage hover and reset on manual navigation
+  useEffect(() => {
+    if (!project || !hasScreenshots || slideCount <= 1 || isGalleryHovered) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slideCount);
+    }, MODAL_AUTO_SCROLL_MS);
+
+    return () => clearInterval(timer);
+  }, [project, hasScreenshots, slideCount, isGalleryHovered, timerKey]);
 
   const handleClose = useCallback(() => {
     playClickTick();
@@ -189,6 +208,16 @@ export default function ProjectDetailModal({ project, onClose }) {
       if (event.key === 'Escape') {
         event.preventDefault();
         handleClose();
+      } else if (event.key === 'ArrowRight' && slideCount > 1) {
+        event.preventDefault();
+        playClickTick();
+        setCurrentSlide((prev) => (prev + 1) % slideCount);
+        setTimerKey((prev) => prev + 1);
+      } else if (event.key === 'ArrowLeft' && slideCount > 1) {
+        event.preventDefault();
+        playClickTick();
+        setCurrentSlide((prev) => (prev - 1 + slideCount) % slideCount);
+        setTimerKey((prev) => prev + 1);
       }
     };
 
@@ -205,7 +234,7 @@ export default function ProjectDetailModal({ project, onClose }) {
       window.removeEventListener('pointerup', onPointerUp);
       previouslyFocused?.focus?.();
     };
-  }, [project, handleClose]);
+  }, [project, handleClose, slideCount, playClickTick]);
 
   if (!project || typeof document === 'undefined') {
     return null;
@@ -221,6 +250,7 @@ export default function ProjectDetailModal({ project, onClose }) {
     const wrapped = (nextIndex + slideCount) % slideCount;
     playClickTick();
     setCurrentSlide(wrapped);
+    setTimerKey((prev) => prev + 1);
     setStatusMessage(`Slide ${wrapped + 1} of ${slideCount}`);
   };
 
@@ -249,7 +279,7 @@ export default function ProjectDetailModal({ project, onClose }) {
         }}
         onClick={(event) => event.stopPropagation()}
         style={{ boxShadow: 'var(--deck-shadow)' }}
-        className="animate-modal-in relative flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] will-change-[transform,opacity] xl:max-w-6xl"
+        className="animate-modal-in relative flex max-h-[90vh] w-[94vw] max-w-[1280px] flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] will-change-[transform,opacity]"
       >
         {/* Modal Header */}
         <header className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--card-deck)] px-4 py-4 sm:px-6 sm:py-5">
@@ -288,12 +318,12 @@ export default function ProjectDetailModal({ project, onClose }) {
 
               <h2
                 id={titleId}
-                className="mt-1.5 font-mono text-base font-medium leading-snug text-[var(--text-primary)] sm:text-lg"
+                className="mt-1.5 font-mono text-base font-semibold leading-snug text-[var(--text-primary)] sm:text-lg"
               >
                 {project.title}
               </h2>
               {project.subtitle && (
-                <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
+                <p className="text-[13px] font-[450] leading-relaxed text-[var(--text-muted)] sm:text-sm">
                   {project.subtitle}
                 </p>
               )}
@@ -322,19 +352,19 @@ export default function ProjectDetailModal({ project, onClose }) {
         {/* Responsive 2-Column Split Body (Left: Text Details, Right: Preloaded Screenshot Carousel) */}
         <div
           data-testid="modal-split-body"
-          className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain lg:grid-cols-[0.95fr_1.35fr] lg:overflow-hidden"
+          className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain lg:grid-cols-[1.05fr_1.35fr] lg:overflow-hidden"
         >
           {/* Left Column (desktop): Structured Project Details */}
           <div
             data-testid="modal-details-column"
-            className="order-2 space-y-6 p-6 sm:p-7 lg:order-1 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-[#5F765E]/20"
+            className="order-2 space-y-6 p-6 sm:p-8 lg:order-1 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-[#5F765E]/20"
           >
             {project.about && (
               <section aria-label="About the website">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   ABOUT
                 </h3>
-                <p className="mt-2.5 max-w-[68ch] text-sm leading-7 text-[var(--text-secondary)]">
+                <p className="mt-2.5 max-w-[65ch] text-[15px] font-[450] leading-7 text-[var(--text-secondary)]">
                   {project.about}
                 </p>
               </section>
@@ -342,14 +372,14 @@ export default function ProjectDetailModal({ project, onClose }) {
 
             {features.length > 0 && (
               <section aria-label="Key features">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   KEY FEATURES
                 </h3>
                 <ul className="mt-3 space-y-2.5">
                   {features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]"
+                      className="flex items-start gap-3 text-[15px] font-[450] leading-relaxed text-[var(--text-secondary)]"
                     >
                       <span
                         aria-hidden="true"
@@ -364,14 +394,14 @@ export default function ProjectDetailModal({ project, onClose }) {
 
             {techStack.length > 0 && (
               <section aria-label="Tech stack">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <h3 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   TECH STACK
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {techStack.map((tech) => (
                     <li
                       key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[13px] font-medium text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
                     >
                       <TechStackIcon name={tech} />
                       <span>{tech}</span>
@@ -388,11 +418,13 @@ export default function ProjectDetailModal({ project, onClose }) {
             aria-roledescription="carousel"
             aria-label={`${project.title} screenshots`}
             data-testid="modal-gallery-column"
-            className="order-1 flex flex-col justify-center border-b border-[var(--border-hairline)] bg-black/[0.02] p-6 sm:p-7 dark:bg-black/20 lg:order-2 lg:border-b-0"
+            className="order-1 flex flex-col justify-center border-b border-[var(--border-hairline)] bg-black/[0.02] p-5 sm:p-6 dark:bg-black/20 lg:order-2 lg:border-b-0"
           >
             <div className="relative">
               <div
                 data-testid="modal-carousel-stage"
+                onMouseEnter={() => setIsGalleryHovered(true)}
+                onMouseLeave={() => setIsGalleryHovered(false)}
                 className="relative isolate aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[#0B100B] shadow-inner ring-1 ring-black/5 [transform:translateZ(0)] dark:border-[#223225] dark:ring-white/5"
               >
                 {hasScreenshots ? (
@@ -487,6 +519,25 @@ export default function ProjectDetailModal({ project, onClose }) {
                     <p className="mt-1 max-w-sm font-mono text-[11px] leading-relaxed text-[var(--text-muted)]">
                       Add image paths in portfolioData.js
                     </p>
+                  </div>
+                )}
+
+                {/* 10s Auto-scroll bottom hairline progress indicator */}
+                {hasScreenshots && slideCount > 1 && (
+                  <div
+                    data-testid="modal-slide-timer"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2.5px] bg-white/15"
+                  >
+                    <div
+                      key={`${safeIndex}-${timerKey}`}
+                      style={{
+                        animationPlayState: isGalleryHovered
+                          ? 'paused'
+                          : 'running',
+                      }}
+                      className="modal-slide-progress-fill h-full w-full bg-[#A7B79C]"
+                    />
                   </div>
                 )}
               </div>

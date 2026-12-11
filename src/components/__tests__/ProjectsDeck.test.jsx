@@ -14,6 +14,10 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     render(<ProjectsDeck projects={PROJECTS} />);
 
     const activeCard = screen.getByRole('article');
+    expect(activeCard.className).toMatch(/card-border-shine/);
+    expect(
+      activeCard.querySelector('[data-card-border-shine="true"]')
+    ).toBeInTheDocument();
     expect(activeCard.className).toMatch(/h-\[450px\]/);
     expect(activeCard.className).toMatch(/sm:h-\[540px\]/);
     expect(activeCard.parentElement.className).toMatch(/sm:w-\[460px\]/);

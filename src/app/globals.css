@@ -102,9 +102,10 @@
   --border-frame: #A7B79C;
   --border-hover: #5F765E;
   --text-primary: #0B100B;
-  --text-secondary: #223225;
-  --text-muted: #495E48;
-  --text-subtle: #4F654E;
+  --text-secondary: #141E15;
+  --text-muted: #3A4E3A;
+  --text-subtle: #445944;
+  --in-oklab: ;
   --btn-primary-bg: #223225;
   --btn-primary-text: #DFE3D4;
   --btn-primary-hover: #5F765E;
@@ -167,10 +168,10 @@
   --border-hairline: #223225;
   --border-frame: #223225;
   --border-hover: #5F765E;
-  --text-primary: #DFE3D4;
-  --text-secondary: #A7B79C;
-  --text-muted: #7C927A;
-  --text-subtle: #6E856C;
+  --text-primary: #E8ECE0;
+  --text-secondary: #B9C7B0;
+  --text-muted: #8FA68D;
+  --text-subtle: #7E967C;
   --btn-primary-bg: #DFE3D4;
   --btn-primary-text: #0B100B;
   --btn-primary-hover: #5F765E;
@@ -186,6 +187,18 @@
   --scrollbar-thumb-hover: #A7B79C;
   --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5L4 19.5L8.6 15.2L12.1 22L14.8 20.6L11.3 13.8L17.5 13.8L4 2.5Z' fill='%23DFE3D4' stroke='%230B100B' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
   --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5V12.5L6.7 10.6C5.9 9.9 4.7 10 4.1 10.8C3.6 11.5 3.7 12.5 4.4 13.1L10.3 18.8C11.3 19.8 12.7 20.5 14.2 20.5H16.2C18.9 20.5 21 18.4 21 15.7V10.5C21 9.4 20.1 8.5 19 8.5C18.6 8.5 18.2 8.6 17.9 8.8C17.6 8 16.8 7.5 15.9 7.5C15.4 7.5 15 7.7 14.6 7.9C14.3 7.1 13.5 6.5 12.6 6.5C12.2 6.5 11.8 6.6 11.5 6.8V2.5C11.5 1.7 10.9 1 10.25 1C9.6 1 9 1.7 9 2.5Z' fill='%23DFE3D4' stroke='%230B100B' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2, pointer;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
+}
+
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
 @layer base {
@@ -208,6 +221,8 @@ body {
   color: var(--text-primary);
   cursor: var(--cursor-default);
   font-family: var(--font-sans);
+  font-weight: 450;
+  font-optical-sizing: auto;
   overflow-x: clip;
   transition: background-color 200ms ease, color 200ms ease;
 }
@@ -249,6 +264,64 @@ body {
   box-shadow: var(--card-hover-shadow);
 }
 
+/* Understated 1.5px animated perimeter border-stroke sheen on interactive card hover */
+@keyframes borderStrokeSpin {
+  from {
+    --border-angle: 0deg;
+  }
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+.card-border-shine {
+  position: relative;
+}
+
+.card-border-shine-ring {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--border-angle) var(--in-oklab),
+    transparent 0deg,
+    transparent 275deg,
+    rgba(95, 118, 94, 0.72) 320deg,
+    rgba(34, 50, 37, 0.88) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .card-border-shine-ring {
+  background: conic-gradient(
+    from var(--border-angle) var(--in-oklab),
+    transparent 0deg,
+    transparent 275deg,
+    rgba(95, 118, 94, 0.75) 320deg,
+    rgba(223, 227, 212, 0.95) 345deg,
+    transparent 360deg
+  );
+}
+
+.card-border-shine:hover > .card-border-shine-ring,
+.card-border-shine:focus-within > .card-border-shine-ring {
+  opacity: 1;
+  animation: borderStrokeSpin 3.4s linear infinite;
+}
+
 /* GPU-composited entrance, modal, drawer & 10s progress bar animations (transform + opacity only) */
 @keyframes projectProgress {
   from {
@@ -260,6 +333,12 @@ body {
 }
 
 .project-progress-fill {
+  transform-origin: left center;
+  will-change: transform;
+  animation: projectProgress 10s linear forwards;
+}
+
+.modal-slide-progress-fill {
   transform-origin: left center;
   will-change: transform;
   animation: projectProgress 10s linear forwards;
@@ -580,6 +659,10 @@ button:disabled {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .card-border-shine-ring {
+    display: none;
   }
 
   *,

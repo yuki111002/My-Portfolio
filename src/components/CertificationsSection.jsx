@@ -172,8 +172,13 @@ export default function CertificationsSection({ items = [] }) {
         {items.map((cert) => (
           <article
             key={cert.id}
-            className="card-interactive group rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] hover:bg-[var(--card-hover)]"
+            className="card-interactive card-border-shine group rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] hover:bg-[var(--card-hover)]"
           >
+            <span
+              aria-hidden="true"
+              data-card-border-shine="true"
+              className="card-border-shine-ring"
+            />
             <button
               type="button"
               onMouseEnter={playHoverTick}
@@ -185,16 +190,16 @@ export default function CertificationsSection({ items = [] }) {
                   <IbmLogo className="h-4 w-full" />
                 </div>
 
-                <h3 className="font-mono text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
+                <h3 className="font-mono text-[15px] font-semibold leading-snug text-[var(--text-primary)] sm:text-base">
                   {cert.title}
                 </h3>
 
-                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <p className="mt-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
                   {cert.issuer.toUpperCase()}
                 </p>
               </div>
 
-              <span className="mt-7 inline-flex min-h-[36px] items-center font-mono text-xs tracking-wider text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[var(--text-primary)]">
+              <span className="mt-7 inline-flex min-h-[36px] items-center font-mono text-[13px] font-medium tracking-wider text-[var(--text-muted)] transition-colors duration-200 group-hover:text-[var(--text-primary)]">
                 &lt; VERIFY &gt;
               </span>
             </button>

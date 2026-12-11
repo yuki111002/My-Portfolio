@@ -266,18 +266,18 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(header.className).toMatch(/pointer-events-none/);
   });
 
-  it('frames portrait at a balanced medium scale on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
+  it('frames portrait at a bolder closer scale on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
     const desktopFrame = computePortraitFrame(1200, 900, 400, 400);
-    expect(desktopFrame.gridW).toBeLessThanOrEqual(600);
-    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(520);
-    expect(desktopFrame.offsetX).toBeGreaterThan(200);
-    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(52);
+    expect(desktopFrame.gridW).toBeLessThanOrEqual(780);
+    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(680);
+    expect(desktopFrame.offsetX).toBeGreaterThan(180);
+    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(40);
 
     const mobileFrame = computePortraitFrame(375, 700, 400, 400);
-    expect(mobileFrame.gridW).toBeLessThanOrEqual(360);
-    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(310);
-    expect(mobileFrame.offsetX).toBeGreaterThan(10);
-    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(38);
+    expect(mobileFrame.gridW).toBeLessThanOrEqual(400);
+    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(330);
+    expect(mobileFrame.offsetX).toBeGreaterThan(4);
+    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(34);
 
     // Light mode ink must stay deep Sage Obsidian/Forest even on bright skin tones (no washed-out light gray)
     const lightHighlight = getPortraitTileStyle(0.85, false, 5.2);

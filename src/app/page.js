@@ -88,13 +88,13 @@ export default function HomePage() {
                 key={`${item.year}-${item.title}`}
                 className="grid grid-cols-1 gap-2 py-5 tracking-[0.01em] transition-colors duration-200 hover:bg-[var(--surface)]/70 sm:-mx-2 sm:grid-cols-[110px_minmax(0,1fr)_minmax(260px,auto)] sm:items-baseline sm:gap-6 sm:rounded-sm sm:px-2"
               >
-                <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+                <span className="font-mono text-[13px] font-medium tabular-nums text-[var(--text-muted)]">
                   {item.year}
                 </span>
-                <span className="min-w-0 text-sm font-medium text-[var(--text-primary)]">
+                <span className="min-w-0 text-[15px] font-medium text-[var(--text-primary)]">
                   {item.title}
                 </span>
-                <span className="min-w-0 font-mono text-xs text-[var(--text-muted)] sm:whitespace-nowrap sm:text-right">
+                <span className="min-w-0 font-mono text-[13px] font-medium text-[var(--text-muted)] sm:whitespace-nowrap sm:text-right">
                   {item.organization}
                 </span>
               </li>

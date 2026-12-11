@@ -122,20 +122,20 @@ export function computePortraitFrame(
   imgHeight = 400
 ) {
   const isMobile = width < 640;
-  const pitch = isMobile ? 5.2 : 7.4;
-  const gap = isMobile ? 1.0 : 1.4;
+  const pitch = isMobile ? 5.6 : 8.2;
+  const gap = isMobile ? 1.05 : 1.5;
   const tileSize = pitch - gap;
 
-  // Balanced medium framing (middle ground: commanding presence without over-zooming)
+  // Bolder, closer hero portrait framing while preserving full head & shoulders with clean breathing room
   const imgAspect = imgWidth / Math.max(1, imgHeight);
   const maxBoxW = isMobile
-    ? Math.min(width * 0.9, 360)
+    ? Math.min(width * 0.94, 420)
     : width >= 1024
-      ? Math.min(width * 0.56, 580)
-      : Math.min(width * 0.68, 500);
+      ? Math.min(width * 0.68, 760)
+      : Math.min(width * 0.78, 640);
   const maxBoxH = isMobile
-    ? Math.min(height * 0.56, 360)
-    : Math.min(height * 0.72, 580);
+    ? Math.min(height * 0.64, 420)
+    : Math.min(height * 0.84, 760);
 
   let boxW = maxBoxW;
   let boxH = boxW / imgAspect;
@@ -151,8 +151,8 @@ export function computePortraitFrame(
   const offsetX = Math.floor((width - gridW) / 2);
   const offsetY = Math.round(
     isMobile
-      ? Math.max(38, (height - gridH) * 0.22)
-      : Math.max(52, (height - gridH) * 0.3)
+      ? Math.max(36, (height - gridH) * 0.2)
+      : Math.max(44, (height - gridH) * 0.28)
   );
 
   return { pitch, gap, tileSize, cols, rows, gridW, gridH, offsetX, offsetY };
@@ -660,10 +660,10 @@ export default function MosaicPortraitHero() {
           <dl className="hidden sm:mx-auto sm:grid sm:max-w-md sm:grid-cols-2 sm:gap-12">
             {HEADER_METADATA.map((entry) => (
               <div key={entry.label} className="min-w-0">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-subtle)]">
+                <dt className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-subtle)]">
                   {entry.label}
                 </dt>
-                <dd className="mt-0.5 truncate font-mono text-xs text-[var(--text-primary)]">
+                <dd className="mt-0.5 truncate font-mono text-[13px] font-medium text-[var(--text-primary)]">
                   {entry.value}
                 </dd>
               </div>
@@ -684,7 +684,7 @@ export default function MosaicPortraitHero() {
               <p className="mb-2 text-base font-semibold leading-snug tracking-[-0.01em] text-[var(--text-primary)] sm:mb-2.5 sm:text-lg">
                 {PROFILE.heroLead}
               </p>
-              <p className="max-w-xl text-sm leading-relaxed text-pretty text-[var(--text-secondary)]">
+              <p className="max-w-xl text-[15px] font-[450] leading-relaxed text-pretty text-[var(--text-secondary)] sm:text-base">
                 {PROFILE.heroSubcopy}
               </p>
             </div>

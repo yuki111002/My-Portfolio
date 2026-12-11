@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, within, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ProjectDetailModal from '@/components/ProjectDetailModal';
 import { PreferencesProvider } from '@/context/PreferencesContext';
@@ -81,6 +81,10 @@ describe('ProjectDetailModal', () => {
     document.body.style.overflow = '';
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('renders nothing when project is null', () => {
     render(<ProjectDetailModal project={null} onClose={vi.fn()} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -106,8 +110,8 @@ describe('ProjectDetailModal', () => {
     expect(dialog.className).toMatch(/backdrop-blur-md/);
     expect(dialog.className).toMatch(/animate-fade-in/);
     expect(dialog.firstElementChild.className).toMatch(/animate-modal-in/);
-    expect(dialog.firstElementChild.className).toMatch(/max-w-5xl/);
-    expect(dialog.firstElementChild.className).toMatch(/xl:max-w-6xl/);
+    expect(dialog.firstElementChild.className).toMatch(/w-\[94vw\]/);
+    expect(dialog.firstElementChild.className).toMatch(/max-w-\[1280px\]/);
     expect(document.body.style.overflow).toBe('hidden');
 
     // Header: logo, badges, title, subtitle, arrow-free sliding Visit Website CTA
@@ -140,7 +144,7 @@ describe('ProjectDetailModal', () => {
 
     // Widened 2-column split body: text details on left (lg:order-1), screenshot gallery on right (lg:order-2)
     const splitBody = within(dialog).getByTestId('modal-split-body');
-    expect(splitBody.className).toMatch(/lg:grid-cols-\[0\.95fr_1\.35fr\]/);
+    expect(splitBody.className).toMatch(/lg:grid-cols-\[1\.05fr_1\.35fr\]/);
     const detailsCol = within(splitBody).getByTestId('modal-details-column');
     const galleryCol = within(splitBody).getByTestId('modal-gallery-column');
     expect(detailsCol.className).toMatch(/lg:order-1/);
@@ -310,5 +314,84 @@ describe('ProjectDetailModal', () => {
     fireEvent.pointerDown(dialog);
     fireEvent.click(dialog);
     expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it('auto-advances modal screenshots every 10000ms, pauses on stage hover, resets on manual controls, and renders a timer progress bar', () => {
+    vi.useFakeTimers();
+
+    render(
+      <PreferencesProvider>
+        <ProjectDetailModal
+          project={SAMPLE_PROJECT_WITH_SCREENSHOTS}
+          onClose={vi.fn()}
+        />
+      </PreferencesProvider>
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const stage = within(dialog).getByTestId('modal-carousel-stage');
+    const timerBar = within(stage).getByTestId('modal-slide-timer');
+    const timerFill = timerBar.querySelector('.modal-slide-progress-fill');
+    expect(timerBar).toBeInTheDocument();
+    expect(timerFill).toBeInTheDocument();
+    expect(timerFill.style.animationPlayState).toBe('running');
+
+    const dots = within(dialog).getAllByRole('button', { name: /view slide \d+/i });
+    expect(dots[0]).toHaveAttribute('aria-current', 'true');
+
+    // Does not advance at 5000ms
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(dots[0]).toHaveAttribute('aria-current', 'true');
+
+    // Auto-advances to slide 2 at 10000ms
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(dots[1]).toHaveAttribute('aria-current', 'true');
+
+    // Hovering image stage pauses both timer bar and auto-scroll
+    fireEvent.mouseEnter(stage);
+    expect(
+      within(stage)
+        .getByTestId('modal-slide-timer')
+        .querySelector('.modal-slide-progress-fill').style.animationPlayState
+    ).toBe('paused');
+    act(() => {
+      vi.advanceTimersByTime(15000);
+    });
+    expect(dots[1]).toHaveAttribute('aria-current', 'true');
+
+    // Leaving image stage resumes 10000ms auto-scroll -> slide 3
+    fireEvent.mouseLeave(stage);
+    expect(
+      within(stage)
+        .getByTestId('modal-slide-timer')
+        .querySelector('.modal-slide-progress-fill').style.animationPlayState
+    ).toBe('running');
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+    expect(dots[2]).toHaveAttribute('aria-current', 'true');
+
+    // Manual Next click after 6000ms resets the 10000ms timer cleanly
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: /next screenshot/i }));
+    expect(dots[0]).toHaveAttribute('aria-current', 'true');
+
+    // Should NOT advance 6000ms later (would have if timer hadn't reset)
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+    expect(dots[0]).toHaveAttribute('aria-current', 'true');
+
+    // Advances after full remaining 4000ms (total 10000ms since manual click)
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(dots[1]).toHaveAttribute('aria-current', 'true');
   });
 });

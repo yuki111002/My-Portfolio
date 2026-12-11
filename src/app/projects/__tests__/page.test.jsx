@@ -42,6 +42,10 @@ describe('Dedicated /projects showcase page', () => {
 
     PROJECTS.forEach((project, idx) => {
       const card = cards[idx];
+      expect(card.className).toMatch(/card-border-shine/);
+      expect(
+        card.querySelector('[data-card-border-shine="true"]')
+      ).toBeInTheDocument();
       expect(
         within(card).getByRole('heading', {
           level: 2,

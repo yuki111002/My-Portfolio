@@ -24,6 +24,12 @@ describe('CertificationsSection compact centered card & full-screen lightbox mod
     expect(screen.getByText('< VERIFY >')).toBeInTheDocument();
     expect(screen.getByTestId('ibm-logo')).toBeInTheDocument();
 
+    const certCard = screen.getByRole('article');
+    expect(certCard.className).toMatch(/card-border-shine/);
+    expect(
+      certCard.querySelector('[data-card-border-shine="true"]')
+    ).toBeInTheDocument();
+
     // No inline certificate <img> on the card face when modal is closed
     expect(
       screen.queryByAltText(/Craft Precise Prompts for AI Models/i)

@@ -47,8 +47,13 @@ export default function ProjectsShowcase({ projects = [] }) {
                 }
               }}
               style={{ cursor: 'var(--cursor-pointer)' }}
-              className="card-interactive cursor-pointer rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-deck)] p-6 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:p-8"
+              className="card-interactive card-border-shine cursor-pointer rounded-2xl border border-[var(--border-hairline)] bg-[var(--card-deck)] p-6 hover:-translate-y-1.5 hover:scale-[1.01] hover:border-[var(--border-hover)] sm:p-8"
             >
+              <span
+                aria-hidden="true"
+                data-card-border-shine="true"
+                className="card-border-shine-ring"
+              />
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border-frame)] bg-[var(--surface-elevated)] text-[var(--text-primary)]">
                   {project.logoUrl ? (
@@ -80,15 +85,15 @@ export default function ProjectsShowcase({ projects = [] }) {
                     ))}
                   </div>
 
-                  <h2 className="mt-3.5 font-mono text-base font-medium text-[var(--text-primary)] sm:text-lg">
+                  <h2 className="mt-3.5 font-mono text-base font-semibold text-[var(--text-primary)] sm:text-lg">
                     {project.title}{' '}
                     <span className="font-normal text-[var(--text-subtle)]">—</span>{' '}
-                    <span className="font-sans font-normal text-[var(--text-secondary)]">
+                    <span className="font-sans font-[450] text-[var(--text-secondary)]">
                       {project.subtitle}
                     </span>
                   </h2>
 
-                  <p className="mt-3 text-sm leading-7 text-[var(--text-muted)]">
+                  <p className="mt-3 text-[15px] font-[450] leading-7 text-[var(--text-secondary)]">
                     {project.longDescription}
                   </p>
 

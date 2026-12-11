@@ -101,7 +101,7 @@ function EmailCopyControl({ isMobile = false }) {
         title="Copy email"
         data-copied={isCopied ? '' : undefined}
         data-failed={isFailed ? '' : undefined}
-        className={`group flex w-full touch-manipulation items-center gap-2 rounded-lg border px-3 py-2 text-left font-mono text-[11px] transition-[color,border-color,background-color,transform] duration-200 active:scale-[0.98] ${
+        className={`group flex w-full touch-manipulation items-center gap-2 rounded-lg border px-3 py-2 text-left font-mono text-xs font-medium transition-[color,border-color,background-color,transform] duration-200 active:scale-[0.98] ${
           isMobile ? 'min-h-[44px]' : 'min-h-[38px]'
         } ${
           isCopied
@@ -355,10 +355,10 @@ export default function NavigationShell({ children }) {
                       href={section.href}
                       onClick={(event) => handleNavClick(section.id, event)}
                       aria-current={isActive ? 'location' : undefined}
-                      className={`flex min-h-[44px] touch-manipulation items-center rounded-lg px-3 font-mono text-sm transition-colors duration-200 active:scale-[0.98] ${
+                      className={`flex min-h-[44px] touch-manipulation items-center rounded-lg px-3 font-mono text-sm font-medium transition-colors duration-200 active:scale-[0.98] ${
                         isActive
-                          ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
-                          : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/70 hover:text-[var(--text-primary)]'
+                          ? 'bg-[var(--surface)] font-semibold text-[var(--text-primary)]'
+                          : 'text-[var(--text-secondary)] hover:bg-[var(--surface)]/70 hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {section.label}
@@ -416,10 +416,10 @@ export default function NavigationShell({ children }) {
                   onMouseEnter={playHoverTick}
                   onClick={(event) => handleNavClick(section.id, event)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`group relative flex min-h-[40px] items-center rounded-md px-3 font-mono text-xs tracking-wide transition-all duration-200 active:scale-[0.98] ${
+                  className={`group relative flex min-h-[40px] items-center rounded-md px-3 font-mono text-[13px] font-medium tracking-wide transition-all duration-200 active:scale-[0.98] ${
                     isActive
-                      ? 'bg-[var(--surface)] font-medium text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--surface)]/60 hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--surface)] font-semibold text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--surface)]/60 hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <span
