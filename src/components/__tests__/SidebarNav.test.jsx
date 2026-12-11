@@ -49,7 +49,7 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
       'Nathaniel Yu',
       'Projects',
       'Experience',
-      'Stack',
+      'Tech Stack',
       'Certifications',
     ]);
   });
@@ -195,9 +195,12 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     expect(within(drawer).getByRole('button', { name: /light theme/i })).toBeInTheDocument();
     expect(within(drawer).getByRole('button', { name: /dark theme/i })).toBeInTheDocument();
 
-    // Tapping a link closes the drawer and smoothly scrolls to the section
-    await user.click(within(drawer).getByRole('link', { name: 'Stack' }));
-    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
+    // Tapping a link closes the drawer and smoothly scrolls the section to vertical center
+    await user.click(within(drawer).getByRole('link', { name: 'Tech Stack' }));
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({
+      behavior: 'smooth',
+      block: 'center',
+    });
     expect(
       screen.queryByRole('region', { name: /mobile navigation menu/i })
     ).not.toBeInTheDocument();
@@ -210,31 +213,61 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     ).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('smoothly scrolls to #certifications and marks Certifications active when clicked in the desktop sidebar', async () => {
+  it('smoothly scrolls every sidebar section (Projects, Experience, Tech Stack, Certifications) to vertical center, updates hash, and configures center-band IntersectionObserver', async () => {
     const user = userEvent.setup();
+    const observedConfigs = [];
+    const OriginalIO = window.IntersectionObserver;
+    window.IntersectionObserver = vi.fn(function MockIO(cb, options) {
+      observedConfigs.push(options);
+      this.observe = vi.fn();
+      this.disconnect = vi.fn();
+    });
+    const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
+
     render(
       <PreferencesProvider>
         <NavigationShell>
+          <section id="projects">Projects Target</section>
+          <section id="experience">Experience Target</section>
+          <section id="stack">Tech Stack Target</section>
           <section id="certifications">Certifications Target</section>
         </NavigationShell>
       </PreferencesProvider>
     );
 
-    const target = document.getElementById('certifications');
-    const scrollIntoViewMock = vi.fn();
-    target.scrollIntoView = scrollIntoViewMock;
+    expect(observedConfigs[0]).toEqual(
+      expect.objectContaining({ rootMargin: '-35% 0px -35% 0px' })
+    );
 
     const sidebar = screen.getByRole('complementary', {
       name: /sidebar navigation/i,
     });
-    const certsLink = within(sidebar).getByRole('link', {
-      name: 'Certifications',
-    });
 
-    await user.click(certsLink);
+    const cases = [
+      { id: 'projects', label: 'Projects' },
+      { id: 'experience', label: 'Experience' },
+      { id: 'stack', label: 'Tech Stack' },
+      { id: 'certifications', label: 'Certifications' },
+    ];
 
-    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' });
-    expect(certsLink).toHaveAttribute('aria-current', 'location');
+    for (const { id, label } of cases) {
+      const target = document.getElementById(id);
+      const scrollIntoViewMock = vi.fn();
+      target.scrollIntoView = scrollIntoViewMock;
+
+      const link = within(sidebar).getByRole('link', { name: label });
+      await user.click(link);
+
+      expect(scrollIntoViewMock).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'center',
+      });
+      expect(link).toHaveAttribute('aria-current', 'location');
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', `#${id}`);
+    }
+
+    replaceStateSpy.mockRestore();
+    window.IntersectionObserver = OriginalIO;
   });
 
   it('mounts the global WarpGridBackground canvas across every page wrapped by NavigationShell', () => {

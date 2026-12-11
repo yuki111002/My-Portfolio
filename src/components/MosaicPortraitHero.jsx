@@ -400,7 +400,7 @@ export default function MosaicPortraitHero() {
           ctx,
           width,
           height,
-          isDark ? 'rgba(250,250,250,0.4)' : 'rgba(17,17,22,0.34)'
+          isDark ? 'rgba(250,250,250,0.22)' : 'rgba(17,17,22,0.2)'
         );
       }
 
@@ -599,8 +599,9 @@ export default function MosaicPortraitHero() {
           data-hero-signature="true"
           data-layer="behind-portrait"
           data-reduced-motion={reducedMotion ? 'true' : 'false'}
+          aria-hidden="true"
           style={{ opacity: riftActive ? 0 : 1 }}
-          className="pointer-events-none absolute inset-x-[-4%] top-[12%] z-[1] flex items-center justify-center text-[var(--text-primary)]/40 sm:top-[6%] lg:inset-x-[-2%] lg:top-[3%]"
+          className="pointer-events-none absolute inset-x-[-4%] top-[12%] z-[1] flex items-center justify-center text-[var(--text-primary)]/20 sm:top-[6%] lg:inset-x-[-2%] lg:top-[3%]"
         >
           <SignatureMark
             decorative
@@ -681,17 +682,17 @@ export default function MosaicPortraitHero() {
         {/* Layer 3: Bottom Intro (Tagline + Subtext) + Social Links + Massive Geist Pixel Name */}
         <div
           style={{ opacity: uiOpacity }}
-          className="relative z-[3] bg-gradient-to-t from-[var(--canvas)] via-[var(--canvas)]/92 to-transparent px-5 pt-16 pb-5 transition-opacity duration-100 sm:from-[var(--canvas)]/92 sm:via-[var(--canvas)]/55 sm:px-10 sm:pt-10 sm:pb-7 lg:px-14 lg:pb-8"
+          className="relative z-[3] bg-gradient-to-t from-[var(--canvas)] via-[var(--canvas)]/92 to-transparent px-5 pt-16 pb-5 transition-opacity duration-100 sm:from-[var(--canvas)]/95 sm:via-[var(--canvas)]/75 sm:px-10 sm:pt-10 sm:pb-7 lg:px-14 lg:pb-8"
         >
           <div className="max-w-xl">
             <div
               data-hero-intro="true"
               className="rounded-xl border border-[var(--border-hairline)]/80 bg-[var(--canvas)]/85 px-3.5 py-3 shadow-sm backdrop-blur-md sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
             >
-              <p className="text-sm font-medium leading-snug text-[var(--text-primary)] sm:text-[15px]">
+              <p className="mb-2 text-base font-semibold leading-snug tracking-[-0.01em] text-[var(--text-primary)] sm:mb-2.5 sm:text-lg">
                 {PROFILE.heroLead}
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm sm:text-[var(--text-muted)]">
+              <p className="max-w-xl text-sm leading-relaxed text-pretty text-[var(--text-secondary)]">
                 {PROFILE.heroSubcopy}
               </p>
             </div>

@@ -79,13 +79,10 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       container.querySelectorAll('svg[data-signature-mark="true"]')
     ).toHaveLength(1);
 
+    expect(hero.textContent).toContain('Web Developer & AI Engineer');
     expect(hero.textContent).toContain(
-      'IT student practicing AI-driven web development.'
+      'Fourth-year IT student focused on software engineering and applied AI—building practical web apps for everyday use.'
     );
-    expect(hero.textContent).toContain(
-      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
-    );
-    expect(hero.textContent).not.toContain('—');
     expect(hero.textContent).not.toMatch(/junior developer/i);
 
     expect(
@@ -115,6 +112,8 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
 
     const mainEl = screen.getByRole('main');
     expect(mainEl.className).toMatch(/max-w-5xl|max-w-6xl/);
+    expect(mainEl.className).toMatch(/pb-\[35vh\]/);
+    expect(mainEl.className).toMatch(/space-y-24/);
 
     const expHeading = screen.getByRole('heading', {
       name: /02 — experience & milestones/i,
@@ -139,8 +138,23 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     ).not.toBeInTheDocument();
     expect(expList.textContent).not.toContain('—');
     expect(within(expList).getByText('2023–2027')).toBeInTheDocument();
+
+    // #stack and #certifications are distinct section targets separated from #experience
+    const stackSection = document.getElementById('stack');
+    const certsSection = document.getElementById('certifications');
+    expect(stackSection).toBeInTheDocument();
+    expect(certsSection).toBeInTheDocument();
+    expect(stackSection.tagName).toBe('SECTION');
+    expect(certsSection.tagName).toBe('SECTION');
+    expect(expSection).not.toContainElement(stackSection);
+    expect(stackSection).not.toContainElement(certsSection);
     expect(
-      within(expSection).getByRole('link', { name: /view all/i })
+      within(stackSection).getByRole('heading', {
+        name: /^tech stack & workflow$/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(stackSection).getByRole('link', { name: /view all/i })
     ).toHaveAttribute('href', '/stack');
   });
 

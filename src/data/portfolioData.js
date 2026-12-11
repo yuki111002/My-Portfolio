@@ -3,9 +3,9 @@ export const PROFILE = {
   role: 'Full-Stack & Generative AI Engineer',
   basedIn: 'Antique, PH',
   focus: 'Full-Stack Web Developer',
-  heroLead: 'IT student practicing AI-driven web development.',
+  heroLead: 'Web Developer & AI Engineer',
   heroSubcopy:
-    'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.',
+    'Fourth-year IT student focused on software engineering and applied AI—building practical web apps for everyday use.',
   portrait: '/profile.jpg',
   portraitAlt: 'Portrait of Nathaniel Yu',
   allProjectsUrl: '/projects',
@@ -23,7 +23,7 @@ export const PROFILE = {
 export const NAV_SECTIONS = [
   { id: 'projects', label: 'Projects', href: '/#projects' },
   { id: 'experience', label: 'Experience', href: '/#experience' },
-  { id: 'stack', label: 'Stack', href: '/#stack' },
+  { id: 'stack', label: 'Tech Stack', href: '/#stack' },
   { id: 'certifications', label: 'Certifications', href: '/#certifications' },
 ];
 

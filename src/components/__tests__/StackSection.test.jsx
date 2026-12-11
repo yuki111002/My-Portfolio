@@ -27,7 +27,10 @@ describe('StackSection homepage pills, mobile 2-row marquee, and /stack VIEW ALL
       </PreferencesProvider>
     );
 
-    expect(screen.getByText(/stack & workflow/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /^tech stack & workflow$/i })
+    ).toBeInTheDocument();
+    expect(document.getElementById('stack')?.tagName).toBe('SECTION');
 
     const viewAllLink = screen.getByRole('link', { name: /view all/i });
     expect(viewAllLink).toHaveAttribute('href', '/stack');

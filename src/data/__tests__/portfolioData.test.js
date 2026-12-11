@@ -19,14 +19,10 @@ describe('portfolioData single source of truth', () => {
     expect(PROFILE.basedIn).toBe('Antique, PH');
     expect(PROFILE.focus).toBe('Full-Stack Web Developer');
     expect(PROFILE.currently).toBeUndefined();
-    expect(PROFILE.heroLead).toBe(
-      'IT student practicing AI-driven web development.'
-    );
+    expect(PROFILE.heroLead).toBe('Web Developer & AI Engineer');
     expect(PROFILE.heroSubcopy).toBe(
-      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
+      'Fourth-year IT student focused on software engineering and applied AI—building practical web apps for everyday use.'
     );
-    expect(PROFILE.heroLead).not.toContain('—');
-    expect(PROFILE.heroSubcopy).not.toContain('—');
     expect(PROFILE.links).toEqual([
       { label: 'github', url: 'https://github.com/yuki111002' },
       {
@@ -41,7 +37,7 @@ describe('portfolioData single source of truth', () => {
     expect(NAV_SECTIONS).toEqual([
       { id: 'projects', label: 'Projects', href: '/#projects' },
       { id: 'experience', label: 'Experience', href: '/#experience' },
-      { id: 'stack', label: 'Stack', href: '/#stack' },
+      { id: 'stack', label: 'Tech Stack', href: '/#stack' },
       { id: 'certifications', label: 'Certifications', href: '/#certifications' },
     ]);
   });

@@ -17,14 +17,18 @@ export default function StackSection({ items = [] }) {
   const mobileRows = [items.slice(0, midpoint), items.slice(midpoint)];
 
   return (
-    <div
+    <section
       id="stack"
-      className="mt-10 scroll-mt-20 border-t border-[var(--border-hairline)] pt-8 lg:scroll-mt-10"
+      aria-labelledby="stack-heading"
+      className="reveal-section reveal-delay-2 scroll-mt-20 border-t border-[var(--border-hairline)] py-8 sm:py-10 lg:scroll-mt-10"
     >
       <div className="mb-5 flex items-center justify-between gap-4">
-        <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          STACK &amp; WORKFLOW
-        </h3>
+        <h2
+          id="stack-heading"
+          className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-muted)]"
+        >
+          TECH STACK &amp; WORKFLOW
+        </h2>
 
         <Link
           href="/stack"
@@ -111,6 +115,6 @@ export default function StackSection({ items = [] }) {
           </li>
         )}
       </ul>
-    </div>
+    </section>
   );
 }

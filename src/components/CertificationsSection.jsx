@@ -147,7 +147,7 @@ export default function CertificationsSection({ items = [] }) {
     <section
       id="certifications"
       aria-labelledby="certifications-heading"
-      className="reveal-section reveal-delay-3 mt-20 scroll-mt-24 sm:mt-24"
+      className="reveal-section reveal-delay-3 scroll-mt-24 py-4 sm:py-6"
     >
       <div className="pb-6">
         <h2

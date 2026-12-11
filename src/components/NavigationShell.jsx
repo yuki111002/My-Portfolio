@@ -125,8 +125,8 @@ export default function NavigationShell({ children }) {
         }
       },
       {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0.1, 0.4, 0.7],
+        rootMargin: '-35% 0px -35% 0px',
+        threshold: [0, 0.1, 0.4, 0.7],
       }
     );
 
@@ -178,9 +178,16 @@ export default function NavigationShell({ children }) {
       if (target) {
         event?.preventDefault?.();
         document.body.style.overflow = '';
-        target.scrollIntoView?.({ behavior: 'smooth' });
+        const prefersReducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView?.({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
         try {
-          window.history.replaceState(null, '', `/#${sectionId}`);
+          window.history.replaceState(null, '', `#${sectionId}`);
         } catch {
           // Ignore history errors in restricted environments
         }

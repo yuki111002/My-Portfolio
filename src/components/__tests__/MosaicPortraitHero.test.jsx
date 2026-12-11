@@ -104,6 +104,9 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     const bgSignature = container.querySelector('[data-hero-signature="true"]');
     expect(bgSignature).toBeInTheDocument();
     expect(bgSignature).toHaveAttribute('data-layer', 'behind-portrait');
+    expect(bgSignature).toHaveAttribute('aria-hidden', 'true');
+    expect(bgSignature.className).toMatch(/pointer-events-none/);
+    expect(bgSignature.className).toMatch(/text-\[var\(--text-primary\)\]\/(20|22|25)\b/);
     expect(
       bgSignature.compareDocumentPosition(canvas) &
         Node.DOCUMENT_POSITION_FOLLOWING
@@ -113,14 +116,20 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(heading.className).toMatch(/font-pixel/);
 
     const hero = screen.getByRole('banner');
-    expect(hero.textContent).toContain(
-      'IT student practicing AI-driven web development.'
+    const heroHeadline = screen.getByText('Web Developer & AI Engineer');
+    const heroSubcopy = screen.getByText(
+      'Fourth-year IT student focused on software engineering and applied AI—building practical web apps for everyday use.'
     );
-    expect(hero.textContent).toContain(
-      'I use AI tools and modern web frameworks to build practical apps that solve everyday problems and make manual tasks easier.'
-    );
-    expect(hero.textContent).not.toContain('—');
+    expect(hero).toContainElement(heroHeadline);
+    expect(hero).toContainElement(heroSubcopy);
     expect(hero.textContent).not.toMatch(/junior developer/i);
+
+    // Clear vertical separation, width constraint, line-height, and WCAG AA foreground contrast
+    expect(heroHeadline.className).toMatch(/mb-2(\.5)?\b/);
+    expect(heroSubcopy.className).toMatch(/max-w-xl/);
+    expect(heroSubcopy.className).toMatch(/leading-relaxed/);
+    expect(heroSubcopy.className).toMatch(/text-\[var\(--text-secondary\)\]/);
+    expect(heroSubcopy.className).not.toMatch(/sm:text-\[var\(--text-muted\)\]/);
 
     // Mobile intro wrapper has frosted canvas scrim for legibility over white shirt tiles, while keeping sm+ desktop open
     const introBox = container.querySelector('[data-hero-intro="true"]');

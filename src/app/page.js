@@ -24,12 +24,12 @@ export default function HomePage() {
       {/* Full-bleed first-viewport landing hero with B&W mosaic portrait, signature behind profile, and scroll-driven pixel rift */}
       <MosaicPortraitHero />
 
-      <main className="relative z-10 mx-auto -mt-[115dvh] max-w-5xl px-5 pt-14 pb-16 sm:px-10 sm:pt-16 sm:pb-20 lg:px-16 lg:pt-20 lg:pb-24 motion-reduce:mt-0">
+      <main className="relative z-10 mx-auto -mt-[115dvh] max-w-5xl space-y-24 px-5 pt-14 pb-[35vh] sm:space-y-32 sm:px-10 sm:pt-16 sm:pb-[40vh] lg:px-16 lg:pt-20 motion-reduce:mt-0">
         {/* 01 — projects */}
         <section
           id="projects"
           aria-labelledby="projects-heading"
-          className="reveal-section reveal-delay-1 scroll-mt-20 lg:scroll-mt-10"
+          className="reveal-section reveal-delay-1 scroll-mt-20 py-4 sm:py-6 lg:scroll-mt-10"
         >
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-2">
             <h2
@@ -50,11 +50,11 @@ export default function HomePage() {
           <ProjectsDeck projects={PROJECTS} />
         </section>
 
-        {/* 02 — experience & milestones + STACK & WORKFLOW */}
+        {/* 02 — experience & milestones */}
         <section
           id="experience"
           aria-labelledby="milestones-heading"
-          className="reveal-section reveal-delay-2 mt-20 scroll-mt-20 sm:mt-24 lg:scroll-mt-10"
+          className="reveal-section reveal-delay-2 scroll-mt-20 py-4 sm:py-6 lg:scroll-mt-10"
         >
           <div className="flex flex-nowrap items-center justify-between gap-2 pb-5">
             <h2
@@ -100,9 +100,10 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
-
-          <StackSection items={STACK} />
         </section>
+
+        {/* Tech Stack & Workflow */}
+        <StackSection items={STACK} />
 
         {/* 03 — badges & certifications */}
         <CertificationsSection items={BADGES_AND_CERTIFICATIONS} />
