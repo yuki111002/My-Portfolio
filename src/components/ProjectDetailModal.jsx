@@ -445,7 +445,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                         aria-label={`${idx + 1} of ${slideCount}`}
                         aria-hidden={!isActive}
                         data-slide-active={isActive ? 'true' : 'false'}
-                        className={`absolute inset-0 overflow-hidden transition-[transform,opacity] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity] ${offsetClass}`}
+                        className={`absolute inset-0 overflow-hidden transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] ${offsetClass}`}
                       >
                         {!isFailed ? (
                           <>
@@ -549,7 +549,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                   onMouseEnter={playHoverTick}
                   onClick={() => goToSlide(safeIndex - 1)}
                   aria-label="Previous screenshot"
-                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--border-hover)] active:scale-95"
+                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--border-hover)] active:scale-95"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -559,7 +559,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                   onMouseEnter={playHoverTick}
                   onClick={() => goToSlide(safeIndex + 1)}
                   aria-label="Next screenshot"
-                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-[var(--border-hover)] active:scale-95"
+                  className="pointer-events-auto inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[var(--border-frame)] bg-[var(--card-deck)]/95 text-[var(--text-primary)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--border-hover)] active:scale-95"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -581,7 +581,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                     className="inline-flex h-9 min-w-[28px] touch-manipulation items-center justify-center px-1.5"
                   >
                     <span
-                      className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isActive
                           ? 'w-6 bg-[var(--accent-indicator)]'
                           : 'w-1.5 bg-[var(--border-frame)] hover:bg-[var(--border-hover)]'

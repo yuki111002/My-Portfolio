@@ -158,7 +158,7 @@ function UtilityControls({ isMobile = false }) {
               aria-label={label}
               aria-pressed={isActive}
               title={label}
-              className={`inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition-all duration-200 active:scale-95 sm:h-8 sm:w-8 ${
+              className={`inline-flex h-9 w-9 touch-manipulation items-center justify-center rounded-full transition-[transform,color,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 sm:h-8 sm:w-8 ${
                 isActive
                   ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -181,7 +181,7 @@ function UtilityControls({ isMobile = false }) {
             : 'Enable sound and haptic feedback'
         }
         title={soundEnabled ? 'Sound & haptics on' : 'Sound & haptics muted'}
-        className={`inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border transition-all duration-200 active:scale-95 sm:h-10 sm:w-10 ${
+        className={`inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border transition-[transform,color,border-color,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 sm:h-10 sm:w-10 ${
           soundEnabled
             ? 'border-[var(--border-frame)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--border-hover)]'
             : 'border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -416,7 +416,7 @@ export default function NavigationShell({ children }) {
                   onMouseEnter={playHoverTick}
                   onClick={(event) => handleNavClick(section.id, event)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`group relative flex min-h-[40px] items-center rounded-md px-3 font-mono text-[13px] font-medium tracking-wide transition-all duration-200 active:scale-[0.98] ${
+                  className={`group relative flex min-h-[40px] items-center rounded-md px-3 font-mono text-[13px] font-medium tracking-wide transition-[transform,color,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                     isActive
                       ? 'bg-[var(--surface)] font-semibold text-[var(--text-primary)]'
                       : 'text-[var(--text-secondary)] hover:bg-[var(--surface)]/60 hover:text-[var(--text-primary)]'
@@ -424,7 +424,7 @@ export default function NavigationShell({ children }) {
                 >
                   <span
                     aria-hidden="true"
-                    className={`mr-2.5 h-3.5 w-0.5 rounded-full bg-[var(--accent-indicator)] transition-all duration-200 ${
+                    className={`mr-2.5 h-3.5 w-0.5 rounded-full bg-[var(--accent-indicator)] transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? 'opacity-100 scale-y-100' : 'opacity-0 scale-y-50'
                     }`}
                   />

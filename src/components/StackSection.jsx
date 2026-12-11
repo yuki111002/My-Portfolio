@@ -34,7 +34,7 @@ export default function StackSection({ items = [] }) {
           href="/stack"
           onMouseEnter={playHoverTick}
           onClick={playClickTick}
-          className="-mr-2 inline-flex min-h-[44px] items-center px-2 font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
+          className="-mr-2 inline-flex min-h-[44px] items-center px-2 font-mono text-xs tracking-wider text-[var(--text-muted)] transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[var(--text-primary)] active:scale-[0.98]"
         >
           VIEW ALL →
         </Link>
@@ -108,7 +108,7 @@ export default function StackSection({ items = [] }) {
                 setExpanded(true);
               }}
               title={`Show ${hiddenCount} more stack items`}
-              className="inline-flex items-center rounded-md border border-dashed border-[var(--border-frame)] bg-transparent px-3 py-1.5 font-mono text-xs text-[var(--text-muted)] transition-all duration-200 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
+              className="inline-flex items-center rounded-md border border-dashed border-[var(--border-frame)] bg-transparent px-3 py-1.5 font-mono text-xs text-[var(--text-muted)] transition-[transform,border-color,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-[0.98]"
             >
               + more
             </button>

@@ -20,7 +20,7 @@ export default function ProjectsPage() {
         <header className="reveal-section">
           <SoundLink
             href="/"
-            className="inline-flex min-h-[44px] items-center font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
+            className="inline-flex min-h-[44px] items-center font-mono text-xs tracking-wider text-[var(--text-muted)] transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[var(--text-primary)] active:scale-[0.98]"
           >
             ← back
           </SoundLink>

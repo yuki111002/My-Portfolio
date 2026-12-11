@@ -43,7 +43,9 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('::-webkit-scrollbar-button');
     expect(css).toContain('::-webkit-scrollbar-track');
     expect(css).toContain('::-webkit-scrollbar-thumb');
-    expect(css).toContain('cubic-bezier(0.16, 1, 0.3, 1)');
+    expect(css).toContain('cubic-bezier(0.22, 1, 0.36, 1)');
+    expect(css).toContain('.portrait-bottom-fade');
+    expect(css).toContain('mask-image: linear-gradient(to bottom, #000 62%, transparent 100%)');
     expect(css).toContain('.animate-fade-in');
     expect(css).toContain('.animate-modal-in');
 

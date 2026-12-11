@@ -101,6 +101,8 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(canvas).toBeInTheDocument();
     expect(canvas).toHaveAttribute('role', 'img');
     expect(canvas).toHaveAttribute('data-color-mode', 'sage-pine');
+    expect(canvas).toHaveAttribute('data-portrait-fade', 'true');
+    expect(canvas.className).toMatch(/portrait-bottom-fade/);
     expect(canvas.className).toMatch(/inset-0/);
 
     expect(container.querySelector('[data-hero-signature="true"]')).toBeNull();
@@ -266,33 +268,46 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(header.className).toMatch(/pointer-events-none/);
   });
 
-  it('frames portrait at a bolder closer scale on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
+  it('frames portrait ~10-15% larger with finer halftone density and renders photographic facial contrast in light and dark modes', () => {
     const desktopFrame = computePortraitFrame(1200, 900, 400, 400);
-    expect(desktopFrame.gridW).toBeLessThanOrEqual(780);
-    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(680);
-    expect(desktopFrame.offsetX).toBeGreaterThan(180);
-    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(40);
+    expect(desktopFrame.gridW).toBeLessThanOrEqual(860);
+    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(790);
+    expect(desktopFrame.pitch).toBeLessThanOrEqual(6.5);
+    expect(desktopFrame.cols).toBeGreaterThanOrEqual(120);
+    expect(desktopFrame.offsetX).toBeGreaterThan(150);
+    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(36);
 
     const mobileFrame = computePortraitFrame(375, 700, 400, 400);
-    expect(mobileFrame.gridW).toBeLessThanOrEqual(400);
-    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(330);
-    expect(mobileFrame.offsetX).toBeGreaterThan(4);
-    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(34);
+    expect(mobileFrame.gridW).toBeLessThanOrEqual(380);
+    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(340);
+    expect(mobileFrame.pitch).toBeLessThanOrEqual(4.6);
+    expect(mobileFrame.cols).toBeGreaterThanOrEqual(75);
+    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(30);
 
-    // Light mode ink must stay deep Sage Obsidian/Forest even on bright skin tones (no washed-out light gray)
-    const lightHighlight = getPortraitTileStyle(0.85, false, 5.2);
-    const lightShadow = getPortraitTileStyle(0.15, false, 5.2);
-    expect(lightHighlight.r).toBeLessThanOrEqual(72);
-    expect(lightHighlight.g).toBeLessThanOrEqual(92);
-    expect(lightHighlight.b).toBeLessThanOrEqual(72);
-    expect(lightHighlight.alpha).toBeGreaterThanOrEqual(0.82);
-    expect(lightShadow.r).toBeLessThanOrEqual(20);
-    expect(lightShadow.size).toBeGreaterThan(lightHighlight.size);
+    // Light mode must keep distinct dynamic separation across shadows (eyes/hair), facial midtones, and lit highlights
+    const lightShadow = getPortraitTileStyle(0.1, false, 5.2);
+    const lightMidtone = getPortraitTileStyle(0.45, false, 5.2);
+    const lightHighlight = getPortraitTileStyle(0.88, false, 5.2);
 
-    // Dark mode highlights lift cleanly to Sage Mist (#DFE3D4)
+    expect(lightShadow.r).toBeLessThanOrEqual(22);
+    expect(lightShadow.alpha).toBeGreaterThanOrEqual(0.9);
+    expect(lightShadow.size).toBeGreaterThanOrEqual(5.2 * 0.85);
+
+    expect(lightMidtone.size).toBeGreaterThanOrEqual(5.2 * 0.62);
+    expect(lightMidtone.alpha).toBeGreaterThanOrEqual(0.72);
+    expect(lightMidtone.r).toBeLessThanOrEqual(50);
+
+    expect(lightHighlight.size).toBeLessThanOrEqual(5.2 * 0.45);
+    expect(lightHighlight.alpha).toBeLessThanOrEqual(0.65);
+    expect(lightShadow.size).toBeGreaterThan(lightMidtone.size);
+    expect(lightMidtone.size).toBeGreaterThan(lightHighlight.size);
+
+    // Dark mode highlights lift cleanly to bright Sage Mist while keeping dark features grounded
     const darkHighlight = getPortraitTileStyle(0.95, true, 5.2);
-    expect(darkHighlight.r).toBeGreaterThanOrEqual(195);
-    expect(darkHighlight.g).toBeGreaterThanOrEqual(205);
+    const darkShadow = getPortraitTileStyle(0.12, true, 5.2);
+    expect(darkHighlight.r).toBeGreaterThanOrEqual(210);
+    expect(darkHighlight.g).toBeGreaterThanOrEqual(218);
+    expect(darkHighlight.size).toBeGreaterThan(darkShadow.size);
   });
 
   it('respects prefers-reduced-motion and skips scroll rift / continuous animation frames', () => {

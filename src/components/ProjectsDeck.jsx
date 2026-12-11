@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import {
   BookOpen,
@@ -106,17 +106,16 @@ function ProjectCardPreview({ project }) {
 export default function ProjectsDeck({ projects = [] }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState('next');
-  const [isPaused, setIsPaused] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
-  const isTouchRef = useRef(false);
   const { playHoverTick, playClickTick } = usePreferences();
 
   const total = projects.length;
   const isModalOpen = Boolean(selectedProject);
 
+  // Continuous 10s auto-scroll (never paused on card hover; paused only while detail modal is open)
   useEffect(() => {
-    if (isPaused || isModalOpen || total <= 1) return;
+    if (isModalOpen || total <= 1) return;
 
     const timer = setInterval(() => {
       setDirection('next');
@@ -124,7 +123,7 @@ export default function ProjectsDeck({ projects = [] }) {
     }, AUTO_SCROLL_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, isModalOpen, total, activeIndex, timerKey]);
+  }, [isModalOpen, total, activeIndex, timerKey]);
 
   if (!total) {
     return null;
@@ -146,7 +145,6 @@ export default function ProjectsDeck({ projects = [] }) {
       setDirection(index < activeIndex ? 'prev' : 'next');
     }
     setActiveIndex(index);
-    setIsPaused(false);
     setTimerKey((prev) => prev + 1);
   };
 
@@ -154,29 +152,6 @@ export default function ProjectsDeck({ projects = [] }) {
     <div
       role="region"
       aria-label="Featured projects carousel"
-      onTouchStart={() => {
-        isTouchRef.current = true;
-      }}
-      onMouseEnter={() => {
-        if (!isTouchRef.current) {
-          setIsPaused(true);
-        }
-      }}
-      onMouseLeave={() => {
-        isTouchRef.current = false;
-        setIsPaused(false);
-      }}
-      onFocus={(event) => {
-        // Pause only for keyboard navigation (:focus-visible), never trap clicks/taps on Next/Prev
-        if (event.target?.matches?.(':focus-visible')) {
-          setIsPaused(true);
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsPaused(false);
-        }
-      }}
       className="relative"
     >
       {/* Tall enlarged fanned deck stage with heavily blurred background side cards */}
@@ -204,19 +179,14 @@ export default function ProjectsDeck({ projects = [] }) {
             return (
               <div
                 key={project.id}
-                className={`absolute inset-x-0 mx-auto w-[88%] max-w-[340px] transition-[transform,opacity,filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity] sm:w-[460px] sm:max-w-[460px] ${positionClass}`}
+                className={`absolute inset-x-0 mx-auto w-[88%] max-w-[340px] transition-[transform,opacity,filter] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[transform,opacity] sm:w-[460px] sm:max-w-[460px] ${positionClass}`}
               >
                 {isActive ? (
                   <article
                     aria-live="polite"
                     tabIndex={0}
                     data-direction={direction}
-                    onMouseEnter={() => {
-                      playHoverTick();
-                      if (!isTouchRef.current) {
-                        setIsPaused(true);
-                      }
-                    }}
+                    onMouseEnter={playHoverTick}
                     onClick={() => handleOpenModal(project)}
                     onKeyDown={(event) => {
                       if (
@@ -263,8 +233,9 @@ export default function ProjectsDeck({ projects = [] }) {
                       <div
                         key={`${activeIndex}-${timerKey}`}
                         style={{
-                          animationPlayState:
-                            isPaused || isModalOpen ? 'paused' : 'running',
+                          animationPlayState: isModalOpen
+                            ? 'paused'
+                            : 'running',
                         }}
                         className="project-progress-fill h-full w-full bg-[var(--accent-indicator)]"
                       />
@@ -318,7 +289,7 @@ export default function ProjectsDeck({ projects = [] }) {
           onMouseEnter={playHoverTick}
           onClick={() => handleSelect(prevIndex, 'prev')}
           aria-label="Previous project"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)] shadow-[var(--pill-shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-95"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-95"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -341,7 +312,7 @@ export default function ProjectsDeck({ projects = [] }) {
                 className="inline-flex h-11 items-center justify-center px-1.5"
               >
                 <span
-                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                  className={`block h-1.5 rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isActive
                       ? 'w-6 bg-[var(--accent-indicator)]'
                       : 'w-1.5 bg-[var(--border-frame)] hover:bg-[var(--border-hover)]'
@@ -357,7 +328,7 @@ export default function ProjectsDeck({ projects = [] }) {
           onMouseEnter={playHoverTick}
           onClick={() => handleSelect(nextIndex, 'next')}
           aria-label="Next project"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)] shadow-[var(--pill-shadow)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-95"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--surface)] text-[var(--text-muted)] shadow-[var(--pill-shadow)] transition-[transform,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:text-[var(--text-primary)] active:scale-95"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

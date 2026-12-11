@@ -122,20 +122,21 @@ export function computePortraitFrame(
   imgHeight = 400
 ) {
   const isMobile = width < 640;
-  const pitch = isMobile ? 5.6 : 8.2;
-  const gap = isMobile ? 1.05 : 1.5;
+  // Finer halftone grid step (~24% denser) so eyes, brows, nose, lips & jawline read crisply
+  const pitch = isMobile ? 4.4 : 6.2;
+  const gap = isMobile ? 0.72 : 1.0;
   const tileSize = pitch - gap;
 
-  // Bolder, closer hero portrait framing while preserving full head & shoulders with clean breathing room
+  // Subtle ~10-15% size bump with generous headroom and seamless bottom fade into the grid
   const imgAspect = imgWidth / Math.max(1, imgHeight);
   const maxBoxW = isMobile
-    ? Math.min(width * 0.94, 420)
+    ? Math.min(width * 0.98, 460)
     : width >= 1024
-      ? Math.min(width * 0.68, 760)
-      : Math.min(width * 0.78, 640);
+      ? Math.min(width * 0.75, 850)
+      : Math.min(width * 0.84, 720);
   const maxBoxH = isMobile
-    ? Math.min(height * 0.64, 420)
-    : Math.min(height * 0.84, 760);
+    ? Math.min(height * 0.72, 460)
+    : Math.min(height * 0.92, 850);
 
   let boxW = maxBoxW;
   let boxH = boxW / imgAspect;
@@ -151,8 +152,8 @@ export function computePortraitFrame(
   const offsetX = Math.floor((width - gridW) / 2);
   const offsetY = Math.round(
     isMobile
-      ? Math.max(36, (height - gridH) * 0.2)
-      : Math.max(44, (height - gridH) * 0.28)
+      ? Math.max(32, (height - gridH) * 0.18)
+      : Math.max(40, (height - gridH) * 0.24)
   );
 
   return { pitch, gap, tileSize, cols, rows, gridW, gridH, offsetX, offsetY };
@@ -161,22 +162,24 @@ export function computePortraitFrame(
 export function getPortraitTileStyle(normLuma, isDark, tileSize) {
   const clamped = Math.min(1, Math.max(0, normLuma));
   if (isDark) {
-    // Rich Sage Pine luminance ramp from Sage Forest (#223225) up to Sage Mist (#DFE3D4)
-    const size = tileSize * (0.36 + 0.64 * clamped);
-    const r = Math.round(34 + clamped * (223 - 34));
-    const g = Math.round(50 + clamped * (227 - 50));
-    const b = Math.round(37 + clamped * (212 - 37));
-    const alpha = Number((0.42 + clamped * 0.58).toFixed(2));
+    // Rich Sage Pine luminance lift from deep Sage Forest (#1B291D) to crisp Sage Mist (#E8ECE0)
+    const lifted = Math.pow(clamped, 0.84);
+    const size = tileSize * (0.28 + 0.72 * lifted);
+    const r = Math.round(27 + lifted * (232 - 27));
+    const g = Math.round(41 + lifted * (236 - 41));
+    const b = Math.round(29 + lifted * (224 - 29));
+    const alpha = Number((0.36 + lifted * 0.64).toFixed(2));
     return { size, r, g, b, alpha };
   }
 
-  // Deep Sage Obsidian (#0B100B) to Sage Forest (#223225) halftone ink for crisp contrast on #DFE3D4
-  const ink = Math.pow(1 - clamped, 0.85);
-  const size = tileSize * (0.34 + 0.66 * ink);
-  const r = Math.round(11 + clamped * (58 - 11));
-  const g = Math.round(16 + clamped * (79 - 16));
-  const b = Math.round(11 + clamped * (59 - 11));
-  const alpha = Number((0.84 + ink * 0.16).toFixed(2));
+  // Photographic Light-mode halftone on #DFE3D4: wide dot-size & tonal range so eyes, nose, lips & cheekbones pop
+  const darkness = 1 - clamped;
+  const ink = Math.pow(darkness, 0.78);
+  const size = tileSize * (0.24 + 0.76 * ink);
+  const r = Math.round(11 + clamped * (71 - 11));
+  const g = Math.round(16 + clamped * (94 - 16));
+  const b = Math.round(11 + clamped * (71 - 11));
+  const alpha = Number((0.46 + ink * 0.54).toFixed(2));
   return { size, r, g, b, alpha };
 }
 
@@ -218,8 +221,13 @@ function samplePortraitTiles(img, width, height) {
       const rawLuma =
         (0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2]) /
         255;
-      const boosted = Math.min(1, Math.max(0, (rawLuma - 0.06) * 1.24));
-      const normLuma = Math.pow(boosted, 0.92);
+      // Full photographic dynamic range with subtle S-curve midtone contrast (preserves eyes, nose, lips & skin shading)
+      const stretched = Math.min(1, Math.max(0, (rawLuma - 0.04) / 0.92));
+      const sCurve =
+        stretched < 0.5
+          ? 0.5 * Math.pow(stretched * 2, 1.18)
+          : 1 - 0.5 * Math.pow((1 - stretched) * 2, 1.18);
+      const normLuma = Math.min(1, Math.max(0, sCurve));
 
       const baseX = offsetX + col * pitch;
       const baseY = offsetY + row * pitch;
@@ -603,15 +611,16 @@ export default function MosaicPortraitHero() {
               : 'pointer-events-auto'
         }`}
       >
-        {/* Balanced Sage Pine halftone mosaic portrait + scroll pixel rift */}
+        {/* Balanced Sage Pine halftone mosaic portrait with seamless bottom fade + scroll pixel rift */}
         <canvas
           ref={canvasRef}
           role="img"
           aria-label={PROFILE.portraitAlt || PROFILE.name}
           data-portrait-src={PROFILE.portrait}
           data-color-mode="sage-pine"
+          data-portrait-fade="true"
           style={{ opacity: canvasOpacity }}
-          className="absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
+          className="portrait-bottom-fade absolute inset-0 z-[2] h-full w-full touch-pan-y select-none"
         />
 
         {/* Layer 3: Mobile-only seamless edge-to-edge marquee (<sm) + Desktop 3-column metadata bar (sm+) */}
@@ -711,7 +720,7 @@ export default function MosaicPortraitHero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cta-variant={isPrimary ? 'primary' : 'secondary'}
-                  className={`group relative inline-flex min-h-[44px] touch-manipulation items-center justify-center overflow-hidden rounded-xl border px-5 py-2.5 font-mono text-xs font-medium tracking-wide shadow-[var(--pill-shadow)] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] ${
+                  className={`group relative inline-flex min-h-[44px] touch-manipulation items-center justify-center overflow-hidden rounded-xl border px-5 py-2.5 font-mono text-xs font-medium tracking-wide shadow-[var(--pill-shadow)] transition-[color,border-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                     isPrimary
                       ? 'border-transparent bg-[#223225] text-[#DFE3D4] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:bg-[#DFE3D4] dark:text-[#0B100B] dark:hover:text-[#F4F6EE] dark:focus-visible:text-[#F4F6EE]'
                       : 'border-[#5F765E]/40 bg-[#F4F6EE] text-[#0B100B] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:border-[#5F765E]/50 dark:bg-[#223225]/60 dark:text-[#DFE3D4] dark:hover:border-[#A7B79C] dark:hover:text-[#F4F6EE] dark:focus-visible:border-[#A7B79C] dark:focus-visible:text-[#F4F6EE]'
@@ -720,7 +729,7 @@ export default function MosaicPortraitHero() {
                   <span
                     aria-hidden="true"
                     data-cta-hover-fill="true"
-                    className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
                   />
                   <span
                     aria-hidden="true"

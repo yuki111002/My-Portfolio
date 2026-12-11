@@ -165,17 +165,27 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('auto-advances after 10000ms and pauses while hovered', () => {
+  it('auto-advances after 10000ms and keeps timer and progress bar running while hovered', () => {
     vi.useFakeTimers();
     render(<ProjectsDeck projects={PROJECTS} />);
 
     const deckRegion = screen.getByRole('region', {
       name: /featured projects carousel/i,
     });
+    const activeCard = screen.getByRole('article');
 
     expect(
       screen.getByRole('button', { name: /select project AICS Portal/i })
     ).toHaveAttribute('aria-pressed', 'true');
+
+    // Hovering both the deck region and the active project card must NOT pause the timer
+    fireEvent.mouseEnter(deckRegion);
+    fireEvent.mouseEnter(activeCard);
+
+    const progressFill = screen
+      .getByTestId('project-progress-bar')
+      .querySelector('.project-progress-fill');
+    expect(progressFill.style.animationPlayState).toBe('running');
 
     // Should NOT advance at 5000ms
     act(() => {
@@ -185,19 +195,9 @@ describe('ProjectsDeck interactive fanned card deck', () => {
       screen.getByRole('button', { name: /select project AICS Portal/i })
     ).toHaveAttribute('aria-pressed', 'true');
 
-    // Hover pauses auto-scroll
-    fireEvent.mouseEnter(deckRegion);
+    // Continues advancing cleanly at 10000ms even while pointer stays hovered over the card
     act(() => {
-      vi.advanceTimersByTime(12000);
-    });
-    expect(
-      screen.getByRole('button', { name: /select project AICS Portal/i })
-    ).toHaveAttribute('aria-pressed', 'true');
-
-    // Mouse leave resumes 10000ms auto-scroll with directional animation
-    fireEvent.mouseLeave(deckRegion);
-    act(() => {
-      vi.advanceTimersByTime(10000);
+      vi.advanceTimersByTime(5000);
     });
     expect(
       screen.getByRole('button', { name: /select project StudyBuddy/i })

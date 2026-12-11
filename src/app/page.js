@@ -41,7 +41,7 @@ export default function HomePage() {
 
             <SoundLink
               href={PROFILE.allProjectsUrl}
-              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono text-xs tracking-wider text-[var(--text-muted)] transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[var(--text-primary)] active:scale-[0.98]"
             >
               ALL PROJECTS →
             </SoundLink>
@@ -68,7 +68,7 @@ export default function HomePage() {
               href={PROFILE.githubArchiveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono text-xs tracking-wider text-[var(--text-muted)] transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]"
+              className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap font-mono text-xs tracking-wider text-[var(--text-muted)] transition-[transform,color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[var(--text-primary)] active:scale-[0.98]"
             >
               <span className="inline-flex items-center gap-1 sm:hidden">
                 <Github className="h-3.5 w-3.5" aria-hidden="true" />
