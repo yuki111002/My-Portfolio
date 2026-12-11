@@ -81,6 +81,9 @@ describe('CertificationsSection compact centered card & full-screen lightbox mod
     expect(
       verifyLink.querySelector('[data-visit-hover-fill="true"]')
     ).toBeInTheDocument();
+    expect(
+      verifyLink.querySelector('[data-cta-hover-shine="true"]')
+    ).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

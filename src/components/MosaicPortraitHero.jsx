@@ -122,20 +122,20 @@ export function computePortraitFrame(
   imgHeight = 400
 ) {
   const isMobile = width < 640;
-  const pitch = isMobile ? 4.6 : 6.5;
-  const gap = isMobile ? 0.9 : 1.25;
+  const pitch = isMobile ? 5.2 : 7.4;
+  const gap = isMobile ? 1.0 : 1.4;
   const tileSize = pitch - gap;
 
-  // Preserve full portrait aspect ratio inside a balanced centered frame with generous breathing room
+  // Balanced medium framing (middle ground: commanding presence without over-zooming)
   const imgAspect = imgWidth / Math.max(1, imgHeight);
   const maxBoxW = isMobile
-    ? Math.min(width * 0.78, 320)
+    ? Math.min(width * 0.9, 360)
     : width >= 1024
-      ? Math.min(width * 0.44, 430)
-      : Math.min(width * 0.54, 380);
+      ? Math.min(width * 0.56, 580)
+      : Math.min(width * 0.68, 500);
   const maxBoxH = isMobile
-    ? Math.min(height * 0.48, 320)
-    : Math.min(height * 0.62, 430);
+    ? Math.min(height * 0.56, 360)
+    : Math.min(height * 0.72, 580);
 
   let boxW = maxBoxW;
   let boxH = boxW / imgAspect;
@@ -151,8 +151,8 @@ export function computePortraitFrame(
   const offsetX = Math.floor((width - gridW) / 2);
   const offsetY = Math.round(
     isMobile
-      ? Math.max(44, (height - gridH) * 0.25)
-      : Math.max(64, (height - gridH) * 0.34)
+      ? Math.max(38, (height - gridH) * 0.22)
+      : Math.max(52, (height - gridH) * 0.3)
   );
 
   return { pitch, gap, tileSize, cols, rows, gridW, gridH, offsetX, offsetY };
@@ -671,7 +671,7 @@ export default function MosaicPortraitHero() {
           </dl>
         </div>
 
-        {/* Layer 3: Bottom Intro (Tagline + Subtext) + Social Links + Massive Geist Pixel Name */}
+        {/* Layer 3: Bottom Intro (Tagline + Subtext) + Massive Geist Pixel Name + Social CTA Buttons */}
         <div
           style={{ opacity: uiOpacity }}
           className="relative z-[3] bg-gradient-to-t from-[var(--canvas)] via-[var(--canvas)]/92 to-transparent px-5 pt-16 pb-5 transition-opacity duration-100 sm:from-[var(--canvas)]/95 sm:via-[var(--canvas)]/75 sm:px-10 sm:pt-10 sm:pb-7 lg:px-14 lg:pb-8"
@@ -688,48 +688,53 @@ export default function MosaicPortraitHero() {
                 {PROFILE.heroSubcopy}
               </p>
             </div>
-
-            <nav
-              aria-label="Social links"
-              className="mt-4 flex flex-wrap items-center gap-3"
-            >
-              {PROFILE.links.map((link, index) => {
-                const isPrimary = index === 0;
-                const isLinkedin = link.label.toLowerCase() === 'linkedin';
-                const Icon = isLinkedin ? Linkedin : Github;
-                const displayLabel = isLinkedin ? 'LinkedIn' : 'GitHub';
-
-                return (
-                  <SoundLink
-                    key={link.label}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cta-variant={isPrimary ? 'primary' : 'secondary'}
-                    className={`group relative inline-flex min-h-[44px] touch-manipulation items-center justify-center overflow-hidden rounded-xl border px-5 py-2.5 font-mono text-xs font-medium tracking-wide shadow-[var(--pill-shadow)] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] ${
-                      isPrimary
-                        ? 'border-transparent bg-[#223225] text-[#DFE3D4] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:bg-[#DFE3D4] dark:text-[#0B100B] dark:hover:text-[#F4F6EE] dark:focus-visible:text-[#F4F6EE]'
-                        : 'border-[#5F765E]/40 bg-[#F4F6EE] text-[#0B100B] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:border-[#5F765E]/50 dark:bg-[#223225]/60 dark:text-[#DFE3D4] dark:hover:border-[#A7B79C] dark:hover:text-[#F4F6EE] dark:focus-visible:border-[#A7B79C] dark:focus-visible:text-[#F4F6EE]'
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      data-cta-hover-fill="true"
-                      className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
-                    />
-                    <span className="relative z-10 inline-flex items-center gap-2">
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{displayLabel}</span>
-                    </span>
-                  </SoundLink>
-                );
-              })}
-            </nav>
           </div>
 
-          <h1 className="mt-1.5 font-pixel text-[clamp(2.5rem,8.4vw,6rem)] leading-[0.92] font-normal tracking-tight text-[var(--text-primary)]">
+          <h1 className="mt-2.5 font-pixel text-[clamp(2.5rem,8.4vw,6rem)] leading-[0.92] font-normal tracking-tight text-[var(--text-primary)]">
             {PROFILE.name}
           </h1>
+
+          <nav
+            aria-label="Social links"
+            className="mt-5 flex flex-wrap items-center gap-3"
+          >
+            {PROFILE.links.map((link, index) => {
+              const isPrimary = index === 0;
+              const isLinkedin = link.label.toLowerCase() === 'linkedin';
+              const Icon = isLinkedin ? Linkedin : Github;
+              const displayLabel = isLinkedin ? 'LinkedIn' : 'GitHub';
+
+              return (
+                <SoundLink
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta-variant={isPrimary ? 'primary' : 'secondary'}
+                  className={`group relative inline-flex min-h-[44px] touch-manipulation items-center justify-center overflow-hidden rounded-xl border px-5 py-2.5 font-mono text-xs font-medium tracking-wide shadow-[var(--pill-shadow)] transition-[color,border-color,transform] duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] ${
+                    isPrimary
+                      ? 'border-transparent bg-[#223225] text-[#DFE3D4] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:bg-[#DFE3D4] dark:text-[#0B100B] dark:hover:text-[#F4F6EE] dark:focus-visible:text-[#F4F6EE]'
+                      : 'border-[#5F765E]/40 bg-[#F4F6EE] text-[#0B100B] hover:border-[#5F765E] hover:text-[#F4F6EE] focus-visible:border-[#5F765E] focus-visible:text-[#F4F6EE] dark:border-[#5F765E]/50 dark:bg-[#223225]/60 dark:text-[#DFE3D4] dark:hover:border-[#A7B79C] dark:hover:text-[#F4F6EE] dark:focus-visible:border-[#A7B79C] dark:focus-visible:text-[#F4F6EE]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    data-cta-hover-fill="true"
+                    className="pointer-events-none absolute inset-0 -translate-x-full bg-[#5F765E] transition-transform duration-[350ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:translate-x-0 group-focus-visible:translate-x-0"
+                  />
+                  <span
+                    aria-hidden="true"
+                    data-cta-hover-shine="true"
+                    className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover:translate-x-[320%] group-focus-visible:translate-x-[320%] motion-reduce:hidden"
+                  />
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{displayLabel}</span>
+                  </span>
+                </SoundLink>
+              );
+            })}
+          </nav>
         </div>
       </header>
     </div>

@@ -249,7 +249,7 @@ export default function ProjectDetailModal({ project, onClose }) {
         }}
         onClick={(event) => event.stopPropagation()}
         style={{ boxShadow: 'var(--deck-shadow)' }}
-        className="animate-modal-in relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] will-change-[transform,opacity]"
+        className="animate-modal-in relative flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[var(--border-frame)] bg-[var(--card-deck)] text-[var(--text-primary)] will-change-[transform,opacity] xl:max-w-6xl"
       >
         {/* Modal Header */}
         <header className="shrink-0 border-b border-[var(--border-hairline)] bg-[var(--card-deck)] px-4 py-4 sm:px-6 sm:py-5">
@@ -319,14 +319,76 @@ export default function ProjectDetailModal({ project, onClose }) {
           </div>
         </header>
 
-        {/* Scrollable Gallery + Details Body */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          {/* Screenshot Carousel Stage */}
+        {/* Responsive 2-Column Split Body (Left: Text Details, Right: Preloaded Screenshot Carousel) */}
+        <div
+          data-testid="modal-split-body"
+          className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto overscroll-contain lg:grid-cols-[0.95fr_1.35fr] lg:overflow-hidden"
+        >
+          {/* Left Column (desktop): Structured Project Details */}
+          <div
+            data-testid="modal-details-column"
+            className="order-2 space-y-6 p-6 sm:p-7 lg:order-1 lg:min-h-0 lg:overflow-y-auto lg:border-r lg:border-[#5F765E]/20"
+          >
+            {project.about && (
+              <section aria-label="About the website">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  ABOUT
+                </h3>
+                <p className="mt-2.5 max-w-[68ch] text-sm leading-7 text-[var(--text-secondary)]">
+                  {project.about}
+                </p>
+              </section>
+            )}
+
+            {features.length > 0 && (
+              <section aria-label="Key features">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  KEY FEATURES
+                </h3>
+                <ul className="mt-3 space-y-2.5">
+                  {features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-indicator)]"
+                      />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {techStack.length > 0 && (
+              <section aria-label="Tech stack">
+                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                  TECH STACK
+                </h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {techStack.map((tech) => (
+                    <li
+                      key={tech}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
+                    >
+                      <TechStackIcon name={tech} />
+                      <span>{tech}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {/* Right Column (desktop): Preloaded Screenshot Carousel Stage */}
           <section
             role="region"
             aria-roledescription="carousel"
             aria-label={`${project.title} screenshots`}
-            className="border-b border-[var(--border-hairline)] bg-[var(--canvas)]/70 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4"
+            data-testid="modal-gallery-column"
+            className="order-1 flex flex-col justify-center border-b border-[var(--border-hairline)] bg-black/[0.02] p-6 sm:p-7 dark:bg-black/20 lg:order-2 lg:border-b-0"
           >
             <div className="relative">
               <div
@@ -362,7 +424,7 @@ export default function ProjectDetailModal({ project, onClose }) {
                               loading="eager"
                               decoding="async"
                               priority={idx === 0}
-                              sizes="(max-width: 768px) 92vw, 720px"
+                              sizes="(max-width: 1024px) 92vw, 680px"
                               onError={() =>
                                 setFailedSrcs((prev) => ({
                                   ...prev,
@@ -454,7 +516,7 @@ export default function ProjectDetailModal({ project, onClose }) {
             </div>
 
             {/* Bottom Slide Indicator Dots */}
-            <div className="mt-2.5 flex items-center justify-center gap-1">
+            <div className="mt-3 flex items-center justify-center gap-1">
               {Array.from({ length: slideCount }).map((_, idx) => {
                 const isActive = idx === safeIndex;
                 return (
@@ -483,61 +545,6 @@ export default function ProjectDetailModal({ project, onClose }) {
               {statusMessage}
             </p>
           </section>
-
-          {/* Structured Project Details */}
-          <div className="space-y-6 px-4 py-5 sm:px-6 sm:py-6">
-            {project.about && (
-              <section aria-label="About the website">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  ABOUT
-                </h3>
-                <p className="mt-2.5 max-w-[68ch] text-sm leading-7 text-[var(--text-secondary)]">
-                  {project.about}
-                </p>
-              </section>
-            )}
-
-            {features.length > 0 && (
-              <section aria-label="Key features">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  KEY FEATURES
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  {features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-indicator)]"
-                      />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {techStack.length > 0 && (
-              <section aria-label="Tech stack">
-                <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  TECH STACK
-                </h3>
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {techStack.map((tech) => (
-                    <li
-                      key={tech}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-frame)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)] shadow-[var(--pill-shadow)]"
-                    >
-                      <TechStackIcon name={tech} />
-                      <span>{tech}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
         </div>
       </div>
     </div>,

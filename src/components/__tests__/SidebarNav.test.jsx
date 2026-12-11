@@ -28,7 +28,7 @@ function renderWithProvider() {
 describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn controls', () => {
   beforeEach(() => {
     localStorage.clear();
-    document.documentElement.className = 'dark';
+    document.documentElement.className = '';
     document.documentElement.removeAttribute('data-theme');
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
@@ -69,18 +69,22 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     const darkBtn = within(sidebar).getByRole('button', { name: /dark theme/i });
     const lightBtn = within(sidebar).getByRole('button', { name: /light theme/i });
 
+    expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(darkBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    await user.click(darkBtn);
     expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem('portfolio-theme')).toBe('dark');
 
     await user.click(lightBtn);
     expect(lightBtn).toHaveAttribute('aria-pressed', 'true');
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(localStorage.getItem('portfolio-theme')).toBe('light');
-
-    await user.click(darkBtn);
-    expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
   it('triggers View Transitions radial shockwave clip-path animation from clicked button coordinates when supported', async () => {
@@ -99,9 +103,9 @@ describe('NavigationShell sidebar, mobile drawer, 2-way theme & @soundcn control
     const sidebar = screen.getByRole('complementary', {
       name: /sidebar navigation/i,
     });
-    const lightBtn = within(sidebar).getByRole('button', { name: /light theme/i });
+    const darkBtn = within(sidebar).getByRole('button', { name: /dark theme/i });
 
-    await user.click(lightBtn);
+    await user.click(darkBtn);
 
     expect(startViewTransitionMock).toHaveBeenCalledTimes(1);
     expect(animateMock).toHaveBeenCalledWith(

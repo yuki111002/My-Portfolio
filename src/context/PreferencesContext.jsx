@@ -20,8 +20,8 @@ const VALID_THEMES = new Set(['dark', 'light']);
 const HOVER_THROTTLE_MS = 65;
 
 const defaultPreferences = {
-  theme: 'dark',
-  resolvedTheme: 'dark',
+  theme: 'light',
+  resolvedTheme: 'light',
   setTheme: () => {},
   soundEnabled: true,
   isMuted: false,
@@ -48,10 +48,14 @@ function applyThemeToDocument(resolved) {
   const root = document.documentElement;
   root.classList.toggle('dark', resolved === 'dark');
   root.dataset.theme = resolved;
+  const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+  if (colorSchemeMeta) {
+    colorSchemeMeta.setAttribute('content', resolved);
+  }
 }
 
 export function PreferencesProvider({ children }) {
-  const [theme, setThemeState] = useState('dark');
+  const [theme, setThemeState] = useState('light');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const lastHoverTickRef = useRef(0);
 
@@ -71,6 +75,19 @@ export function PreferencesProvider({ children }) {
     } catch {
       // Ignore storage access errors in restricted contexts
     }
+    const handleStorage = (event) => {
+      if (event.key !== THEME_STORAGE_KEY) return;
+      const next =
+        event.newValue && VALID_THEMES.has(event.newValue)
+          ? event.newValue
+          : 'light';
+      setThemeState(next);
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   // Unlock & warm @soundcn AudioContext strictly inside the first trusted document gesture (active even during the 3.5s loader)
@@ -274,7 +291,7 @@ export function PreferencesProvider({ children }) {
           'border-radius:9999px',
           'pointer-events:none',
           'z-index:9999',
-          `background:${nextTheme === 'dark' ? '#121215' : '#fafafa'}`,
+          `background:${nextTheme === 'dark' ? '#0B100B' : '#DFE3D4'}`,
           'transform:scale(0)',
           'opacity:0.35',
           'will-change:transform,opacity',

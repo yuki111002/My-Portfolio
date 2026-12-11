@@ -116,11 +116,18 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(linkedinCta.querySelector('svg')).toBeInTheDocument();
     expect(githubCta.querySelector('[data-cta-hover-fill="true"]')).toBeInTheDocument();
     expect(linkedinCta.querySelector('[data-cta-hover-fill="true"]')).toBeInTheDocument();
+    expect(githubCta.querySelector('[data-cta-hover-shine="true"]')).toBeInTheDocument();
+    expect(linkedinCta.querySelector('[data-cta-hover-shine="true"]')).toBeInTheDocument();
     expect(socialNav.textContent).not.toContain('↗');
     expect(socialNav.textContent).not.toContain('/');
 
     const heading = screen.getByRole('heading', { level: 1, name: 'Nathaniel Yu' });
     expect(heading.className).toMatch(/font-pixel/);
+    // GitHub & LinkedIn CTA row must render directly BELOW the Nathaniel Yu heading
+    expect(
+      heading.compareDocumentPosition(socialNav) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
     const hero = screen.getByRole('banner');
     const heroHeadline = screen.getByText('Web Developer & AI Engineer');
@@ -259,18 +266,18 @@ describe('MosaicPortraitHero minimal landing composition, halo removal, and scro
     expect(header.className).toMatch(/pointer-events-none/);
   });
 
-  it('frames portrait with balanced breathing room on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
+  it('frames portrait at a balanced medium scale on desktop and mobile and renders high-contrast dark Sage ink in light mode', () => {
     const desktopFrame = computePortraitFrame(1200, 900, 400, 400);
-    expect(desktopFrame.gridW).toBeLessThanOrEqual(450);
-    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(320);
+    expect(desktopFrame.gridW).toBeLessThanOrEqual(600);
+    expect(desktopFrame.gridW).toBeGreaterThanOrEqual(520);
     expect(desktopFrame.offsetX).toBeGreaterThan(200);
-    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(56);
+    expect(desktopFrame.offsetY).toBeGreaterThanOrEqual(52);
 
     const mobileFrame = computePortraitFrame(375, 700, 400, 400);
-    expect(mobileFrame.gridW).toBeLessThanOrEqual(330);
-    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(220);
-    expect(mobileFrame.offsetX).toBeGreaterThan(20);
-    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(40);
+    expect(mobileFrame.gridW).toBeLessThanOrEqual(360);
+    expect(mobileFrame.gridW).toBeGreaterThanOrEqual(310);
+    expect(mobileFrame.offsetX).toBeGreaterThan(10);
+    expect(mobileFrame.offsetY).toBeGreaterThanOrEqual(38);
 
     // Light mode ink must stay deep Sage Obsidian/Forest even on bright skin tones (no washed-out light gray)
     const lightHighlight = getPortraitTileStyle(0.85, false, 5.2);

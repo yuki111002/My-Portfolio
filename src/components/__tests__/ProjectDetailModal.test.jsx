@@ -106,6 +106,8 @@ describe('ProjectDetailModal', () => {
     expect(dialog.className).toMatch(/backdrop-blur-md/);
     expect(dialog.className).toMatch(/animate-fade-in/);
     expect(dialog.firstElementChild.className).toMatch(/animate-modal-in/);
+    expect(dialog.firstElementChild.className).toMatch(/max-w-5xl/);
+    expect(dialog.firstElementChild.className).toMatch(/xl:max-w-6xl/);
     expect(document.body.style.overflow).toBe('hidden');
 
     // Header: logo, badges, title, subtitle, arrow-free sliding Visit Website CTA
@@ -132,6 +134,30 @@ describe('ProjectDetailModal', () => {
     expect(hoverFill).toBeInTheDocument();
     expect(hoverFill.className).toMatch(/-translate-x-full/);
     expect(hoverFill.className).toMatch(/group-hover:translate-x-0/);
+    expect(
+      visitLink.querySelector('[data-cta-hover-shine="true"]')
+    ).toBeInTheDocument();
+
+    // Widened 2-column split body: text details on left (lg:order-1), screenshot gallery on right (lg:order-2)
+    const splitBody = within(dialog).getByTestId('modal-split-body');
+    expect(splitBody.className).toMatch(/lg:grid-cols-\[0\.95fr_1\.35fr\]/);
+    const detailsCol = within(splitBody).getByTestId('modal-details-column');
+    const galleryCol = within(splitBody).getByTestId('modal-gallery-column');
+    expect(detailsCol.className).toMatch(/lg:order-1/);
+    expect(galleryCol.className).toMatch(/lg:order-2/);
+    expect(
+      detailsCol.compareDocumentPosition(galleryCol) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(within(detailsCol).getByText(/^about$/i)).toBeInTheDocument();
+    expect(within(detailsCol).getByText(/^key features$/i)).toBeInTheDocument();
+    expect(within(detailsCol).getByText(/^tech stack$/i)).toBeInTheDocument();
+    expect(
+      within(galleryCol).getByRole('button', { name: /previous screenshot/i })
+    ).toBeInTheDocument();
+    expect(
+      within(galleryCol).getByRole('button', { name: /next screenshot/i })
+    ).toBeInTheDocument();
 
     // Carousel with placeholder state and working Previous / Next / dot controls
     const carousel = within(dialog).getByRole('region', {

@@ -74,6 +74,9 @@ describe('ProjectsDeck interactive fanned card deck', () => {
     expect(hoverFill).toBeInTheDocument();
     expect(hoverFill.className).toMatch(/-translate-x-full/);
     expect(hoverFill.className).toMatch(/group-hover:translate-x-0/);
+    expect(
+      visitLink.querySelector('[data-cta-hover-shine="true"]')
+    ).toBeInTheDocument();
 
     expect(
       within(activeCard).getByTestId('project-progress-bar')

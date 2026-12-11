@@ -46,6 +46,13 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
     expect(css).toContain('cubic-bezier(0.16, 1, 0.3, 1)');
     expect(css).toContain('.animate-fade-in');
     expect(css).toContain('.animate-modal-in');
+
+    const layoutSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/app/layout.js'),
+      'utf8'
+    );
+    expect(layoutSrc).not.toMatch(/geistPixel\.variable\}\s+dark/);
+    expect(layoutSrc).toMatch(/t\s*===\s*['"]dark['"]\s*\?\s*['"]dark['"]\s*:\s*['"]light['"]/);
   });
 
   it('renders minimal 100dvh landing hero with 2-column metadata bar, balanced mosaic portrait, prominent GitHub/LinkedIn CTAs, and no hero background signature', () => {
@@ -84,12 +91,18 @@ describe('HomePage portfolio layout, elevated dark palette, and badges & certifi
       container.querySelectorAll('svg[data-signature-mark="true"]')
     ).toHaveLength(0);
 
+    const githubCta = within(hero).getByRole('link', { name: /^github$/i });
+    const linkedinCta = within(hero).getByRole('link', { name: /^linkedin$/i });
+    expect(githubCta).toHaveAttribute('data-cta-variant', 'primary');
+    expect(linkedinCta).toHaveAttribute('data-cta-variant', 'secondary');
     expect(
-      within(hero).getByRole('link', { name: /^github$/i })
-    ).toHaveAttribute('data-cta-variant', 'primary');
+      heading.compareDocumentPosition(githubCta) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     expect(
-      within(hero).getByRole('link', { name: /^linkedin$/i })
-    ).toHaveAttribute('data-cta-variant', 'secondary');
+      heading.compareDocumentPosition(linkedinCta) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
 
     expect(hero.textContent).toContain('Web Developer & AI Engineer');
     expect(hero.textContent).toContain(

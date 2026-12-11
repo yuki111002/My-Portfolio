@@ -18,10 +18,12 @@ vi.mock('@/lib/sound-engine', () => ({
 }));
 
 function SoundTestHarness() {
-  const { isMuted, soundEnabled, playClickTick, playHoverTick } =
+  const { theme, resolvedTheme, isMuted, soundEnabled, playClickTick, playHoverTick } =
     usePreferences();
   return (
     <div>
+      <span data-testid="theme-state">{theme}</span>
+      <span data-testid="resolved-theme-state">{resolvedTheme}</span>
       <span data-testid="muted-state">{String(isMuted)}</span>
       <span data-testid="enabled-state">{String(soundEnabled)}</span>
       <button
@@ -38,6 +40,8 @@ function SoundTestHarness() {
 describe('PreferencesProvider cold-start audio playback & gesture-only document unlockers', () => {
   beforeEach(() => {
     localStorage.clear();
+    document.documentElement.className = '';
+    document.documentElement.removeAttribute('data-theme');
     warmUpMock.mockClear();
     playSoundMock.mockClear();
     window.AudioContext = vi.fn();
@@ -45,6 +49,31 @@ describe('PreferencesProvider cold-start audio playback & gesture-only document 
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('defaults to light mode with no dark class when localStorage is empty, and hydrates saved dark mode when present', () => {
+    const { unmount } = render(
+      <PreferencesProvider>
+        <SoundTestHarness />
+      </PreferencesProvider>
+    );
+
+    expect(screen.getByTestId('theme-state').textContent).toBe('light');
+    expect(screen.getByTestId('resolved-theme-state').textContent).toBe('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.documentElement.dataset.theme).toBe('light');
+    unmount();
+
+    localStorage.setItem('portfolio-theme', 'dark');
+    render(
+      <PreferencesProvider>
+        <SoundTestHarness />
+      </PreferencesProvider>
+    );
+
+    expect(screen.getByTestId('theme-state').textContent).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('defaults to unmuted (isMuted === false), does not spawn a blocked AudioContext on mount, and invokes playSound cleanly on hover and click', () => {
